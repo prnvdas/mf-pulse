@@ -296,6 +296,8 @@ const { chromium } = require('playwright'); let n=0,fail=0; const ok=(c,name,d)=
     nps:npsCalc({npsBal:0,npsSip:5000,npsAge:25,npsRetire:60,npsEq:100,npsEqRet:10,npsCRet:0,npsAnn:40,npsAnnRate:6,inf:0}),npsMix:npsCalc({npsBal:100000,npsSip:0,npsAge:40,npsRetire:41,npsEq:75,npsEqRet:12,npsCRet:8,npsAnn:20,npsAnnRate:6,inf:0}),
     planOut:npsPlan({npsEpf:0,npsWd:10000,npsSwpRet:0,npsRetire:60,npsAnnRate:6,inf:0},{lump:120000,ann:100000,rate:0,yrs:0}),
     planEpf:npsPlan({npsEpf:60000,npsWd:10000,npsSwpRet:0,npsRetire:60,npsAnnRate:6,inf:0},{lump:60000,ann:100000,rate:12,yrs:0}),
+    stepP:sipCalc({start:0,sip:1000,stepPct:10,stepAmt:0,ret:0,yrs:2,inf:0}),stepA:sipCalc({start:0,sip:1000,stepPct:0,stepAmt:500,ret:0,yrs:2,inf:0}),stepB:sipCalc({start:0,sip:1000,stepPct:10,stepAmt:500,ret:0,yrs:2,inf:0}),
+    npsStep:npsCalc({npsBal:0,npsSip:1000,npsStepPct:0,npsStepAmt:500,npsAge:40,npsRetire:42,npsEq:100,npsEqRet:0,npsCRet:0,npsAnn:20,npsAnnRate:6,inf:0}),
     swpRise:swpCalc({corpus:1e6,wd:1000,rise:10,swpRet:0,swpYrs:2,inf:0}),
     planRise:npsPlan({npsEpf:0,npsWd:10000,npsWdRise:10,npsSwpRet:0,npsRetire:60,npsAnnRate:6,inf:0},{lump:240000,ann:100000,rate:0,yrs:0}),
     planLong:npsPlan({npsEpf:0,npsWd:1000,npsSwpRet:0,npsRetire:60,npsAnnRate:6,inf:0},{lump:1e9,ann:100000,rate:12,yrs:0})}));
@@ -307,6 +309,8 @@ const { chromium } = require('playwright'); let n=0,fail=0; const ok=(c,name,d)=
   ok(Math.abs(m.epfBal.bal-108250)<0.01,'EPF: an existing balance earns the yearly rate (1 lakh -> 1,08,250 at 8.25%)',String(m.epfBal.bal));
   ok(m.epfHigh.er===12*(6000-1250),'EPF above Rs 15,000: the pension share stays capped at 1,250 a month',String(m.epfHigh.er)); ok(m.none.yrs===0,'EPF: retiring before your age gives no years');
   ok(Math.round(m.nps.total)===19141384&&m.nps.put===2100000&&Math.round(m.nps.pension)===38283&&Math.round(m.nps.lump)===11484830,'NPS: ICICI\'s worked example (Rs 5,000 a month, 25 to 60, 10%, 40% at 6%) -> Rs 1,91,41,384 and a Rs 38,283 pension',JSON.stringify({t:m.nps.total,p:m.nps.pension,l:m.nps.lump}));
+  ok(Math.abs(m.stepP.put-25200)<1e-6&&Math.abs(m.stepP.lastSip-1100)<1e-9&&m.stepA.put===30000&&Math.abs(m.stepB.put-(12000+12*1600))<1e-6,'SIP step-up: 10% a year, Rs 500 a year, or both (1,000 -> 1,100 / 1,500 / 1,600 in year 2)',JSON.stringify([m.stepP.put,m.stepA.put,m.stepB.put]));
+  ok(m.npsStep.put===30000&&m.npsStep.months[12][0]===1500&&m.npsStep.total===30000,'NPS step-up: the contribution goes up once a year',JSON.stringify([m.npsStep.put,m.npsStep.months[12][0]]));
   ok(Math.abs(m.swpRise.out-(12*1000+12*1100))<1e-6&&m.swpRise.months[11][0]===1000&&Math.abs(m.swpRise.months[12][0]-1100)<1e-9,'SWP: a 10% yearly rise takes 1,000 a month in year 1 and 1,100 in year 2',JSON.stringify(m.swpRise.out));
   ok(m.planRise.swp.empty===23&&Math.abs(m.planRise.lastWd-11000)<1e-9,'NPS after 60: a rising withdrawal runs out sooner (2.4 lakh at 10,000 rising 10% lasts 23 months, not 24)',JSON.stringify({e:m.planRise.swp.empty,l:m.planRise.lastWd}));
   ok(m.planOut.swp.empty===12&&m.planOut.buy===12&&m.planOut.annPot===100000&&m.planOut.pension===500,'NPS after 60: 1.2 lakh at 10,000 a month runs out in a year; the pension is bought then (1 lakh at 6% = 500 a month)',JSON.stringify(m.planOut));
@@ -319,6 +323,8 @@ const { chromium } = require('playwright'); let n=0,fail=0; const ok=(c,name,d)=
   ok(start===await p.evaluate(()=>Math.round(CALC.v.start)),'the starting amount is the portfolio value');
   const box=p.locator('#calcIn input[data-k="yrs"]'); await box.fill('20'); await p.waitForTimeout(150); t=await g();
   ok(/In 20 years/.test(t)&&await p.evaluate(()=>document.activeElement&&document.activeElement.dataset.k==='yrs'),'typing updates the result and keeps the cursor in the box',t.slice(0,120));
+  await p.locator('#calcIn input[data-k="stepPct"]').fill('10'); await p.waitForTimeout(150); ok(/monthly SIP goes up 10%/.test(await g())&&/stepped up/.test(await g()),'SIP step-up is explained on the page');
+  await p.locator('#calcIn input[data-k="stepPct"]').fill('0'); await p.waitForTimeout(150); ok(!/goes up/.test(await g()),'no step-up, no step-up sentence');
   await p.locator('#calcIn input[data-k="start"]').fill('0'); await p.waitForTimeout(150); ok(!/your portfolio today/.test(await p.$eval('#cfh-start',e=>e.textContent)),'a typed-over starting amount is no longer labelled as the portfolio');
   for (const v of ['','abc','-5','1e400']) {await box.fill(v).catch(()=>{}); await p.waitForTimeout(100); ok(!/NaN|undefined|Infinity/.test(await g()),'years '+JSON.stringify(v)+' handled');}
   await p.evaluate(()=>scrollTo(0,0)); await p.locator('#snavIn button',{hasText:'Calculators'}).click(); {let last=-1,same=0;for(let i=0;i<60&&same<4;i++){await p.waitForTimeout(100);const y=await p.evaluate(()=>Math.round(scrollY));same=y===last?same+1:0;last=y;}}   // wait until the smooth scroll has stopped (slow on CI)

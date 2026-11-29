@@ -458,6 +458,9 @@
   .hideb{padding:8px 11px;line-height:0;display:inline-flex;align-items:center}
   .hideb svg{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   body.hiding .hideb{background:var(--paper);color:var(--ink)}
+  .officeb[aria-pressed="true"]{background:var(--paper);color:var(--ink)}
+  #officeCard .ofp{font-size:.5em;letter-spacing:-.02em;margin-left:10px}
+  body.office main > :not(#officeCard),body.office .ticker,body.office .snav,body.office #hChips,body.office .fab{display:none!important}
   @media(max-width:760px){.kgrid{grid-template-columns:1fr 1fr}.cardsrow{grid-template-columns:1fr}.cal .d{min-height:46px;padding:3px 4px}.cal .d .a{font-size:10px}}
   @media(prefers-reduced-motion:reduce){.spin{animation:none}}
 
@@ -627,6 +630,7 @@
       <span class="btns">
         <button id="refresh">Refresh live</button>
         <button id="themeBtn" class="ghost themeb" type="button" aria-label="Switch to dark theme" title="Dark theme"></button>
+        <button id="officeBtn" class="ghost hideb officeb" type="button" aria-pressed="false" aria-label="Office view"></button>
         <button id="hideAmt" class="ghost hideb" aria-pressed="false" aria-label="Hide rupee amounts" title="Hide rupee amounts (for screen sharing or public places)"></button>
         <button id="auto" aria-pressed="false" hidden>Auto 60s</button>
       </span>
@@ -644,6 +648,12 @@
 <nav class="snav" id="snav" aria-label="Jump to a section" hidden><div class="wrap" id="snavIn"></div></nav>
 
 <main class="wrap">
+  <section id="officeCard" hidden>
+    <div class="eyebrow" id="ofLab">Today</div>
+    <div class="headline" id="ofPnl">—</div>
+    <p class="subline" id="ofSub"></p>
+    <p class="sub2" style="margin-top:22px">Office view: on this device, Monday to Friday 09:00–18:00, only today's profit or loss shows. <button type="button" class="ghost" id="ofPeek">Show full page</button></p>
+  </section>
   <div class="hbar" id="holidayBar" hidden role="status"></div>
   <div class="hbar" id="stmtBar" hidden role="status"></div>
   <div class="hbar" id="txBar" hidden role="status"></div>
@@ -1274,6 +1284,14 @@ function render(funds, meta) {
   if (xsig !== XSIG) { XSIG = xsig; safe(renderReturns, "retWrap"); }
   $("orb").hidden = false;
   if (flat) { $("pnl").textContent = inr(value); $("eyebrow").textContent = "Portfolio value · last close"; heroPill(); } else heroDial();
+  // office view card: today's move and nothing else (a closed day shows the last session's %, which carries no rupee amount)
+  const ofPct = waiting ? null : flat ? ($("orb").hidden ? null : HEROV.pct) : todayPct;
+  $("ofLab").textContent = waiting ? "Today" : flat ? "Last session" : marketOpen() ? "Today, live" : "Today, at the close";
+  $("ofPnl").className = "headline" + (num(ofPct) ? (ofPct >= 0 ? " pos" : " neg") : "");
+  $("ofPnl").innerHTML = !num(ofPct) ? "—" : (flat ? pc(ofPct) : signed(impact) + '<span class="ofp">' + pc(ofPct) + "</span>");
+  $("ofSub").textContent = waiting ? (marketOpen() ? "Today's first estimate is on its way." : "Today's estimate starts when the market opens at 09:15.")
+    : flat ? (closedAllDay() ? "The market is closed today." : "No estimate right now: showing the last session.")
+    : marketOpen() ? "Keeps moving until 15:30. Press Refresh live for the latest." : "The final read for today; the funds publish their NAVs tonight.";
 
   const gainTxt = signed(value - invested) + " (" + pc(invested ? (value - invested) / invested * 100 : 0) + ")";
   $("sub").title = meta.blend ? "Priced from " + meta.priced + " stocks (" + meta.blend + ")" : "";
@@ -4236,6 +4254,33 @@ function scrubAmounts(root) {
     if (u !== t) n.nodeValue = u;
   }
 }
+// ---- Office view: on the devices you choose, Monday to Friday 09:00-18:00 IST, the page shows only today's profit or loss; the
+// portfolio value, invested, totals and every other section are hidden. "Show full page" lifts it until this tab is closed.
+let OFFICE = false, PEEK = false;
+try { OFFICE = localStorage.getItem("mfp_office") === "1"; PEEK = sessionStorage.getItem("mfp_office_peek") === "1"; } catch (e) { /* private window: stays off */ }
+function officeHours() { const t = istNow(), d = t.getDay(), m = t.getHours() * 60 + t.getMinutes(); return d >= 1 && d <= 5 && m >= 540 && m < 1080; }
+function applyOffice() {
+  const on = OFFICE && officeHours() && !PEEK;
+  document.body.classList.toggle("office", on); $("officeCard").hidden = !on;
+  const b = $("officeBtn"); if (!b) return;
+  b.setAttribute("aria-pressed", String(OFFICE));
+  b.title = !OFFICE ? "Office view: on this device, Mon-Fri 09:00-18:00, show only today's profit or loss" : PEEK && officeHours() ? "Back to office view" : "Office view is on for this device (Mon-Fri 09:00-18:00): click to turn it off";
+}
+applyOffice();   // straight away, before any figures are drawn
+function setupOffice() {
+  const b = $("officeBtn"); if (!b) return;
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M3 13h18"/></svg>';
+  b.onclick = () => {
+    const back = OFFICE && PEEK && officeHours();
+    try { if (!back) { localStorage.setItem("mfp_office", OFFICE ? "0" : "1"); OFFICE = !OFFICE; } sessionStorage.removeItem("mfp_office_peek"); }
+    catch (e) { toast("This browser won't remember the setting, so office view can't be used here.", true); return; }
+    PEEK = false; applyOffice(); window.scrollTo(0, 0);
+    toast(back ? "Office view is back." : OFFICE ? "Office view is on for this device: Monday to Friday 09:00-18:00 only today's profit or loss shows." : "Office view is off on this device.");
+  };
+  $("ofPeek").onclick = () => { PEEK = true; try { sessionStorage.setItem("mfp_office_peek", "1"); } catch (e) { /* lasts until reload */ } applyOffice(); };
+  setInterval(applyOffice, 60000);   // switches on at 09:00 and off at 18:00 while the page is open
+  applyOffice();
+}
 function setupHide() {
   const b = $("hideAmt"); if (!b) return;
   if (HIDE) {
@@ -4300,7 +4345,7 @@ const isObj = j => j && typeof j === "object" && !Array.isArray(j);
   RECAP = await pRecap; TREND = await pTrend; ATTR = await pAttr;
   FCHANGES = await pChanges;
   pFundHist.then(h => { FUNDHIST = h; safe(renderFundBench, "fundBenchWrap"); });   // large and below the fold: render it when it arrives
-  setupHide();
+  setupHide(); safe(setupOffice);
   safe(renderReturns, "retWrap"); safe(renderTax, "taxWrap"); safe(renderStatementBar, "stmtBar");
   safe(renderTrend, "trendWrap"); safe(renderMoney, "moneyWrap"); safe(renderDrawdown, "ddWrap"); safe(renderRolling, "rollWrap"); safe(renderSectors, "sectorWrap"); safe(renderOverlap, "overlapWrap"); safe(renderCalendar, "calWrap"); safe(renderHealth, "healthWrap"); safe(renderSip, "sipWrap"); safe(renderCost, "costWrap"); safe(renderScore, "scoreWrap"); safe(setupToTop); safe(renderFundBench, "fundBenchWrap"); safe(renderChanges, "changesWrap"); safe(renderRecap, "recapWrap"); safe(renderWithdraw, "withdrawWrap"); safe(renderIdeas, "ideasWrap"); safe(renderHealthLine); safe(renderTxBar); safe(renderDataBar); safe(startVersionWatch); safe(setupStatus); safe(setupTheme); safe(setupNav);
   renderCompare();

@@ -7,6 +7,25 @@ const URL=process.env.BASE||(process.env.BASE||'http://localhost:8000/index.html
   await p.goto(URL,{waitUntil:'networkidle'});await p.waitForTimeout(400);await p.clock.fastForward(4000);await p.waitForTimeout(250);return {p,ctx,errs};}
  const longHist=j=>{const pts=[];let v=40000,i=40000;const d0=Date.parse('2022-12-12');for(let k=0;k<1000;k++){const d=new Date(d0+k*86400000*1.4);if(d.getDay()%6===0)continue;if(k%21===0)i+=50000;v=(v+(k%21===0?50000:0))*(1+Math.sin(k/9)*0.006+0.0006);pts.push({d:d.toISOString().slice(0,10),v:Math.round(v),i});}j.points=pts;j.basis='your transaction report';return j;};
  const settle=async p=>{let last=-1,same=0;for(let i=0;i<60&&same<4;i++){await p.waitForTimeout(100);const y=await p.evaluate(()=>Math.round(scrollY));same=y===last?same+1:0;last=y;}};
+ // office view: only today's move, Mon-Fri 09:00-18:00 IST, on devices where it is turned on
+ {const mk=async(iso,flag,w=1200)=>{const ctx=await b.newContext({viewport:{width:w,height:900}});if(flag)await ctx.addInitScript(()=>{try{localStorage.setItem('mfp_office','1')}catch(e){}});
+    const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.clock.install({time:new Date(iso)});await p.goto(URL,{waitUntil:'networkidle'});await p.waitForTimeout(400);await p.clock.fastForward(4000);await p.waitForTimeout(250);return {p,ctx,errs};};
+  const vis=p=>p.evaluate(()=>{const c=document.getElementById('officeCard');return {card:!c.hidden&&getComputedStyle(c).display!=='none',cv:document.getElementById('cv').offsetParent!==null,nav:document.getElementById('snav').offsetParent!==null,
+    txt:document.body.innerText,cvTxt:document.getElementById('cv').textContent,ivTxt:document.getElementById('iv').textContent,lab:document.getElementById('ofLab').textContent,pnl:document.getElementById('ofPnl').textContent,w:document.documentElement.scrollWidth,iw:innerWidth};});
+  let {p,ctx,errs}=await mk('2026-10-12T08:30:00Z',false); let s=await vis(p);
+  ok(!s.card&&s.cv,'office view is off until turned on for this device');
+  await p.click('#officeBtn'); await p.waitForTimeout(150); s=await vis(p);
+  ok(s.card&&!s.cv&&!s.nav&&!s.txt.includes(s.cvTxt)&&!s.txt.includes(s.ivTxt)&&!/Current value|Invested/.test(s.txt),'office view on during office hours: totals and every section hidden',JSON.stringify({card:s.card,cv:s.cv,nav:s.nav}));
+  ok(/^(Today|Last session)/.test(s.lab)&&/%|—/.test(s.pnl),'office view shows today\'s move',s.lab+' | '+s.pnl);
+  await p.click('#ofPeek'); await p.waitForTimeout(150); s=await vis(p); ok(!s.card&&s.cv&&s.nav,'Show full page lifts office view');
+  await p.click('#officeBtn'); await p.waitForTimeout(150); s=await vis(p); ok(s.card&&!s.cv,'the office button brings it back');
+  await p.click('#officeBtn'); await p.waitForTimeout(150); s=await vis(p);
+  ok(!s.card&&s.cv&&await p.$eval('#officeBtn',x=>x.getAttribute('aria-pressed'))==='false'&&await p.evaluate(()=>localStorage.getItem('mfp_office'))==='0','pressing it again turns office view off on this device');
+  ok(!errs.length,'office view errors',errs[0]); await ctx.close();
+  for(const [iso,on,name] of [['2026-10-12T03:29:00Z',false,'Monday 08:59'],['2026-10-12T03:30:00Z',true,'Monday 09:00'],['2026-10-16T12:29:00Z',true,'Friday 17:59'],['2026-10-12T12:30:00Z',false,'Monday 18:00'],['2026-10-10T08:30:00Z',false,'Saturday 14:00']]){
+    ({p,ctx}=await mk(iso,true)); s=await vis(p); ok(s.card===on&&s.cv===!on,'office hours: '+name+(on?' shows office view':' shows the full page'),JSON.stringify({card:s.card,cv:s.cv})); await ctx.close();}
+  ({p,ctx}=await mk('2026-10-12T08:30:00Z',true,360)); s=await vis(p); ok(s.card&&s.w<=s.iw+1,'office view fits a phone',JSON.stringify({w:s.w,iw:s.iw}));
+  await p.screenshot({path:'office-360.png'}); await ctx.close();}
  // nav
  {const {p,ctx,errs}=await page('2026-10-12T08:30:00Z');
   ok(await p.$eval('#snav',e=>!e.hidden),'nav visible'); const labels=await p.$$eval('#snavIn button',b=>b.map(x=>x.textContent)); ok(labels.length===11&&labels.includes('Calculators')&&labels.includes('Estimate accuracy')&&labels.includes('Day by day')&&labels.includes('Bull or bear'),'nav buttons',labels.join());
@@ -39,10 +58,10 @@ const URL=process.env.BASE||(process.env.BASE||'http://localhost:8000/index.html
   await p.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight/2)); await p.waitForTimeout(400);
   ok(await p.$eval('#toBottom',e=>e.classList.contains('show'))&&await p.$eval('#toTop',e=>e.classList.contains('show')),'in the middle both arrows show');
   ok(!errs.length,'to-top errors',errs[0]); await ctx.close();}
- // header: Refresh and the eye button stay together however long the status text is
+ // header: Refresh, theme, office and eye buttons stay together however long the status text is
  for (const w of [1280,1080,900,760,600,390]) {const {p,ctx}=await page('2026-10-13T03:47:00Z',{},w);
   await p.evaluate(()=>{document.getElementById('stamp').textContent="Market open · Tue, 13 Oct, 2026, 09:17 IST · data 7 h old · waiting for today's first update (due about 09:30) · ● auto-updating";});
-  const r=await p.evaluate(()=>{const g=id=>document.getElementById(id).getBoundingClientRect();const a=g('refresh'),t=g('themeBtn'),e=g('hideAmt');return {same:Math.abs(a.top-e.top)<4&&Math.abs(a.top-t.top)<4,gap:Math.max(Math.round(t.left-a.right),Math.round(e.left-t.right)),over:document.documentElement.scrollWidth>innerWidth+1}});
+  const r=await p.evaluate(()=>{const g=id=>document.getElementById(id).getBoundingClientRect();const a=g('refresh'),t=g('themeBtn'),o=g('officeBtn'),e=g('hideAmt');return {same:Math.abs(a.top-e.top)<4&&Math.abs(a.top-t.top)<4&&Math.abs(a.top-o.top)<4,gap:Math.max(Math.round(t.left-a.right),Math.round(o.left-t.right),Math.round(e.left-o.right)),over:document.documentElement.scrollWidth>innerWidth+1}});
   ok(r.same&&r.gap>=0&&r.gap<24,'header buttons together at '+w,JSON.stringify(r)); await ctx.close();}
  // gift in ticker
  {const {p,ctx}=await page('2026-10-10T11:00:00Z',{gift:j=>{j.quote_time='10-Oct-2026 16:00:00';j.last=22575.5;j.change=-27;j.change_pct=-0.119;return j;}});

@@ -14,6 +14,15 @@ const URL=process.env.BASE||(process.env.BASE||'http://localhost:8000/index.html
   await p.click('#snavIn button:has-text("Returns")'); await settle(p); const y=await p.$eval('#retWrap',e=>Math.round(e.getBoundingClientRect().top)); ok(y<120&&y>=0,'nav jumps to returns',String(y));
   ok((await p.$eval('#snavIn button:has-text("Returns")',e=>e.getAttribute('aria-current')))==='true','scroll-spy marks Returns');
   await p.click('#snavIn button:nth-child(1)'); await settle(p); ok(await p.evaluate(()=>scrollY<50),'nav back to top');
+  // every button fits a laptop-wide page; on a phone the hidden ones are hinted at and the current one is scrolled into sight
+  const vis=()=>p.evaluate(()=>{const ir=document.getElementById('snavIn').getBoundingClientRect();return {cut:[...document.querySelectorAll('#snavIn button')].filter(b=>{const r=b.getBoundingClientRect();return r.left<ir.left-1||r.right>ir.right+1}).map(b=>b.textContent),more:document.getElementById('snavIn').classList.contains('more')};});
+  let v=await vis(); ok(!v.cut.length&&!v.more,'1200px: all menu buttons fully visible, no fade',JSON.stringify(v));
+  await p.setViewportSize({width:1024,height:800}); await p.waitForTimeout(300); v=await vis(); ok(!v.cut.length&&!v.more,'1024px laptop: all menu buttons fully visible',JSON.stringify(v));
+  await p.setViewportSize({width:390,height:800}); await p.waitForTimeout(300); v=await vis(); ok(v.cut.length&&v.more,'phone: buttons off screen are hinted by a fade',JSON.stringify(v));
+  await p.evaluate(()=>document.getElementById('ideasWrap').scrollIntoView()); await settle(p); await p.waitForTimeout(600);
+  v=await p.evaluate(()=>{const ir=document.getElementById('snavIn').getBoundingClientRect(),b=document.querySelector('#snavIn button[aria-current=true]'),r=b.getBoundingClientRect();return {cur:b.textContent,inside:r.left>=ir.left-1&&r.right<=ir.right+1};});
+  ok(v.cur==='Ideas'&&v.inside,'phone: scrolling to a section brings its menu button into sight',JSON.stringify(v));
+  await p.setViewportSize({width:1200,height:900}); await p.waitForTimeout(200);
   ok(!errs.length,'nav errors',errs[0]); await ctx.close();}
  // back to top
  {const {p,ctx,errs}=await page('2026-10-12T08:30:00Z');

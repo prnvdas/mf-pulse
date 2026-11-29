@@ -562,8 +562,18 @@ class Trend(unittest.TestCase):
     def test_earnings_growth_is_the_year_on_year_change_in_index_profit(self):
         e = trend.earnings(self._valuation(lambda i: 0.01))
         self.assertAlmostEqual(e["growth_pct"], (1.01 ** 12 - 1) * 100, delta=0.1)
-        self.assertEqual(e["months"], 84)
+        self.assertEqual(e["months"], 72)            # 84 comparisons less the 12 that straddle NSE's March 2021 switch to consolidated profits
         self.assertEqual(e["since"], "2019-01")
+
+    def test_earnings_skips_the_change_of_method_and_impossible_readings(self):
+        v = self._valuation(lambda i: 0.01)
+        rows = v["series"]["Nifty 50"]
+        for d in [d for d in rows if d >= "2021-03"]:
+            rows[d][3] *= 1.2                          # NSE's switch to consolidated profits: +20% profit overnight, with no real growth
+        rows["2019-06-28"][0] = 44692.09              # a glitch reading like Smallcap 250's in 2016
+        e = trend.earnings(v)
+        self.assertEqual(e["median_pct"], round((1.01 ** 12 - 1) * 100, 1))    # every comparison left shows only the real 1% a month
+        self.assertEqual(e["months"], 70)                                      # 72 less the two that use the glitch month (as start and as end)
 
     def test_earnings_edge_compares_the_slowest_and_fastest_thirds(self):
         # profits first accelerate, then stall: the fast third and the slow third must both have a forward return

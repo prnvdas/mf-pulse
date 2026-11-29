@@ -178,16 +178,20 @@ def signal_edge(df: pd.DataFrame) -> dict | None:
     return out
 
 
+NSE_CONSOLIDATED = "2021-03"   # NSE's index P/E counts consolidated profits from this month on (standalone before): a 12-month change across it is a change of method, not of profit
+MAX_PE = 200                   # a P/E above this is a glitch in NSE's file (Smallcap 250, mid-2016: 1,979 and 44,692), not a reading
+
+
 def earnings(hist: dict, index: str = "Nifty 50") -> dict | None:
     """How fast an index's profits grew over the last 12 months, and whether that ever told what the next 12 months of the index would bring.
     Profit per index unit is the index level divided by NSE's P/E (valuation_history.json, one reading a month): the last 12 months' reported profits."""
     rows = ((hist or {}).get("series") or {}).get(index) or {}
     eps, px = {}, {}
     for d, r in rows.items():
-        if isinstance(r, list) and len(r) >= 4 and all(isinstance(x, (int, float)) for x in (r[0], r[3])) and r[0] > 0 and r[3] > 0:
+        if isinstance(r, list) and len(r) >= 4 and all(isinstance(x, (int, float)) for x in (r[0], r[3])) and 0 < r[0] <= MAX_PE and r[3] > 0:
             eps[d[:7]], px[d[:7]] = r[3] / r[0], r[3]
     shift = lambda m, years: f"{int(m[:4]) + years}{m[4:]}"
-    growth = {m: eps[m] / eps[shift(m, -1)] - 1 for m in eps if shift(m, -1) in eps}
+    growth = {m: eps[m] / eps[shift(m, -1)] - 1 for m in eps if shift(m, -1) in eps and not shift(m, -1) < NSE_CONSOLIDATED <= m}
     if len(growth) < 60 or max(growth) != max(eps):
         return None
     g = np.array(list(growth.values()))

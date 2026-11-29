@@ -324,6 +324,27 @@ const { chromium } = require('playwright'); let n=0,fail=0; const ok=(c,name,d)=
   await p.clock.install({time:new Date('2026-10-12T08:30:00Z')}); await p.goto(process.env.BASE||'http://localhost:8000/index.html',{waitUntil:'networkidle'}); await p.waitForTimeout(400); await p.clock.fastForward(3000); await p.waitForTimeout(250);
   const h=await p.evaluate(()=>({start:document.querySelector('#calcIn input[data-k="start"]').value,sip:document.querySelector('#calcIn input[data-k="sip"]').value,txt:document.getElementById('calcWrap').innerText}));
   ok(h.start===''&&h.sip===''&&!/₹\s?\d/.test(h.txt),'hidden amounts: calculator boxes and results are masked',JSON.stringify(h).slice(0,200)); await ctx.close();}
+ // calculators: the year-by-year, month-by-month section agrees with the headline figures, folds, and fits a phone
+ {const {p,ctx,errs}=await page();
+  const c=await p.evaluate(()=>{const s=sipCalc({start:100000,sip:1000,ret:12,yrs:2,inf:6}),w=swpCalc({corpus:10000,wd:3000,swpRet:0,swpYrs:5,inf:0}),e=epfCalc({sal:15000,age:57,retire:58,own:12,rise:5,epfRate:8.25,bal:0,inf:0});
+   return {sn:s.months.length,slast:s.months[23][1],stot:s.total,wn:w.months.length,wsum:w.months.reduce((t,m)=>t+m[0],0),en:e.months.length,elast:e.months[11][2],ebal:e.bal,eint:e.months.reduce((t,m)=>t+m[1],0),eintr:e.intr};});
+  ok(c.sn===24&&Math.abs(c.slast-c.stot)<0.01,'SIP: the last month ends at the total value',JSON.stringify(c));
+  ok(c.wn===4&&c.wsum===10000,'SWP: the months stop when the money runs out and add up to what was paid out',JSON.stringify(c));
+  ok(c.en===12&&Math.abs(c.elast-c.ebal)<0.01&&Math.abs(c.eint-c.eintr)<0.01,'EPF: monthly interest adds up to the interest earned; the 12th month carries the credit',JSON.stringify(c));
+  await p.locator('#calcWrap').scrollIntoViewIfNeeded(); ok(await p.$eval('#calcOut details.csched',d=>!d.open),'the schedule starts folded');
+  await p.click('#calcOut details.csched>summary');
+  let r=await p.evaluate(()=>({years:document.querySelectorAll('#calcOut details.cy').length,yrs:CALC.v.yrs,last:document.querySelector('#calcOut details.cy:last-of-type summary span:nth-child(3)').textContent,total:[...document.querySelectorAll('#calcOut .kgrid>div')].find(d=>/Total value/.test(d.textContent)).querySelector('.v').textContent}));
+  ok(r.years===r.yrs&&r.last===r.total,'one row per year, and the last year shows the total value',JSON.stringify(r));
+  await p.click('#calcOut details.cy[data-y="0"]>summary'); ok(await p.$$eval('#calcOut details.cy[data-y="0"] .cs-m',x=>x.length)===12,'a year opens to its 12 months');
+  await p.locator('#calcIn input[data-k="ret"]').fill('10'); await p.waitForTimeout(150);
+  ok(await p.evaluate(()=>document.querySelector('#calcOut details.csched').open&&document.querySelector('#calcOut details.cy[data-y="0"]').open),'what is open stays open while you type');
+  await p.click('#calcSeg button[data-k="epf"]'); ok(await p.$eval('#calcOut details.csched',d=>d.open),'switching calculator keeps the section open');
+  r=await p.evaluate(()=>({years:document.querySelectorAll('#calcOut details.cy').length,first:document.querySelector('#calcOut details.cy summary').textContent}));
+  ok(r.years===28&&/age 31/.test(r.first),'EPF: one row per year to retirement, with your age',JSON.stringify(r));
+  await p.evaluate(()=>{document.querySelector('#calcOut details.cy[data-y="0"]').open=true}); await p.setViewportSize({width:320,height:900}); await p.waitForTimeout(250);
+  const fit=await p.evaluate(()=>({doc:document.documentElement.scrollWidth,iw:innerWidth,over:[...document.querySelectorAll('#calcOut .cs-r')].filter(e=>e.scrollWidth>e.clientWidth+1).length}));
+  ok(fit.doc<=fit.iw+1&&!fit.over,'the schedule fits a 320px phone',JSON.stringify(fit)); await (await p.$('#calcWrap')).screenshot({path:'calc-sched-320.png'});
+  ok(!errs.length,'schedule errs',errs[0]); await ctx.close();}
  // statement bar copy
  {const {p,ctx}=await page({analytics:j=>j});ok(true,'noop');await ctx.close();}
  console.log(`${n-fail}/${n} passed`);await b.close();process.exit(fail?1:0);})();

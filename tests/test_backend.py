@@ -462,6 +462,36 @@ class Picks(unittest.TestCase):
         for good in ("arbitrum Arbitrum arb", "near NEAR Protocol near"):
             self.assertFalse(picks.EXCLUDE_NAME.search(good), good)
 
+    # the parts of a Screener.in company page the quality screen reads, in the same markup
+    PAGE = """<ul id="top-ratios"><li><span class="name">Market Cap</span><span class="number">1,200</span></li>
+      <li><span class="name">Current Price</span><span class="number">512</span></li><li><span class="name">Stock P/E</span><span class="number">15.0</span></li>
+      <li><span class="name">ROCE</span><span class="number">30.0</span></li></ul>
+      <section id="ratios"><table><tbody><tr><td>ROCE %</td><td>10%</td><td>20%</td><td>25%</td><td>30%</td></tr></tbody></table></section>
+      <section id="cash-flow"><table><tbody><tr><td>Free Cash Flow</td><td>-50</td><td>-5</td><td>10</td><td>20</td></tr></tbody></table></section>
+      <section id="balance-sheet"><table><tbody><tr><td>Equity Capital</td><td>10</td><td>10</td></tr><tr><td>Reserves</td><td>150</td><td>190</td></tr>
+        <tr><td>Borrowings +</td><td>90</td><td>40</td></tr></tbody></table></section>
+      <section id="shareholding"><table><tbody><tr><td>Promoters +</td><td>60.00%</td><td>61.50%</td></tr></tbody></table>
+        <table><tbody><tr><td>Promoters +</td><td>10.00%</td></tr></tbody></table></section>
+      <table class="ranges-table"><tr><th>Compounded Sales Growth</th></tr><tr><td>10 Years:</td><td>9%</td></tr><tr><td>3 Years:</td><td>20%</td></tr></table>
+      <table class="ranges-table"><tr><th>Compounded Profit Growth</th></tr><tr><td>5 Years:</td><td>12%</td></tr><tr><td>3 Years:</td><td>30%</td></tr></table>"""
+
+    def test_quality_screen_reads_a_screener_page(self):
+        f = picks.screener_figures(self.PAGE)
+        self.assertEqual((f["mcap"], f["pe"], f["roce"], f["sales3"], f["profit3"]), (1200.0, 15.0, 30.0, 20.0, 30.0))
+        self.assertEqual(f["roce3"], 25.0)              # the last three years: 20, 25, 30
+        self.assertEqual(f["fcf3"], 25.0)               # -5 + 10 + 20
+        self.assertEqual(f["de"], 0.2)                  # latest borrowings 40 / (10 + 190)
+        self.assertEqual(f["promoter"], 61.5)           # latest quarter, not the yearly table
+        self.assertEqual(f["peg"], 0.5)                 # P/E 15 / 30% profit growth
+        self.assertTrue(picks.quality_pass(f))
+
+    def test_quality_screen_needs_every_rule_and_every_figure(self):
+        f = picks.screener_figures(self.PAGE)
+        for k, v in (("mcap", 250), ("mcap", 15000), ("roce", 20), ("roce3", 18), ("de", 0.5), ("sales3", 15), ("profit3", 18), ("pe", 25), ("pe", -5),
+                     ("peg", 1.2), ("promoter", 50), ("fcf3", 0), ("fcf3", None), ("roce3", None)):
+            self.assertFalse(picks.quality_pass({**f, k: v}), (k, v))
+        self.assertIsNone(picks.screener_figures("<html>blocked</html>"))
+
 
 class RealizedGains(unittest.TestCase):
     def test_fifo_split_between_long_and_short_term(self):

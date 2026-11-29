@@ -1,6 +1,6 @@
 name: picks
 
-# Weekly ideas: five crypto coins and five Indian stocks that screen best for upside, with reasons, risks and a running
+# Weekly ideas: five crypto coins and five Indian stocks that screen best for upside, plus every stock passing your own quality screen, with reasons, risks and a running
 # track record of earlier picks (src/picks.py -> docs/data/picks.json). A screen of public data, not advice.
 # Started by cron-job.org on Sundays at 19:30 IST; GitHub's own schedule is the backup.
 on:
@@ -17,7 +17,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 60   # the quality screen reads ~1,000 Screener pages at about one a second
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7

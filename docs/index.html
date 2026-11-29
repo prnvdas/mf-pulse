@@ -3563,30 +3563,37 @@ function renderTxBar() {
 let PICKS = null; const IDEAS = { tab: "crypto" };
 function renderIdeas() {
   const wrap = $("ideasWrap"), P = PICKS;
-  const ok = x => x && Array.isArray(x.picks) && x.picks.length;
-  if (!isObj(P) || !(ok(P.crypto) || ok(P.stocks))) { wrap.hidden = true; return; }
+  const ok = x => x && Array.isArray(x.picks) && x.picks.length, okQ = x => isObj(x) && Array.isArray(x.picks);   // the quality screen can rightly find nothing
+  if (!isObj(P) || !(ok(P.crypto) || ok(P.stocks) || okQ(P.quality))) { wrap.hidden = true; return; }
   wrap.hidden = false;
-  const tabs = [["crypto", "Crypto"], ["stocks", "Indian stocks"]].filter(([k]) => ok(P[k]));
+  const tabs = [["crypto", "Crypto"], ["stocks", "Indian stocks"], ["quality", "Quality screen"]].filter(([k]) => k === "quality" ? okQ(P[k]) : ok(P[k]));
   if (!tabs.some(([k]) => k === IDEAS.tab)) IDEAS.tab = tabs[0][0];
   const wk = P.week_of ? new Date(P.week_of + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" }) : "";
   $("ideasNote").textContent = (wk ? "week of " + wk + " · " : "") + "refreshed every Sunday";
   $("ideasSeg").innerHTML = tabs.map(([k, t]) => '<button role="tab" aria-selected="' + (IDEAS.tab === k) + '" data-k="' + k + '">' + t + "</button>").join("");
   $("ideasSeg").querySelectorAll("button").forEach(b => b.onclick = () => { IDEAS.tab = b.dataset.k; renderIdeas(); });
-  const D = P[IDEAS.tab], isC = IDEAS.tab === "crypto", pc1 = v => num(v) ? pcs(v, 0) : "—";
+  const D = P[IDEAS.tab], isC = IDEAS.tab === "crypto", isQ = IDEAS.tab === "quality", pc1 = v => num(v) ? pcs(v, 0) : "—";
   const list = a => "<ul>" + (Array.isArray(a) ? a : []).map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
   const card = (p, i) => {
-    const nums = isC ? "Price $" + (num(p.price_usd) ? p.price_usd.toLocaleString("en-US", { maximumSignificantDigits: 5 }) : "—") + "<br>30 days " + pc1(p.d30) + " · 200 days " + pc1(p.d200) + (num(p.y1) ? " · 1 year " + pc1(p.y1) : "") + "<br>Rank #" + esc(p.rank) + " by size"
+    const nums = isQ ? "Price ₹" + (num(p.price) ? p.price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—") + "<br>P/E " + (num(p.pe) ? p.pe.toFixed(1) : "—") + " · PEG " + (num(p.peg) ? p.peg.toFixed(2) : "—") +
+        "<br>Market cap ₹" + (num(p.mcap_cr) ? p.mcap_cr.toLocaleString("en-IN") : "—") + " cr" + (p.industry ? "<br>" + esc(p.industry) : "") + (num(p.held_pct) && p.held_pct >= 0.05 ? "<br><b>Your funds already hold about " + p.held_pct.toFixed(1) + "% of your portfolio in it</b>" : "")
+      : isC ? "Price $" + (num(p.price_usd) ? p.price_usd.toLocaleString("en-US", { maximumSignificantDigits: 5 }) : "—") + "<br>30 days " + pc1(p.d30) + " · 200 days " + pc1(p.d200) + (num(p.y1) ? " · 1 year " + pc1(p.y1) : "") + "<br>Rank #" + esc(p.rank) + " by size"
       : "Price ₹" + (num(p.price) ? p.price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—") + "<br>6 months " + pc1(p.m6) + " · P/E " + (num(p.pe) ? p.pe.toFixed(0) : "—") + "<br>Market cap ₹" + (num(p.mcap_cr) ? p.mcap_cr.toLocaleString("en-IN") : "—") + " cr" + (p.industry ? "<br>" + esc(p.industry) : "") +
         (num(p.held_pct) && p.held_pct >= 0.05 ? "<br><b>Your funds already hold about " + p.held_pct.toFixed(1) + "% of your portfolio in it</b>" : "");
-    return '<div class="pick"><div><h3><span class="no">' + (i + 1) + "</span>" + esc(p.name) + "<small>" + esc(p.symbol) + '</small></h3><div class="sc" title="screen score ' + esc(p.score) + ' of 100"><i style="width:' + Math.max(0, Math.min(100, +p.score || 0)) + '%"></i></div><div class="nums">' + nums + "</div></div>" +
-      "<div>" + list(p.why) + '<div class="watch"><b>Watch out</b>' + list(p.risk) + "</div></div></div>";
+    return '<div class="pick"><div><h3><span class="no">' + (i + 1) + "</span>" + esc(p.name) + "<small>" + esc(p.symbol) + '</small></h3>' + (isQ ? "" : '<div class="sc" title="screen score ' + esc(p.score) + ' of 100"><i style="width:' + Math.max(0, Math.min(100, +p.score || 0)) + '%"></i></div>') + '<div class="nums">' + nums + "</div></div>" +
+      "<div>" + list(p.why) + (Array.isArray(p.risk) && !p.risk.length ? "" : '<div class="watch"><b>Watch out</b>' + list(p.risk) + "</div>") + "</div></div>";
   };
-  let h = D.picks.map(card).join("");
+  let h = isQ ? (Array.isArray(D.risk) && D.risk.length ? '<div class="pick" style="display:block;padding-top:4px"><div class="watch" style="margin-top:0"><b>Watch out, for every stock below</b>' + list(D.risk) + "</div></div>" : "") +   // your own rules: every passing stock, five shown first
+      D.picks.slice(0, 5).map(card).join("") + (D.picks.length > 5 ? '<details style="margin-top:12px"><summary>Show all ' + D.picks.length + " that passed</summary>" + D.picks.slice(5).map((p, i) => card(p, i + 5)).join("") + "</details>" : "")
+    : D.picks.map(card).join("");
+  if (isQ && typeof D.week_of === "string" && D.week_of !== P.week_of) h = '<p class="note">This list is from the week of ' + dmon(D.week_of) + ": this week's run could not read the figures, so it was not redone.</p>" + h;
+  if (isQ && !D.picks.length) h += '<p class="note">No stock passed every rule this week.</p>';
   if (isC) h += '<p class="sub2" style="margin-top:14px">In India, gains on crypto are taxed at a flat 30% with no set-off for losses, and 1% TDS is deducted on sales (rules as last known: check the current ones). Prices are in US dollars.</p>';
   h += '<details style="margin-top:12px"><summary>How these were chosen</summary><p class="note" style="margin-top:10px">' + esc((P.method && P.method[IDEAS.tab]) || "") + " Screened " + esc(D.screened) + ", " + esc(D.eligible) + " passed the filters. " +
-    (isC ? "Data: CoinGecko." : "Data: NSE (Nifty 500 list) and Yahoo Finance, whose fundamentals can be incomplete or late.") + "</p></details>";
+    (isC ? "Data: CoinGecko." : isQ ? "Data: Yahoo Finance for the first cut, then each company's public page on Screener.in" + (num(D.read) ? " (" + esc(D.read) + " pages read)" : "") + ". Unofficial sources: they can be late, wrong or stop working."
+      : "Data: NSE (Nifty 500 list) and Yahoo Finance, whose fundamentals can be incomplete or late.") + "</p></details>";
   $("ideasBody").innerHTML = h;
-  const tr = P.track_record || {}, rows = (Array.isArray(tr.rows) ? tr.rows : []).filter(r => r && r.kind === (isC ? "crypto" : "stock") && typeof r.week_of === "string" && num(r.age_days) && r.age_days >= 7 && num(r.avg_pct) && num(r.bench_pct) && num(r.beat) && num(r.n)), sm0 = tr.summary && tr.summary[isC ? "crypto" : "stock"], sm = sm0 && num(sm0.avg_pct) && num(sm0.bench_pct) && num(sm0.beat) && num(sm0.n) ? sm0 : null;
+  const tr = P.track_record || {}, rows = (Array.isArray(tr.rows) ? tr.rows : []).filter(r => r && r.kind === (isC ? "crypto" : isQ ? "quality" : "stock") && typeof r.week_of === "string" && num(r.age_days) && r.age_days >= 7 && num(r.avg_pct) && num(r.bench_pct) && num(r.beat) && num(r.n)), sm0 = tr.summary && tr.summary[isC ? "crypto" : isQ ? "quality" : "stock"], sm = sm0 && num(sm0.avg_pct) && num(sm0.bench_pct) && num(sm0.beat) && num(sm0.n) ? sm0 : null;
   let t = '<h2 style="margin-top:30px;margin-bottom:12px">Track record of earlier picks</h2>';
   t += sm ? '<p class="scoreline" style="margin-top:0">Picks that are at least 4 weeks old: they averaged <b>' + pcs(sm.avg_pct, 1) + "</b> against <b>" + pcs(sm.bench_pct, 1) + "</b> for " + (isC ? "Bitcoin" : "the Nifty 500") + " over the same stretch, and <b>" + esc(sm.beat) + " of " + esc(sm.n) + "</b> picks beat it (" + esc(sm.weeks) + " weeks).</p>"
     : '<p class="sub2">Building: picks are scored once they are 4 weeks old, so the first verdict arrives about a month after the first list.</p>';

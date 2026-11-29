@@ -8,9 +8,10 @@ rank. Most screened names will not multiply; some will fall hard. The track reco
 Bitcoin and the Nifty 500 once they are 4+ weeks old) is there so you can see, with evidence, whether the screen
 deserves any trust at all. It is not investment advice.
 
-    python src/picks.py            # crypto + stocks
-    python src/picks.py --crypto   # only one half
+    python src/picks.py            # crypto + stocks + your quality screen
+    python src/picks.py --crypto   # only one part
     python src/picks.py --stocks
+    python src/picks.py --quality
 """
 from __future__ import annotations
 
@@ -246,6 +247,134 @@ def stock_picks() -> dict | None:
     return {"picks": out, "screened": n_all, "eligible": int(len(df)), "prices": {r["symbol"]: round(r["last"], 2) for r in rows}}
 
 
+# ------------------------------------------------------------------------------------------------ quality screen (your own rules)
+# Your Screener.in query, checked rule by rule against each company's public Screener page (consolidated figures, as that
+# page shows them). Screener's query tool needs a login, so Yahoo's bulk screener makes the first cut by size and P/E, kept
+# wider than the rules so Yahoo's slightly different figures don't drop a stock that Screener would pass.
+QUALITY_RULES = [("mcap", "Market cap over ₹250 cr", lambda f: f["mcap"] > 250), ("mcap", "Market cap under ₹15,000 cr", lambda f: f["mcap"] < 15000),
+                 ("roce", "ROCE over 20%", lambda f: f["roce"] > 20), ("roce3", "3-year average ROCE over 18%", lambda f: f["roce3"] > 18),
+                 ("de", "Debt to equity under 0.5", lambda f: f["de"] < 0.5), ("sales3", "Sales growth over 3 years above 15% a year", lambda f: f["sales3"] > 15),
+                 ("profit3", "Profit growth over 3 years above 18% a year", lambda f: f["profit3"] > 18), ("pe", "P/E under 25", lambda f: 0 < f["pe"] < 25),
+                 ("peg", "PEG under 1.2", lambda f: f["peg"] < 1.2), ("promoter", "Promoters hold over 50%", lambda f: f["promoter"] > 50),
+                 ("fcf3", "Free cash flow over the last 3 years above zero", lambda f: f["fcf3"] > 0)]
+SCREENER = "https://www.screener.in/company/{}/{}"                     # consolidated/ first; "" is the standalone page
+
+
+def quality_pass(f: dict) -> bool:
+    return all(f.get(k) is not None and test(f) for k, _, test in QUALITY_RULES)        # a missing figure fails its rule
+
+
+def quality_candidates() -> list[dict] | None:
+    """NSE stocks of ₹200-18,000 cr with a P/E of 0-30 on Yahoo, in one bulk request (250 a page)."""
+    q = yf.EquityQuery("and", [yf.EquityQuery("eq", ["exchange", "NSI"]), yf.EquityQuery("btwn", ["intradaymarketcap", 2.0e9, 1.8e11]),
+                               yf.EquityQuery("btwn", ["peratio.lasttwelvemonths", 0, 30])])
+    out, off = [], 0
+    try:
+        while True:
+            r = yf.screen(q, size=250, offset=off, sortField="intradaymarketcap", sortAsc=True)
+            page = r.get("quotes") or []
+            out += page
+            off += 250
+            if len(page) < 250 or off >= (r.get("total") or 0):
+                break
+    except Exception as exc:  # noqa: BLE001
+        print(f"::warning title=quality screen::Yahoo's bulk screener failed: {exc}", file=sys.stderr)
+        return None
+    return [{"symbol": x["symbol"].removesuffix(".NS"), "name": x.get("longName") or x.get("shortName") or x["symbol"], "industry": x.get("industry") or "",
+             "price": fnum(x.get("regularMarketPrice"))} for x in out if str(x.get("symbol", "")).endswith(".NS")]
+
+
+def _num(txt) -> float | None:
+    t = str(txt).replace(",", "").replace("%", "").strip()
+    return fnum(t) if t else None
+
+
+def screener_figures(html: str) -> dict | None:
+    """The numbers your rules need, from a Screener company page; None for any that is missing."""
+    from bs4 import BeautifulSoup
+    b = BeautifulSoup(html, "lxml")
+    top = {li.select_one(".name").get_text(" ", strip=True): _num(li.select_one(".number").get_text()) for li in b.select("#top-ratios li") if li.select_one(".name") and li.select_one(".number")}
+
+    def row(section: str, label: str) -> list[float]:
+        t = b.select_one(f"section#{section} table")                    # the first table: quarterly shareholding, yearly everything else
+        for tr in (t.select("tbody tr") if t else []):
+            tds = tr.select("td")
+            if tds and tds[0].get_text(" ", strip=True).startswith(label):
+                return [x for x in (_num(td.get_text()) for td in tds[1:]) if x is not None]
+        return []
+
+    def growth(title: str) -> float | None:
+        for t in b.select("table.ranges-table"):
+            cells = [c.get_text(" ", strip=True) for c in t.select("tr")]
+            if cells and cells[0] == title:
+                return next((_num(c.split(":", 1)[1]) for c in cells if c.startswith("3 Years:")), None)
+        return None
+
+    roce, fcf, prom = row("ratios", "ROCE %"), row("cash-flow", "Free Cash Flow"), row("shareholding", "Promoters")
+    cap, res, debt = row("balance-sheet", "Equity Capital"), row("balance-sheet", "Reserves"), row("balance-sheet", "Borrowings")
+    eq = cap[-1] + res[-1] if cap and res else None
+    f = {"mcap": top.get("Market Cap"), "price": top.get("Current Price"), "pe": top.get("Stock P/E"), "roce": top.get("ROCE"),
+         "roce3": sum(roce[-3:]) / 3 if len(roce) >= 3 else None, "de": debt[-1] / eq if debt and eq and eq > 0 else None,
+         "sales3": growth("Compounded Sales Growth"), "profit3": growth("Compounded Profit Growth"), "promoter": prom[-1] if prom else None,
+         "fcf3": sum(fcf[-3:]) if len(fcf) >= 3 else None}
+    f["peg"] = f["pe"] / f["profit3"] if f["pe"] and f["profit3"] and f["profit3"] > 0 else None   # P/E ÷ 3-year profit growth
+    return f if f["mcap"] else None
+
+
+def quality_picks() -> dict | None:
+    cands = quality_candidates()
+    if not cands:
+        return None
+    s = requests.Session()
+    s.headers.update(UA)
+    passed, read, misses = [], 0, 0
+    for c in cands:
+        f = None
+        for view in ("consolidated/", ""):                              # a company with no subsidiaries has a blank consolidated page
+            html = None
+            for attempt in range(3):
+                try:
+                    r = s.get(SCREENER.format(c["symbol"], view), timeout=30)
+                    if r.status_code == 429:
+                        time.sleep(30 * (attempt + 1))
+                        continue
+                    if r.status_code == 200:
+                        html = r.text
+                    break
+                except requests.RequestException:
+                    time.sleep(5)
+            time.sleep(1.0)                                             # one page a second or so: polite to Screener
+            f = screener_figures(html) if html else None
+            if f:
+                break
+        if not f:
+            misses += 1
+            if misses >= 40 and not read:
+                print("::warning title=quality screen::Screener.in pages could not be read (blocked or changed); quality screen skipped", file=sys.stderr)
+                return None
+            continue
+        read += 1
+        if quality_pass(f):
+            passed.append({**c, **f, "price": c["price"] or f["price"]})
+    print(f"[info] quality: {len(cands)} candidates from Yahoo, {read} Screener pages read, {len(passed)} pass every rule")
+    if misses:
+        print(f"::warning title=quality screen::{misses} of {len(cands)} Screener pages could not be read; those stocks were not checked", file=sys.stderr)
+    state = read_json("state.json", {})
+    fund_values = {f["id"]: (state.get(f["id"], {}).get("units") or 0) * (state.get(f["id"], {}).get("last_nav") or 0) for f in load_portfolio()["funds"]}
+    out = []
+    for p in sorted(passed, key=lambda p: p["peg"]):                   # cheapest for its growth first
+        out.append({"symbol": p["symbol"], "name": p["name"], "industry": p["industry"], "price": p["price"], "mcap_cr": round(p["mcap"]), "pe": round(p["pe"], 1), "peg": round(p["peg"], 2),
+                    "held_pct": round(held_share(fund_values, p["symbol"]), 2),
+                    "why": [f"ROCE {p['roce']:.0f}% (3-year average {p['roce3']:.0f}%): it earns well on the money in the business",
+                            f"Sales up {p['sales3']:.0f}% and profit {p['profit3']:.0f}% a year over 3 years",
+                            f"P/E {p['pe']:.1f}, PEG {p['peg']:.2f} (P/E ÷ 3-year profit growth: lower is cheaper for the growth)",
+                            f"Debt/equity {p['de']:.2f}, free cash flow ₹{p['fcf3']:,.0f} cr over 3 years, promoters hold {p['promoter']:.1f}%"], "risk": []})
+    return {"picks": out, "screened": len(cands), "read": read, "eligible": len(out),
+            "risk": ["Small companies can fall 40-60% in a weak market, and can be hard to sell in a hurry",           # the same for every name, so said once
+                     "Promoter pledges were not checked (no free source could be confirmed): look at the latest shareholding filing",
+                     "Screener's figures come from the last annual report and quarterly filings: read them before acting"]}
+
+
 # ------------------------------------------------------------------------------------------------ track record
 def last_close(ticker: str) -> float | None:
     try:
@@ -255,7 +384,7 @@ def last_close(ticker: str) -> float | None:
         return None
 
 
-def track_record(history: list[dict], crypto_now: dict, stock_now: dict, nifty_now: float | None, btc_now: float | None) -> dict:
+def track_record(history: list[dict], crypto_now: dict, stock_now: dict, nifty_now: float | None, btc_now: float | None) -> dict:   # stock_now also prices the quality screen
     """Every earlier week's picks, marked to today's prices against Bitcoin / the Nifty 500 over the same stretch."""
     rows = []
     for h in history:
@@ -264,7 +393,8 @@ def track_record(history: list[dict], crypto_now: dict, stock_now: dict, nifty_n
         except (KeyError, ValueError):
             continue
         for kind, key, now, bench_then, bench_now, bname in (("crypto", "crypto", crypto_now, (h.get("bench") or {}).get("btc"), btc_now, "Bitcoin"),
-                                                           ("stock", "stocks", stock_now, (h.get("bench") or {}).get("nifty500"), nifty_now, "Nifty 500")):
+                                                           ("stock", "stocks", stock_now, (h.get("bench") or {}).get("nifty500"), nifty_now, "Nifty 500"),
+                                                           ("quality", "quality", stock_now, (h.get("bench") or {}).get("nifty500"), nifty_now, "Nifty 500")):
             rets = []
             for p in h.get(key, []):
                 cur = now.get(p.get("id") or p.get("symbol"))
@@ -276,7 +406,7 @@ def track_record(history: list[dict], crypto_now: dict, stock_now: dict, nifty_n
                              "beat": int(sum(r > bench for r in rets)), "n": len(rets)})
     mature = [r for r in rows if r["age_days"] >= 28]
     summ = {}
-    for kind in ("crypto", "stock"):
+    for kind in ("crypto", "stock", "quality"):
         m = [r for r in mature if r["kind"] == kind]
         if m:
             summ[kind] = {"weeks": len(m), "avg_pct": round(float(np.mean([r["avg_pct"] for r in m])), 1), "bench_pct": round(float(np.mean([r["bench_pct"] for r in m])), 1),
@@ -289,15 +419,17 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--crypto", action="store_true")
     ap.add_argument("--stocks", action="store_true")
+    ap.add_argument("--quality", action="store_true")
     args = ap.parse_args()
-    both = not (args.crypto or args.stocks)
+    both = not (args.crypto or args.stocks or args.quality)
     ts = now_ist()
     prev = read_json("picks.json", {}) or {}
     history = read_json("picks_history.json", []) or []
 
     crypto = crypto_picks({}) if (both or args.crypto) else None
     stocks = stock_picks() if (both or args.stocks) else None
-    if not crypto and not stocks:
+    quality = quality_picks() if (both or args.quality) else None
+    if not crypto and not stocks and not quality:
         sys.exit("[error] neither screen produced picks; nothing written")
 
     week_of = (ts.date() - dt.timedelta(days=ts.weekday())).isoformat()            # the Monday of this week
@@ -311,7 +443,7 @@ def main() -> None:
         extra = cg("/simple/price", ids=",".join(sorted(need_c)), vs_currencies="usd") or {}
         crypto_now = {**crypto_now, **{k: v.get("usd") for k, v in extra.items()}}
     for h in history:
-        for p in h.get("stocks", []):
+        for p in h.get("stocks", []) + h.get("quality", []):
             if p["symbol"] not in stock_now:
                 px = last_close(p["symbol"] + ".NS")
                 if px:
@@ -321,6 +453,7 @@ def main() -> None:
     snap = {"week_of": week_of, "generated_at": ts.isoformat(),
             "crypto": [{"id": p["id"], "symbol": p["symbol"], "price": p["price_usd"]} for p in (crypto or {}).get("picks", [])],
             "stocks": [{"symbol": p["symbol"], "price": p["price"]} for p in (stocks or {}).get("picks", [])],
+            "quality": [{"symbol": p["symbol"], "price": p["price"]} for p in (quality or {}).get("picks", [])],
             "bench": {"btc": btc_now, "nifty500": nifty_now}}
     history = [h for h in history if h.get("week_of") != week_of] + [snap]
     write_json("picks_history.json", history[-HISTORY_KEEP:])
@@ -329,14 +462,20 @@ def main() -> None:
         return None if not d else {k: v for k, v in d.items() if k not in ("prices", "majors")}
     write_json("picks.json", {"generated_at": ts.isoformat(), "week_of": week_of,
                               "crypto": strip(crypto) or prev.get("crypto"), "stocks": strip(stocks) or prev.get("stocks"), "track_record": record,
+                              "quality": {**quality, "week_of": week_of} if quality else prev.get("quality"),
                               "method": {"crypto": "Top 150 coins by size, minus stablecoins, wrapped/staked copies and memecoins; market cap over $1B; liquid; not in free fall. Ranked on strength against Bitcoin over 200 and 30 days (55%), smallness (15%), distance below the all-time high (15%), liquidity (10%), calm last week (5%); coins that are already vertical lose points.",
-                                         "stocks": "Nifty 500 stocks with market cap ₹2,000-80,000 cr, tradable (₹3 cr+ a day), profitable with a P/E under 100, return on equity 12%+ (or, where Yahoo has no figure, a 8%+ profit margin), modest debt, earnings and revenue growing 10%+ (growth capped at 100% so one-off jumps don't dominate), above the 200-day average, up over six months and within 30% of the 52-week high. Ranked on growth (30%), momentum (25%), quality (20%), growth-adjusted valuation (15%) and smallness (10%)."}})
+                                         "stocks": "Nifty 500 stocks with market cap ₹2,000-80,000 cr, tradable (₹3 cr+ a day), profitable with a P/E under 100, return on equity 12%+ (or, where Yahoo has no figure, a 8%+ profit margin), modest debt, earnings and revenue growing 10%+ (growth capped at 100% so one-off jumps don't dominate), above the 200-day average, up over six months and within 30% of the 52-week high. Ranked on growth (30%), momentum (25%), quality (20%), growth-adjusted valuation (15%) and smallness (10%).",
+                                         "quality": "Your own Screener.in rules, every one required: " + "; ".join(t for _, t, _ in QUALITY_RULES) + "; no pledged promoter shares (not checked: no free source could be confirmed). "
+                                                    "Figures are Screener's consolidated ones (standalone for companies with no subsidiaries); PEG is worked out as P/E ÷ 3-year profit growth, and debt to equity from the latest balance sheet. "
+                                                    "Yahoo first narrows the field to NSE stocks of ₹200-18,000 cr with a P/E of 0-30. Every stock that passes is listed, cheapest for its growth (lowest PEG) first."}})
     if crypto and crypto.get("majors"):
         write_json("crypto.json", {"generated_at": ts.isoformat(), "majors": crypto["majors"]})
     for p in (crypto or {}).get("picks", []):
         print(f"[crypto] {p['symbol']:<8} score {p['score']:>5}  200d {p['d200']:+.0f}%  mcap {human(p['mcap_usd'])}")
     for p in (stocks or {}).get("picks", []):
         print(f"[stock ] {p['symbol']:<12} score {p['score']:>5}  6m {p['m6']:+.0f}%  P/E {p['pe']}  mcap ₹{p['mcap_cr']:,} cr")
+    for p in (quality or {}).get("picks", []):
+        print(f"[qualty] {p['symbol']:<12} PEG {p['peg']:<5} P/E {p['pe']}  mcap ₹{p['mcap_cr']:,} cr")
 
 
 if __name__ == "__main__":

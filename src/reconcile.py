@@ -192,12 +192,18 @@ def settle_latest(latest: dict | None, state: dict) -> bool:
     """
     if not latest or not latest.get("funds"):
         return False
+    try:
+        session = dt.datetime.fromisoformat(latest["generated_at"]).date()
+    except (KeyError, TypeError, ValueError):
+        session = None
     changed = False
     for f in latest["funds"]:
         st = state.get(f["id"]) or {}
         units, nav = st.get("units"), st.get("last_nav")
         if not units or not nav:
             continue
+        if session and st.get("last_nav_date") and _parse_amfi_date(st["last_nav_date"]) < session:
+            continue            # this fund's NAV for the estimated session is not out yet (fund house late): keep its estimate, it still has to be graded
         if f.get("last_nav") is not None and abs(f["last_nav"] - nav) < 1e-9 \
                 and abs(f["current_value"] - units * nav) < 1.0 \
                 and not f.get("nav_move_pct") and not f.get("rupee_impact"):

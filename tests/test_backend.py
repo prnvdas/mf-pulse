@@ -229,6 +229,19 @@ class SettledSessions(unittest.TestCase):
         self.assertEqual(latest["totals"]["today_impact"], 0.0)
         self.assertFalse(reconcile.settle_latest(latest, state))      # idempotent
 
+    def test_a_fund_whose_nav_is_late_keeps_its_estimate_until_it_is_graded(self):
+        # 27 Nov 2026: Axis published, Mirae did not; settling Mirae too wiped its -0.297% estimate, and the next run graded the NAV against 0%
+        state = {"a": {"units": 100.0, "last_nav": 11.0, "last_nav_date": "27-Nov-2026"}, "m": {"units": 100.0, "last_nav": 10.0, "last_nav_date": "26-Nov-2026"}}
+        fund = lambda i, nav: {"id": i, "last_nav": nav, "current_value": 100 * nav, "invested": 900.0, "projected_nav": nav * 1.01, "nav_move_pct": 1.0, "rupee_impact": nav, "band_rupees": 5.0}
+        latest = {"generated_at": "2026-11-27T16:55:31+05:30", "funds": [fund("a", 10.9), fund("m", 10.0)], "totals": {}}
+        self.assertTrue(reconcile.settle_latest(latest, state))
+        a, m = latest["funds"]
+        self.assertEqual((a["nav_move_pct"], a["last_nav"]), (0.0, 11.0))          # published: settled
+        self.assertEqual((m["nav_move_pct"], m["rupee_impact"], m["band_rupees"]), (1.0, 10.0, 5.0))   # late: estimate kept for grading
+        state["m"].update(last_nav=10.1, last_nav_date="27-Nov-2026")               # Mirae publishes the next morning
+        self.assertTrue(reconcile.settle_latest(latest, state))
+        self.assertEqual((latest["funds"][1]["nav_move_pct"], latest["funds"][1]["last_nav"]), (0.0, 10.1))
+
     def test_a_statement_that_changes_units_and_invested_reaches_the_top_of_the_page(self):
         latest = {"funds": [{"id": "f", "name": "F", "current_value": 1000.0, "invested": 800.0, "last_nav": 10.0, "nav_move_pct": 0.0, "rupee_impact": 0.0}],
                   "totals": {"current_value": 1000.0, "invested": 800.0}}

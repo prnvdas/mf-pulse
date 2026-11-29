@@ -136,6 +136,7 @@ profile:
   github_repo: prnvdas/mf-pulse   # used by the optional on-demand update button
   recap_issue: false   # true = also email the daily recap (as a GitHub issue); the page card is always shown
   # github_token_expires: "2027-03-01"   # when the GitHub token you gave cron-job.org expires (shown in the footer; an issue reminds you 3 weeks ahead)
+  bucket_corpus: 30000000   # the corpus the 3-bucket withdrawal calculator starts from
   nps:   # your National Pension System account, for the NPS calculator (Calculators section)
     balance: 1000000          # what the account holds; update it now and then
     fund: HDFC Pension Fund

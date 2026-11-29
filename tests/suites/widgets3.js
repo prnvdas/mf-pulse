@@ -305,6 +305,9 @@ const { chromium } = require('playwright'); let n=0,fail=0; const ok=(c,name,d)=
     planEpf:npsPlan({npsEpf:60000,npsWd:10000,npsSwpRet:0,npsRetire:60,npsAnnRate:6,inf:0},{lump:60000,ann:100000,rate:12,yrs:0}),
     stepP:sipCalc({start:0,sip:1000,stepPct:10,stepAmt:0,ret:0,yrs:2,inf:0}),stepA:sipCalc({start:0,sip:1000,stepPct:0,stepAmt:500,ret:0,yrs:2,inf:0}),stepB:sipCalc({start:0,sip:1000,stepPct:10,stepAmt:500,ret:0,yrs:2,inf:0}),
     npsStep:npsCalc({npsBal:0,npsSip:1000,npsStepPct:0,npsStepAmt:500,npsAge:40,npsRetire:42,npsEq:100,npsEqRet:0,npsCRet:0,npsAnn:20,npsAnnRate:6,inf:0}),
+    bkOne:bucketCalc({bkCorpus:1200,bkWd:100,bkRise:0,bk1Yrs:1,bk1Ret:0,bk2Yrs:1,bk2Ret:0,bk3Ret:0,npsAge:37,inf:0}),
+    bkThree:bucketCalc({bkCorpus:3600,bkWd:100,bkRise:0,bk1Yrs:1,bk1Ret:0,bk2Yrs:1,bk2Ret:0,bk3Ret:12,npsAge:37,inf:0}),
+    bkRise:bucketCalc({bkCorpus:1e9,bkWd:100,bkRise:10,bk1Yrs:1,bk1Ret:0,bk2Yrs:1,bk2Ret:0,bk3Ret:0,npsAge:37,inf:0}),
     infl:inflCalc({infAmt:300000,infYrs:23,inf:6}),infl0:inflCalc({infAmt:100,infYrs:2,inf:10}),
     swpRise:swpCalc({corpus:1e6,wd:1000,rise:10,swpRet:0,swpYrs:2,inf:0}),
     planRise:npsPlan({npsEpf:0,npsWd:10000,npsWdRise:10,npsSwpRet:0,npsRetire:60,npsAnnRate:6,inf:0},{lump:240000,ann:100000,rate:0,yrs:0}),
@@ -319,6 +322,12 @@ const { chromium } = require('playwright'); let n=0,fail=0; const ok=(c,name,d)=
   ok(Math.round(m.nps.total)===19141384&&m.nps.put===2100000&&Math.round(m.nps.pension)===38283&&Math.round(m.nps.lump)===11484830,'NPS: ICICI\'s worked example (Rs 5,000 a month, 25 to 60, 10%, 40% at 6%) -> Rs 1,91,41,384 and a Rs 38,283 pension',JSON.stringify({t:m.nps.total,p:m.nps.pension,l:m.nps.lump}));
   ok(Math.abs(m.stepP.put-25200)<1e-6&&Math.abs(m.stepP.lastSip-1100)<1e-9&&m.stepA.put===30000&&Math.abs(m.stepB.put-(12000+12*1600))<1e-6,'SIP step-up: 10% a year, Rs 500 a year, or both (1,000 -> 1,100 / 1,500 / 1,600 in year 2)',JSON.stringify([m.stepP.put,m.stepA.put,m.stepB.put]));
   ok(m.npsStep.put===30000&&m.npsStep.months[12][0]===1500&&m.npsStep.total===30000,'NPS step-up: the contribution goes up once a year',JSON.stringify([m.npsStep.put,m.npsStep.months[12][0]]));
+  ok(m.bkOne.start.join()==='1200,0,0'&&m.bkOne.empty===12&&m.bkOne.out===1200,'3 buckets: a corpus that only fills bucket 1 lasts exactly its year',JSON.stringify({s:m.bkOne.start,e:m.bkOne.empty}));
+  const q1=m.bkThree.rows[1];
+  ok(m.bkThree.start.join()==='1200,1200,1200'&&q1.to1===1200&&q1.to2===1200&&Math.abs(q1.b3-144*1.12)<1e-6&&Math.abs(m.bkThree.rows[0].b3-1344)<1e-6,'3 buckets: each year bucket 1 is refilled from 2 and bucket 2 from 3 (equity 1,200 grows to 1,344, 1,200 moves, 144 grows on)',JSON.stringify({s:m.bkThree.start,q1}));
+  ok(Math.abs(m.bkRise.start[0]-1200)<1e-9&&Math.abs(m.bkRise.start[1]-1320)<1e-9&&Math.abs(m.bkRise.rows[1].to1-1320)<1e-9&&Math.abs(m.bkRise.rows[1].wd-110)<1e-9,'3 buckets: a rising withdrawal sizes each bucket by the years it covers',JSON.stringify(m.bkRise.start));
+  const mx=await p.evaluate(()=>{const v={bkCorpus:3e7,bkWd:300000,bkRise:6,bk1Yrs:2,bk1Ret:7,bk2Yrs:5,bk2Ret:8,bk3Ret:12,npsAge:37,inf:6},w=bucketMax(v);return {w,ok:!bucketCalc({...v,bkWd:w}).empty,over:!!bucketCalc({...v,bkWd:w+1000}).empty};});
+  ok(mx.w>0&&mx.ok&&mx.over,'3 buckets: the largest withdrawal that lasts to 100 does, and Rs 1,000 more does not',JSON.stringify(mx));
   ok(Math.round(m.infl.future)===1145925&&Math.round(m.infl.today)===78539&&m.infl.rows.length===23,'Inflation: Rs 3 lakh at 6% for 23 years costs Rs 11.46 lakh; Rs 3 lakh then is worth Rs 78,539 today',JSON.stringify([m.infl.future,m.infl.today]));
   ok(Math.abs(m.infl0.future-121)<1e-9&&Math.abs(m.infl0.rows[0][1]-110)<1e-9&&Math.abs(m.infl0.today-100/1.21)<1e-9,'Inflation: 100 at 10% is 110 after a year, 121 after two',JSON.stringify(m.infl0));
   ok(Math.abs(m.swpRise.out-(12*1000+12*1100))<1e-6&&m.swpRise.months[11][0]===1000&&Math.abs(m.swpRise.months[12][0]-1100)<1e-9,'SWP: a 10% yearly rise takes 1,000 a month in year 1 and 1,100 in year 2',JSON.stringify(m.swpRise.out));
@@ -361,6 +370,8 @@ const { chromium } = require('playwright'); let n=0,fail=0; const ok=(c,name,d)=
   await p.setViewportSize({width:360,height:800}); await p.evaluate(()=>{document.querySelector('#calcOut details.csched').open=true}); await p.waitForTimeout(200);
   const tw=await p.evaluate(()=>({t:document.querySelector('#calcOut table.mini').getBoundingClientRect().right,c:document.getElementById('calcOut').getBoundingClientRect().right}));
   ok(tw.t<=tw.c+1,'Inflation tab: the year-by-year table fits a 360px phone, all three columns',JSON.stringify(tw)); await p.setViewportSize({width:1200,height:900});
+  await p.click('#calcSeg button[data-k="bucket"]'); t=await g(); const bk=await p.evaluate(()=>({c:+document.querySelector('#calcIn input[data-k="bkCorpus"]').value,w:+document.querySelector('#calcIn input[data-k="bkWd"]').value,rows:document.querySelectorAll('#calcOut table.mini tbody tr').length,r:bucketCalc(CALC.v)}));
+  ok(bk.c===30000000&&bk.w===300000&&bk.rows===bk.r.rows.length&&bk.rows>0&&/How to run it/.test(t)&&/Bucket 3: growth/.test(t)&&/(until about age|left at 100)/.test(t)&&/12\.0% of the corpus/.test(t),'3 buckets tab: Rs 3 Cr and Rs 3 lakh a month from settings, the refill steps, a year-by-year table',JSON.stringify({c:bk.c,w:bk.w,rows:bk.rows,e:bk.r.empty}));
   await p.click('#calcSeg button[data-k="epf"]'); await p.locator('#calcIn input[data-k="sal"]').fill('80000'); await p.click('#calcSeg button[data-k="nps"]');
   ok(await p.evaluate(()=>+document.querySelector('#calcIn input[data-k="npsEpf"]').value===Math.round(epfCalc(CALC.v).bal)),'NPS after 60: the EPF amount follows the EPF tab');
   await p.locator('#calcIn input[data-k="npsEpf"]').fill('0'); await p.waitForTimeout(150); ok(!/ of EPF/.test(await g()),'NPS after 60: EPF set to 0 is left out');

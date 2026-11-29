@@ -3362,9 +3362,10 @@ function renderSectors() {
 // ---- Calculators (SIP with a starting amount, SWP, EPF), modelled on Groww's, and NPS, modelled on ICICI Bank's. The starting amounts and the SIP come from your
 // portfolio and follow it until you type over them; every rate is an assumption you can change, and each result is also shown in
 // today's money (after inflation).
-const CALC = { tab: "sip", v: null, touched: {} }, CALC_AUTO = ["start", "sip", "corpus", "wd", "npsBal", "infAmt"];
+const CALC = { tab: "sip", v: null, touched: {} }, CALC_AUTO = ["start", "sip", "corpus", "wd", "npsBal", "infAmt", "bkCorpus"];
 const CALC_TABS = { sip: ["SIP", "Invest every month on top of what you already have."], swp: ["SWP", "Take money out every month and leave the rest invested."], epf: ["EPF", "Your provident fund by the time you retire."], nps: ["NPS", "Your National Pension System account by the time you retire, and the pension it could buy."],
-  infl: ["Inflation", "What an amount today will cost in future, and what a future amount is worth today."] };
+  infl: ["Inflation", "What an amount today will cost in future, and what a future amount is worth today."],
+  bucket: ["3 buckets", "Split the money into safety, stability and growth buckets: live off the first and refill it once a year."] };
 const CALC_INF = ["inf", "Inflation a year", "%", "your guess; the RBI aims for 4%"];
 const CALC_F = {
   sip: [["start", "Starting amount", "₹", "your portfolio today"], ["sip", "Monthly SIP", "₹", "your SIPs today"], ["stepPct", "SIP step-up a year", "%", "0 = no step-up"], ["stepAmt", "Or step up by an amount", "₹", "added to the monthly SIP each year"], ["ret", "Expected return a year", "%"], ["yrs", "Years", "yr"], CALC_INF],
@@ -3373,7 +3374,10 @@ const CALC_F = {
   nps: [["npsBal", "NPS balance today", "₹", "your NPS, from settings"], ["npsSip", "Monthly contribution", "₹"], ["npsStepPct", "Contribution step-up a year", "%", "0 = no step-up"], ["npsStepAmt", "Or step up by an amount", "₹", "added to the monthly contribution each year"], ["npsAge", "Your age", "yr"], ["npsRetire", "Retire at", "yr"], ["npsEq", "Equity (E) share", "%", "the rest in corporate bonds (C)"],
     ["npsEqRet", "Equity return a year", "%"], ["npsCRet", "Corporate bond return a year", "%"], ["npsAnn", "Used to buy a pension", "%", "at least 20% since Dec 2025"], ["npsAnnRate", "Annuity rate a year", "%"],
     ["npsEpf", "EPF added at retirement", "₹", "from the EPF tab"], ["npsWd", "Withdrawal a month after retiring", "₹", "in the first year"], ["npsWdRise", "Withdrawal rise a year", "%", "to keep up with inflation"], ["npsSwpRet", "Return after retiring", "%", "on the cash kept invested"], CALC_INF],
-  infl: [["infAmt", "Amount", "₹", "your planned monthly withdrawal, from settings"], ["infYrs", "Years from now", "yr", "until you turn 60"], CALC_INF]
+  infl: [["infAmt", "Amount", "₹", "your planned monthly withdrawal, from settings"], ["infYrs", "Years from now", "yr", "until you turn 60"], CALC_INF],
+  bucket: [["bkCorpus", "Total corpus", "₹", "your figure, from settings"], ["bkWd", "Withdrawal a month", "₹", "in the first year"], ["bkRise", "Withdrawal rise a year", "%", "to keep up with inflation"],
+    ["bk1Yrs", "Bucket 1 holds", "yr", "years of withdrawals"], ["bk1Ret", "Bucket 1 return a year", "%", "liquid or arbitrage funds"], ["bk2Yrs", "Bucket 2 holds", "yr", "the years after that"],
+    ["bk2Ret", "Bucket 2 return a year", "%", "short-term debt or conservative hybrid"], ["bk3Ret", "Bucket 3 return a year", "%", "equity funds"], CALC_INF]
 };
 function calcDefaults(value) {
   const nps = (CFG.profile || {}).nps || {}, born = /^(\d{4})-(\d{2})$/.exec(nps.born || ""), now = new Date();
@@ -3384,6 +3388,7 @@ function calcDefaults(value) {
     npsBal: Math.round(nps.balance || 0), npsSip: 0, npsStepPct: 0, npsStepAmt: 0, npsAge: age, npsRetire: 60,
     npsEq: nps.equity_pct ?? 75, npsEqRet: ((CFG.projection || {}).scenarios_pct || [12])[0], npsCRet: 8, npsAnn: 20, npsAnnRate: 6,
     infAmt: Math.round(nps.monthly_withdrawal || 100000), infYrs: Math.max(1, 60 - age),
+    bkCorpus: Math.round((CFG.profile || {}).bucket_corpus || value), bkWd: Math.round(nps.monthly_withdrawal || 100000), bkRise: 6, bk1Yrs: 2, bk1Ret: 7, bk2Yrs: 5, bk2Ret: 8, bk3Ret: ((CFG.projection || {}).scenarios_pct || [12])[0],
     npsEpf: 0, npsWd: Math.round(nps.monthly_withdrawal || 100000), npsWdRise: 6, npsSwpRet: ((CFG.projection || {}).scenarios_pct || [12])[0] };
 }
 const deflate = (x, inf, yrs) => x / Math.pow(1 + inf / 100, yrs);
@@ -3441,6 +3446,41 @@ function inflCalc(v) {
   const n = Math.max(0, Math.round(v.infYrs)), f = k => Math.pow(1 + v.inf / 100, k), rows = [];
   for (let k = 1; k <= n; k++) rows.push([k, v.infAmt * f(k), v.infAmt / f(k)]);
   return { n, factor: f(n), future: v.infAmt * f(n), today: v.infAmt / f(n), rows };
+}
+// Three buckets. Bucket 1 holds the next bk1Yrs years of withdrawals and pays every month; bucket 2 the bk2Yrs years after that;
+// bucket 3 (equity) the rest. Once a year bucket 1 is topped back up from bucket 2 (then 3, if 2 is short), and bucket 2 from bucket 3.
+// Each bucket earns its own steady return, so the year a real crash would make you skip the equity refill never shows up here.
+function bucketCalc(v) {
+  const yrs = Math.max(1, 100 - v.npsAge), mr = x => Math.pow(1 + x / 100, 1 / 12) - 1, i1 = mr(v.bk1Ret), i2 = mr(v.bk2Ret), i3 = mr(v.bk3Ret);
+  const wd = m => v.bkWd * Math.pow(1 + v.bkRise / 100, Math.floor(m / 12));            // month m, counting from 0
+  const need = (from, n) => { let t = 0; for (let m = from; m < from + n; m++) t += wd(m); return t; };
+  const n1 = Math.round(v.bk1Yrs * 12), n2 = Math.round(v.bk2Yrs * 12);
+  let b1 = Math.min(v.bkCorpus, need(0, n1)), b2 = Math.min(v.bkCorpus - b1, need(n1, n2)), b3 = v.bkCorpus - b1 - b2, empty = 0, out = 0;
+  const start = [b1, b2, b3], rows = [];
+  for (let y = 0; y < yrs && !empty; y++) {
+    let to1 = 0, to2 = 0, t;
+    if (y > 0) {
+      let gap = Math.max(0, need(y * 12, n1) - b1);
+      t = Math.min(gap, b2); b2 -= t; b1 += t; to1 += t; gap -= t;
+      t = Math.min(gap, b3); b3 -= t; b1 += t; to1 += t;
+      t = Math.min(Math.max(0, need(y * 12 + n1, n2) - b2), b3); b3 -= t; b2 += t; to2 = t;
+    }
+    for (let k = 0; k < 12; k++) {
+      let w = wd(y * 12 + k);
+      t = Math.min(w, b1); b1 -= t; w -= t; t = Math.min(w, b2); b2 -= t; w -= t; t = Math.min(w, b3); b3 -= t; w -= t;   // bucket 1 first; the others only if it runs dry
+      out += wd(y * 12 + k) - w;
+      if (w > 1e-9 || b1 + b2 + b3 <= 1e-9) { empty = y * 12 + k + 1; break; }
+      b1 *= 1 + i1; b2 *= 1 + i2; b3 *= 1 + i3;
+    }
+    rows.push({ y, wd: wd(y * 12), to1, to2, b1, b2, b3 });
+  }
+  return { start, rows, empty, out, end: b1 + b2 + b3 };
+}
+// The largest starting withdrawal (to the nearest ₹1,000) that still lasts to 100 with the same buckets and returns.
+function bucketMax(v) {
+  let lo = 0, hi = v.bkCorpus / 12;
+  for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; if (bucketCalc({ ...v, bkWd: mid }).empty) hi = mid; else lo = mid; }
+  return Math.floor(lo / 1000) * 1000;
 }
 function renderCalc(value) {
   const wrap = $("calcWrap"); wrap.hidden = false;
@@ -3514,6 +3554,25 @@ function calcResult() {
         ". The RBI aims for 4% within a 2-6% band; what you spend on (school fees, health care) can rise faster or slower than the average. The rate is a guess you can change.</p>" +
       '<details class="csched"><summary>Year by year</summary><table class="mini"><thead><tr><th>Year</th><th>Costs then</th><th>Worth today</th></tr></thead><tbody>' +
         r.rows.map(([k, a, b]) => "<tr><td>" + (y0 + k) + (age ? ' <span class="sub2">age ' + (age + k) + "</span>" : "") + "</td><td>" + cl(a) + "</td><td>" + cl(b) + "</td></tr>").join("") + "</tbody></table></details>";
+  } else if (CALC.tab === "bucket") {
+    const r = bucketCalc(v), age = v.npsAge, y0 = new Date().getFullYear(), m = r.empty, most = m ? bucketMax(v) : 0, rate = v.bkCorpus > 0 ? v.bkWd * 12 / v.bkCorpus * 100 : 0, dur = m >= 12 ? yr(Math.floor(m / 12)) + (m % 12 ? " " + (m % 12) + " month" + (m % 12 === 1 ? "" : "s") : "") : m + " month" + (m === 1 ? "" : "s");
+    html = '<p class="scoreline" style="margin-top:0">' + cl(v.bkCorpus) + " in three buckets pays <b>" + cl(v.bkWd) + " a month</b>" + (v.bkRise ? ", rising " + v.bkRise + "% a year," : "") +
+        (m ? " for <b>" + dur + "</b>, until about age " + Math.floor(age + m / 12) + ", paying out " + cl(r.out) + " in all." : " and still has <b>" + cl(r.end) + "</b> left at 100.") +
+        " The first year's withdrawals are " + rate.toFixed(1) + "% of the corpus." + (m ? " To last until 100 with these buckets and returns, start at about <b>" + cl(most) + " a month</b>." : "") + "</p>" +
+      (r.start[2] <= 0 ? '<p class="note">Buckets 1 and 2 take the whole corpus, so nothing is left in equity to grow. The withdrawal is too large for this corpus, or the first two buckets hold too many years.</p>' : "") +
+      '<div class="kgrid">' + tile("Bucket 1: safety", cl(r.start[0]), v.bk1Yrs + " years of withdrawals, in liquid or arbitrage funds") + tile("Bucket 2: stability", cl(r.start[1]), "the next " + v.bk2Yrs + " years, in short-term debt or conservative hybrid funds") +
+        tile("Bucket 3: growth", cl(r.start[2]), "the rest, in equity funds") + tile(cl(v.bkWd) + " a month lasts", m ? dur : "past 100", m ? "to about age " + Math.floor(age + m / 12) : "") + "</div>" +
+      bar([["Bucket 1", r.start[0], "#a7aaad"], ["Bucket 2", r.start[1], "#5f8a15"], ["Bucket 3", r.start[2], "#86bc25"]]) +
+      '<div class="note" style="margin-top:14px"><b>How to run it</b><ol style="margin:8px 0 0 18px;line-height:1.6">' +
+        "<li>Every month, take " + cl(v.bkWd) + " from bucket 1 (an SWP from the liquid or arbitrage fund)" + (v.bkRise ? ", raising it " + v.bkRise + "% each year" : "") + ".</li>" +
+        "<li>Once a year, top bucket 1 back up to " + v.bk1Yrs + " years of withdrawals with money from bucket 2.</li>" +
+        "<li>Then top bucket 2 back up to the next " + v.bk2Yrs + " years with money from bucket 3 (equity). The table below gives each year's amounts.</li>" +
+        "<li>In a year when equity has fallen, skip step 3 and let bucket 2 carry you; catch up once equity recovers. Not having to sell equity in a crash is the point of the buckets.</li></ol></div>" +
+      '<p class="sub2" style="margin-top:12px">Each bucket is assumed to earn its own steady return, so every year here is a good year for equity and step 4 never comes up; real markets will make you use it. ' +
+        "The returns are guesses you can change. Tax on what you move and withdraw is not included.</p>" +
+      '<details class="csched"><summary>Year by year: what to move</summary><div class="scroll"><table class="mini"><thead><tr><th>Year</th><th>Withdrawal a month</th><th>Move 2 → 1</th><th>Move 3 → 2</th><th>Bucket 1</th><th>Bucket 2</th><th>Bucket 3</th></tr></thead><tbody>' +
+        r.rows.map(q => "<tr><td>" + (y0 + q.y) + ' <span class="sub2">age ' + (age + q.y) + "</span></td><td>" + cl(q.wd) + "</td><td>" + (q.to1 ? cl(q.to1) : "—") + "</td><td>" + (q.to2 ? cl(q.to2) : "—") + "</td><td>" + cl(q.b1) + "</td><td>" + cl(q.b2) + "</td><td>" + cl(q.b3) + "</td></tr>").join("") +
+        '</tbody></table></div><p class="sub2" style="margin-top:8px">The moves happen at the start of each year; the buckets are what is left at its end.</p></details>';
   } else if (CALC.tab === "nps") {
     const r = npsCalc(v), fund = ((CFG.profile || {}).nps || {}).fund, pc = x => +x.toFixed(2);
     html = !(r.yrs > 0) ? '<p class="note">Set a retirement age above your age.</p>'

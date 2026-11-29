@@ -305,6 +305,7 @@ const { chromium } = require('playwright'); let n=0,fail=0; const ok=(c,name,d)=
     planEpf:npsPlan({npsEpf:60000,npsWd:10000,npsSwpRet:0,npsRetire:60,npsAnnRate:6,inf:0},{lump:60000,ann:100000,rate:12,yrs:0}),
     stepP:sipCalc({start:0,sip:1000,stepPct:10,stepAmt:0,ret:0,yrs:2,inf:0}),stepA:sipCalc({start:0,sip:1000,stepPct:0,stepAmt:500,ret:0,yrs:2,inf:0}),stepB:sipCalc({start:0,sip:1000,stepPct:10,stepAmt:500,ret:0,yrs:2,inf:0}),
     npsStep:npsCalc({npsBal:0,npsSip:1000,npsStepPct:0,npsStepAmt:500,npsAge:40,npsRetire:42,npsEq:100,npsEqRet:0,npsCRet:0,npsAnn:20,npsAnnRate:6,inf:0}),
+    infl:inflCalc({infAmt:300000,infYrs:23,inf:6}),infl0:inflCalc({infAmt:100,infYrs:2,inf:10}),
     swpRise:swpCalc({corpus:1e6,wd:1000,rise:10,swpRet:0,swpYrs:2,inf:0}),
     planRise:npsPlan({npsEpf:0,npsWd:10000,npsWdRise:10,npsSwpRet:0,npsRetire:60,npsAnnRate:6,inf:0},{lump:240000,ann:100000,rate:0,yrs:0}),
     planLong:npsPlan({npsEpf:0,npsWd:1000,npsSwpRet:0,npsRetire:60,npsAnnRate:6,inf:0},{lump:1e9,ann:100000,rate:12,yrs:0})}));
@@ -318,6 +319,8 @@ const { chromium } = require('playwright'); let n=0,fail=0; const ok=(c,name,d)=
   ok(Math.round(m.nps.total)===19141384&&m.nps.put===2100000&&Math.round(m.nps.pension)===38283&&Math.round(m.nps.lump)===11484830,'NPS: ICICI\'s worked example (Rs 5,000 a month, 25 to 60, 10%, 40% at 6%) -> Rs 1,91,41,384 and a Rs 38,283 pension',JSON.stringify({t:m.nps.total,p:m.nps.pension,l:m.nps.lump}));
   ok(Math.abs(m.stepP.put-25200)<1e-6&&Math.abs(m.stepP.lastSip-1100)<1e-9&&m.stepA.put===30000&&Math.abs(m.stepB.put-(12000+12*1600))<1e-6,'SIP step-up: 10% a year, Rs 500 a year, or both (1,000 -> 1,100 / 1,500 / 1,600 in year 2)',JSON.stringify([m.stepP.put,m.stepA.put,m.stepB.put]));
   ok(m.npsStep.put===30000&&m.npsStep.months[12][0]===1500&&m.npsStep.total===30000,'NPS step-up: the contribution goes up once a year',JSON.stringify([m.npsStep.put,m.npsStep.months[12][0]]));
+  ok(Math.round(m.infl.future)===1145925&&Math.round(m.infl.today)===78539&&m.infl.rows.length===23,'Inflation: Rs 3 lakh at 6% for 23 years costs Rs 11.46 lakh; Rs 3 lakh then is worth Rs 78,539 today',JSON.stringify([m.infl.future,m.infl.today]));
+  ok(Math.abs(m.infl0.future-121)<1e-9&&Math.abs(m.infl0.rows[0][1]-110)<1e-9&&Math.abs(m.infl0.today-100/1.21)<1e-9,'Inflation: 100 at 10% is 110 after a year, 121 after two',JSON.stringify(m.infl0));
   ok(Math.abs(m.swpRise.out-(12*1000+12*1100))<1e-6&&m.swpRise.months[11][0]===1000&&Math.abs(m.swpRise.months[12][0]-1100)<1e-9,'SWP: a 10% yearly rise takes 1,000 a month in year 1 and 1,100 in year 2',JSON.stringify(m.swpRise.out));
   ok(m.planRise.swp.empty===23&&Math.abs(m.planRise.lastWd-11000)<1e-9,'NPS after 60: a rising withdrawal runs out sooner (2.4 lakh at 10,000 rising 10% lasts 23 months, not 24)',JSON.stringify({e:m.planRise.swp.empty,l:m.planRise.lastWd}));
   ok(m.planOut.swp.empty===12&&m.planOut.buy===12&&m.planOut.annPot===100000&&m.planOut.pension===500,'NPS after 60: 1.2 lakh at 10,000 a month runs out in a year; the pension is bought then (1 lakh at 6% = 500 a month)',JSON.stringify(m.planOut));
@@ -351,6 +354,13 @@ const { chromium } = require('playwright'); let n=0,fail=0; const ok=(c,name,d)=
   ok(nv.bal===1000000&&nv.eq===75&&nv.age===ageNow&&/By 60 \(/.test(t)&&/Pension a month/.test(t)&&/HDFC Pension Fund gives a blended 11% a year/.test(t),'NPS tab: balance, mix and age come from settings',JSON.stringify(nv)+' '+t.slice(0,300));
   await p.locator('#calcIn input[data-k="npsRetire"]').fill('30'); await p.waitForTimeout(150); ok(/retirement age above your age/.test(await g()),'NPS: retirement before your age is explained');
   await p.locator('#calcIn input[data-k="npsRetire"]').fill('60');
+  await p.click('#calcSeg button[data-k="infl"]'); t=await g(); const iv=await p.evaluate(()=>({amt:+document.querySelector('#calcIn input[data-k="infAmt"]').value,yrs:+document.querySelector('#calcIn input[data-k="infYrs"]').value,age:CALC.v.npsAge,rows:document.querySelectorAll('#calcOut table.mini tbody tr').length}));
+  ok(iv.amt===300000&&iv.yrs===60-iv.age&&iv.rows===iv.yrs&&/will cost about/.test(t)&&/buys what/.test(t)&&/Prices go up/.test(t),'Inflation tab: your Rs 3 lakh and the years to 60 from settings, both ways, year by year',JSON.stringify(iv));
+  await p.locator('#calcIn input[data-k="inf"]').fill('0'); await p.waitForTimeout(150); ok(!/double/.test(await g())&&/costs in|Costs in/.test(await g())&&!/NaN|Infinity/.test(await g()),'Inflation tab: 0% inflation does not break it');
+  await p.locator('#calcIn input[data-k="inf"]').fill('6');
+  await p.setViewportSize({width:360,height:800}); await p.evaluate(()=>{document.querySelector('#calcOut details.csched').open=true}); await p.waitForTimeout(200);
+  const tw=await p.evaluate(()=>({t:document.querySelector('#calcOut table.mini').getBoundingClientRect().right,c:document.getElementById('calcOut').getBoundingClientRect().right}));
+  ok(tw.t<=tw.c+1,'Inflation tab: the year-by-year table fits a 360px phone, all three columns',JSON.stringify(tw)); await p.setViewportSize({width:1200,height:900});
   await p.click('#calcSeg button[data-k="epf"]'); await p.locator('#calcIn input[data-k="sal"]').fill('80000'); await p.click('#calcSeg button[data-k="nps"]');
   ok(await p.evaluate(()=>+document.querySelector('#calcIn input[data-k="npsEpf"]').value===Math.round(epfCalc(CALC.v).bal)),'NPS after 60: the EPF amount follows the EPF tab');
   await p.locator('#calcIn input[data-k="npsEpf"]').fill('0'); await p.waitForTimeout(150); ok(!/ of EPF/.test(await g()),'NPS after 60: EPF set to 0 is left out');

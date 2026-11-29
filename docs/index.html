@@ -783,10 +783,11 @@
     <div class="sub2" style="margin:0 0 6px">Assumed yearly return</div>
     <div class="seg" id="projSeg" role="tablist" aria-label="Assumed yearly return"></div>
     <div class="acc four" id="projKpis"></div>
+    <p class="sub2" id="projReal" style="margin:8px 0 0"></p>
     <div class="pchart" id="projChart"></div>
     <details><summary>Year-by-year, every year</summary>
       <div class="scroll"><table>
-        <thead><tr><th>Year-end</th><th>Invested so far</th><th>Portfolio value</th><th>Total gain</th><th>Return that year</th></tr></thead>
+        <thead><tr><th>Year-end</th><th>Invested so far</th><th>Portfolio value</th><th>In today's money</th><th>Total gain</th><th>Return that year</th></tr></thead>
         <tbody id="projTable"></tbody>
       </table></div>
     </details>
@@ -1424,6 +1425,7 @@ function renderProjection(value, invested) {
 
   const all = rates.map(r => projectionSeries(value, invested, r, sip, tLeft, sipsLeft, years));
   const S = all[PROJ.sel], last = S[S.length - 1];
+  const INF = 6, real = p => p.v / Math.pow(1 + INF / 100, p.k + tLeft);   // the same inflation guess the calculators start from
 
   $("projSeg").innerHTML = rates.map((r, i) => '<button role="tab" aria-selected="' + (i === PROJ.sel) + '" data-i="' + i + '">' + r + "%</button>").join("");
   $("projSeg").querySelectorAll("button").forEach(b => b.onclick = () => { PROJ.sel = +b.dataset.i; renderProjection(value, invested); });
@@ -1431,10 +1433,11 @@ function renderProjection(value, invested) {
   // headline tiles for the selected return
   const pick = [5, 10, 20, years].filter((y, i, a) => y <= years && a.indexOf(y) === i).slice(0, 4);
   $("projKpis").innerHTML = pick.map(y => { const p = S.find(q => q.k === y); return '<div><div class="k">In ' + y + ' years · ' + p.year + '</div><div class="v">' + cx(p.v) +
-    '</div><div class="n">' + (p.v / p.inv).toFixed(1) + '× the ' + cx(p.inv) + " you'll have put in</div></div>"; }).join("");
+    '</div><div class="n">' + (p.v / p.inv).toFixed(1) + '× the ' + cx(p.inv) + " you'll have put in · " + cx(real(p)) + " in today's money</div></div>"; }).join("");
+  $("projReal").innerHTML = "Today's money: what that amount would buy now, at " + INF + "% inflation a year (a guess). " + realLine(rates[PROJ.sel], INF, "");
 
   // year-by-year table (selected return)
-  $("projTable").innerHTML = S.slice(1).map(p => "<tr><td>" + p.year + (p.k === 0 ? ' <span class="sub2">(rest of year)</span>' : "") + "</td><td>" + inr(p.inv) + "</td><td>" + inr(p.v) +
+  $("projTable").innerHTML = S.slice(1).map(p => "<tr><td>" + p.year + (p.k === 0 ? ' <span class="sub2">(rest of year)</span>' : "") + "</td><td>" + inr(p.inv) + "</td><td>" + inr(p.v) + "</td><td>" + inr(real(p)) +
     '</td><td class="pos">' + signed(p.v - p.inv) + '</td><td class="' + (p.ret >= 0 ? "pos" : "neg") + '">' + signed(p.ret) + ' <span class="sub2">(' + (p.retPct >= 0 ? "+" : "−") + Math.abs(p.retPct).toFixed(1) + "%)</span></td></tr>").join("");
 
   drawProjectionChart(all, rates, PROJ.sel, last);
@@ -3389,6 +3392,10 @@ function sipCalc(v) {
   return { total: bal, put, gain: bal - put, real: deflate(bal, v.inf, v.yrs), lastSip: sip, months };
 }
 // Each month the withdrawal comes out first, then the rest earns a month's return (Groww's order).
+// What a return is worth after inflation: 12% with 6% inflation is about 5.7% a year more buying power.
+const realPct = (r, inf) => ((1 + r / 100) / (1 + inf / 100) - 1) * 100;
+function realLine(r, inf, what) { return "After " + inf + "% inflation, " + r + "% a year" + what + " is a real return of about <b>" + realPct(r, inf).toFixed(1) + "% a year</b>."; }
+const realP = (r, inf, what) => '<p class="sub2" style="margin:10px 0 0">' + realLine(r, inf, what) + "</p>";
 // rise: how much the withdrawal goes up each year (e.g. with inflation); 0 keeps it flat, as Groww does.
 function swpCalc(v) {
   const i = Math.pow(1 + v.swpRet / 100, 1 / 12) - 1, n = Math.round(v.swpYrs * 12), months = []; let bal = v.corpus, out = 0, empty = 0;
@@ -3473,7 +3480,7 @@ function calcResult() {
     const r = sipCalc(v);
     html = '<p class="scoreline" style="margin-top:0">In <b>' + yr(v.yrs) + "</b> this could grow to <b>" + cl(r.total) + "</b>. At " + v.inf + "% inflation, that buys what <b>" + cl(r.real) + "</b> buys today.</p>" +
       '<div class="kgrid">' + tile("Invested amount", cl(r.put), "starting amount plus SIPs" + (v.stepPct || v.stepAmt ? ", stepped up" : "")) + tile("Est. returns", cl(r.gain)) + tile("Total value", cl(r.total)) + tile("In today's money", cl(r.real), "after " + v.inf + "% inflation a year") + "</div>" +
-      bar([["Invested", r.put, "#a7aaad"], ["Est. returns", r.gain, "#86bc25"]]) +
+      realP(v.ret, v.inf, "") + bar([["Invested", r.put, "#a7aaad"], ["Est. returns", r.gain, "#86bc25"]]) +
       '<p class="sub2" style="margin-top:12px">Same maths as Groww\'s SIP calculator: each SIP goes in at the start of the month and grows at the monthly rate that adds up to the yearly return you set. ' + stepNote(v.stepPct, v.stepAmt, r.lastSip, "SIP") + 'Real markets go up and down, so this is an extrapolation at one steady rate, not a prediction. Tax and fund costs are not included.</p>' +
       calcSchedule(r.months, [["Put in", "last"], ["Value", "last"], ["In today's money", "last"]]);
   } else if (CALC.tab === "swp") {
@@ -3483,6 +3490,8 @@ function calcResult() {
       : "Taking <b>" + cl(v.wd) + "</b> a month" + (v.wdRise ? ", rising " + v.wdRise + "% a year," : "") + " for <b>" + yr(v.swpYrs) + "</b> pays out <b>" + cl(r.out) + "</b> and leaves <b>" + cl(r.final) + "</b> invested.") +
       " By year " + v.swpYrs + ", " + cl(last) + " a month buys what <b>" + cl(real) + "</b> does today (at " + v.inf + "% inflation).</p>" +
       '<div class="kgrid">' + tile("Total investment", cl(v.corpus)) + tile("Total withdrawal", cl(r.out)) + tile("Final value", cl(r.final)) + tile("Final value in today's money", cl(r.real), "after " + v.inf + "% inflation a year") + "</div>" +
+      '<div class="kgrid" style="grid-template-columns:1fr 1fr;margin-top:12px">' + tile("Year " + Math.ceil(v.swpYrs) + "'s monthly withdrawal in today's money", cl(real), cl(last) + " then") +
+        tile("To spend like " + cl(v.wd) + " a month today, year " + Math.ceil(v.swpYrs) + " needs", cl(v.wd * Math.pow(1 + v.inf / 100, v.swpYrs)), "a month, at " + v.inf + "% inflation") + "</div>" + realP(v.swpRet, v.inf, "") +
       bar([["Taken out", r.out, "#a7aaad"], ["Left at the end", r.final, "#86bc25"]]) +
       '<p class="sub2" style="margin-top:12px">Each month the withdrawal comes out first, then the rest earns the monthly rate that adds up to the yearly return you set. Groww divides the yearly rate by 12 instead, so its final value comes out slightly higher. '+ (v.wdRise ? "The withdrawal goes up " + v.wdRise + "% once a year. " : "The withdrawal stays the same every year. ") + 'Tax on what you take out is not included.</p>' +
       calcSchedule(r.months, [["Taken out", "sum"], ["Returns", "sum"], ["Left", "last"]]);
@@ -3493,7 +3502,7 @@ function calcResult() {
         " to buy a pension of about <b>" + cl(r.pension) + " a month</b>. At " + v.inf + "% inflation, that pension buys what <b>" + cl(r.pensionReal) + "</b> buys today.</p>" +
       '<div class="kgrid">' + tile("Amount invested", cl(r.put), "balance today plus contributions") + tile("At retirement", cl(r.total), cl(r.real) + " in today's money") +
         tile("Cash you can take", cl(r.lump), pc(100 - v.npsAnn) + "% of the pot") + tile("Pension a month", cl(r.pension), "from " + pc(v.npsAnn) + "% of the pot at " + pc(v.npsAnnRate) + "% a year") + "</div>" +
-      bar([["Balance today", v.npsBal, "#6b7075"], ["Contributions", r.put - v.npsBal, "#a7aaad"], ["Est. returns", r.gain, "#86bc25"]]) +
+      realP(pc(r.rate), v.inf, " (your blended NPS return)") + bar([["Balance today", v.npsBal, "#6b7075"], ["Contributions", r.put - v.npsBal, "#a7aaad"], ["Est. returns", r.gain, "#86bc25"]]) +
       '<p class="sub2" style="margin-top:12px">Same maths as ICICI Bank\'s NPS calculator: each contribution goes in at the start of the month, and the yearly return is split evenly over the 12 months. ' + stepNote(v.npsStepPct, v.npsStepAmt, r.lastSip, "contribution") +
       pc(v.npsEq) + "% equity (E) and " + pc(100 - v.npsEq) + "% corporate bonds (C)" + (fund ? " with " + esc(fund) : "") + " gives a blended " + pc(r.rate) + "% a year, assumed to hold until you retire. PFRDA has recently changed how much equity is allowed after 50, so check your own scheme's rule. " +
       "Since December 2025, when most savers leave NPS at 60 at least 20% of the pot must buy a pension (an annuity) and the rest can be taken as cash; smaller pots have their own rules. The pension shown is a fixed amount that does not rise with inflation. " +
@@ -3508,8 +3517,11 @@ function calcResult() {
         (late ? "; NPS lets you put off buying the pension only until 85, so it is bought then" : "") + ": at " + at(a.buy) + " it has grown to <b>" + cl(a.annPot) + "</b> and buys a pension of about <b>" + cl(a.pension) + " a month</b> for life, which buys what " + cl(a.pensionReal) + " does today.</p>" +
         '<div class="kgrid">' + tile("Invested at " + v.npsRetire, cl(a.pot), "NPS cash" + (v.npsEpf > 0 ? " + EPF" : "")) + tile(cl(v.npsWd) + " a month lasts", runs ? dur(runs) : "past 100", runs ? "to about age " + at(runs) : "") +
           tile("Pension pot at " + at(a.buy), cl(a.annPot), "from " + cl(r.ann) + " at " + v.npsRetire) + tile("Pension a month from " + at(a.buy), cl(a.pension), cl(a.pensionReal) + " in today's money") + "</div>" +
+        '<div class="kgrid" style="grid-template-columns:1fr 1fr;margin-top:12px">' + tile(cl(v.npsWd) + " a month at " + v.npsRetire + ", in today's money", cl(a.wdReal), "a month: what it would buy now, at " + v.inf + "% inflation") +
+          tile("To spend like " + cl(v.npsWd) + " a month today, at " + v.npsRetire + " you need", cl(v.npsWd * Math.pow(1 + v.inf / 100, r.yrs)), "a month, after " + yr(r.yrs) + " of " + v.inf + "% inflation; type it in the withdrawal box to plan on it") + "</div>" +
+        realP(pc(v.npsSwpRet), v.inf, " after retiring") +
         (v.npsWdRise ? '<p class="sub2" style="margin-top:12px">The withdrawal starts at ' + cl(v.npsWd) + " a month and goes up " + pc(v.npsWdRise) + "% once a year, reaching " + cl(a.lastWd) + " a month in " + (runs ? "its last year" : "the year you turn 100") + ". "
-          : '<p class="sub2" style="margin-top:12px">The withdrawal stays the same every month, so it buys less as prices rise. ') + "At " + v.inf + "% inflation, " + cl(v.npsWd) + " at " + v.npsRetire + " buys what " + cl(a.wdReal) + " does today. " +
+          : '<p class="sub2" style="margin-top:12px">The withdrawal stays the same every month, so it buys less as prices rise. ') +
         "Each month the withdrawal comes out first, then the rest earns the monthly rate that adds up to the yearly return you set, as on the SWP tab. The pension share is assumed to keep your equity/bond mix and its return until the pension is bought; " +
         "under PFRDA's December 2025 rules, as reported, that can wait until 85. Annuity rates change and are usually higher when you buy older; " + pc(v.npsAnnRate) + "% is used here. The EPF amount is the EPF tab's balance at retirement unless you type your own; fill in your EPF details there. Tax on withdrawals is not included.</p>" +
         calcSchedule(a.swp.months, [["Taken out", "sum"], ["Returns", "sum"], ["Left", "last"]], v.npsRetire, r.yrs * 12, "After " + v.npsRetire + ", year by year");
@@ -3519,7 +3531,7 @@ function calcResult() {
     html = !(r.yrs > 0) ? '<p class="note">Set a retirement age above your age.</p>'
       : '<p class="scoreline" style="margin-top:0">You will have about <b>' + cl(r.bal) + "</b> by the time you retire at " + v.retire + " (" + yr(r.yrs) + " from now). At " + v.inf + "% inflation, that buys what <b>" + cl(r.real) + "</b> buys today.</p>" +
       '<div class="kgrid">' + tile("Your contributions", cl(r.own)) + tile("Employer's contributions", cl(r.er), "to EPF; the pension share is left out") + tile("Interest earned", cl(r.intr)) + tile("At retirement", cl(r.bal), cl(r.real) + " in today's money") + "</div>" +
-      bar([["Balance today", v.bal, "#6b7075"], ["You", r.own, "#a7aaad"], ["Employer", r.er, "#5f8a15"], ["Interest", r.intr, "#86bc25"]]) +
+      realP(v.epfRate, v.inf, " of EPF interest") + bar([["Balance today", v.bal, "#6b7075"], ["You", r.own, "#a7aaad"], ["Employer", r.er, "#5f8a15"], ["Interest", r.intr, "#86bc25"]]) +
       '<p class="sub2" style="margin-top:12px">Assumes your employer pays 12% of your full salary. Of that, 8.33% of up to ₹15,000 (at most ₹1,250 a month) goes to the pension scheme (EPS), not to EPF. Interest is worked out on each month\'s balance and added once a year, as EPFO does. 8.25% is the rate set for 2025-26; later years\' rates are not known yet.</p>' +
       calcSchedule(r.months, [["Paid in", "sum"], ["Interest", "sum"], ["Balance", "last"]], v.age);
   }

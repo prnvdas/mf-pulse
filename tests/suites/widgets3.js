@@ -287,6 +287,13 @@ const { chromium } = require('playwright'); let n=0,fail=0; const ok=(c,name,d)=
  for (const [f,fn] of [['tax',j=>{j.funds.forEach(x=>{x.lots=null});return j;}],['tax',j=>{j.funds.forEach(x=>{x.lots=[{units:'a',value:null,gain:1,term:'x'},null]});return j;}],['tax',j=>{j.rates=null;return j;}],['tax',j=>{j.funds=[];return j;}],
    ['portfolio_history',j=>{j.points=j.points.slice(0,100);return j;}],['portfolio_history',j=>{j.points.forEach((p,i)=>{if(i%11===0)p.v=0});return j;}]]) {const {p,ctx,errs}=await page({[f]:fn});
   {const bt=await p.evaluate(()=>document.body.innerText);ok(!errs.length&&!/NaN|undefined|\[object/.test(bt),'hostile '+f+' for rolling/planner: '+String(fn).slice(0,60),errs[0]||(bt.match(/.{40}(NaN|undefined|\[object).{30}/)||[])[0]);} await ctx.close();}
+ // "Where this could be": every future value also in today's money (6% inflation), and the return after inflation
+ {const {p,ctx,errs}=await page();
+  const r=await p.evaluate(()=>({kpi:document.getElementById('projKpis').innerText,real:document.getElementById('projReal').innerText,head:document.querySelector('#projWrap thead').textContent,cells:document.querySelector('#projTable tr:last-child').children.length,
+    vals:[...document.querySelectorAll('#projTable tr:last-child td')].slice(2,4).map(td=>+td.textContent.replace(/[^0-9]/g,''))}));
+  ok((r.kpi.match(/in today's money/g)||[]).length===4&&/12% a year is a real return of about 5\.7% a year/.test(r.real)&&/In today's money/.test(r.head)&&r.cells===6,'projection: today\'s money in every tile and the table, and the real return',JSON.stringify(r).slice(0,300));
+  ok(r.vals[1]>0&&r.vals[1]<r.vals[0]/3,'projection: 25 years of 6% inflation shrinks the last year-end value to under a third',JSON.stringify(r.vals));
+  ok(!errs.length,'projection errors',errs[0]); await ctx.close();}
  // calculators: the maths (Groww's worked SIP example; EPF worked by hand), then the page
  {const {p,ctx,errs}=await page();
   const m=await p.evaluate(()=>({sip:sipCalc({start:0,sip:1000,ret:12,yrs:1,inf:6}),lump:sipCalc({start:100000,sip:0,ret:10,yrs:2,inf:0}),
@@ -338,6 +345,9 @@ const { chromium } = require('playwright'); let n=0,fail=0; const ok=(c,name,d)=
   const ageNow=(()=>{const d=new Date();return Math.floor(((d.getFullYear()-1989)*12+d.getMonth()+1-2)/12);})();
   const pl=await p.evaluate(()=>({epf:+document.querySelector('#calcIn input[data-k="npsEpf"]').value,want:Math.round(epfCalc(CALC.v).bal),wd:+document.querySelector('#calcIn input[data-k="npsWd"]').value}));
   ok(pl.epf===pl.want&&pl.epf>0&&pl.wd===300000&&/rising 6% a year/.test(t)&&/goes up 6% once a year/.test(t)&&/After 60: live off the cash/.test(t)&&/pays ₹3 L a month/.test(t)&&/ of EPF/.test(t)&&/Pension a month from/.test(t),'NPS after 60: EPF from the EPF tab, Rs 3 lakh a month from settings',JSON.stringify(pl)+' '+t.slice(t.indexOf('After 60'),t.indexOf('After 60')+300));
+  const two=await p.evaluate(()=>{const v=CALC.v,r=npsCalc(v);return {need:Math.round(v.npsWd*Math.pow(1+v.inf/100,r.yrs)),real:Math.round(v.npsWd/Math.pow(1+v.inf/100,r.yrs)),txt:document.getElementById('calcOut').innerText};});
+  ok(/To spend like ₹3 L a month today, at 60 you need/.test(two.txt)&&/₹3 L a month at 60, in today's money/.test(two.txt)&&/real return of about 5\.7% a year/.test(two.txt)&&/real return of about 4\.7% a year/.test(two.txt),'NPS: the same money at two dates, and returns after inflation',two.txt.slice(two.txt.indexOf('To spend'),two.txt.indexOf('To spend')+120));
+  ok(Math.abs(await p.evaluate(()=>realPct(12,6))-5.660377)<1e-5,'a real return: 12% with 6% inflation is 5.66%');
   ok(nv.bal===1000000&&nv.eq===75&&nv.age===ageNow&&/By 60 \(/.test(t)&&/Pension a month/.test(t)&&/HDFC Pension Fund gives a blended 11% a year/.test(t),'NPS tab: balance, mix and age come from settings',JSON.stringify(nv)+' '+t.slice(0,300));
   await p.locator('#calcIn input[data-k="npsRetire"]').fill('30'); await p.waitForTimeout(150); ok(/retirement age above your age/.test(await g()),'NPS: retirement before your age is explained');
   await p.locator('#calcIn input[data-k="npsRetire"]').fill('60');

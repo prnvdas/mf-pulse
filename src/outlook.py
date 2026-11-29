@@ -119,6 +119,12 @@ def main() -> None:
 
     ret = nifty.pct_change().dropna()
     base_date, base_close = nifty.index[-1], float(nifty.iloc[-1])
+    on_file = (read_json("outlook.json", {}) or {}).get("base_close_date")
+    if on_file and base_date.date().isoformat() < on_file:
+        # Yahoo sometimes drops the newest daily bar for a few hours (27 Nov 2026: overnight runs saw 26 Nov as the last close and
+        # replaced the right forecast with one for a session already over). Never step back: keep the newer forecast on file.
+        print(f"::warning title=outlook::Yahoo's last Nifty close is {base_date.date()}, older than the {on_file} forecast on file; leaving outlook.json unchanged")
+        return
     ewma_sigma = fc.ewma_next_sigma(ret)                       # the old forecast: fallback + scale for the portfolio
 
     # --- the model: GJR-GARCH sigma, bands from recent out-of-sample errors, S&P signal

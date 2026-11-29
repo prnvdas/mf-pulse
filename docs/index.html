@@ -582,9 +582,7 @@
   .brief{padding:32px}
   .strip{border-top:0;padding:4px 32px}
   .snav{border-bottom:0}
-  .snav button{border:0;border-radius:99px;padding:8px 12px;font-size:13.5px;letter-spacing:0;text-transform:none}     /* 12px: all 11 fit a laptop-wide page */
-  @media(max-width:1100px){.snav .wrap{padding-left:16px;padding-right:16px}}   /* small laptops: the menu takes a little of the side margin so it still fits */
-  .snav .wrap.more{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 44px),transparent)}   /* more buttons off to the right */
+  .snav button{border:0;border-radius:99px;padding:8px 16px;font-size:13.5px;letter-spacing:0;text-transform:none}
   .snav button[aria-current=true]{background:var(--ink);color:var(--on-ink)}
   .stat .k,.acc .k,.kgrid .k{font-size:12.5px;letter-spacing:0;text-transform:none}
   .stat .v{font-size:28px;font-weight:400}.acc .v{font-size:30px;font-weight:400}.kgrid .v{font-size:28px;font-weight:400}
@@ -3460,11 +3458,7 @@ function setupNav() {
   let busy = false;
   const spy = () => { busy = false; let cur = 0;
     NAV.forEach(([, ids], i) => { const e = navTarget(ids); if (e && e.getBoundingClientRect().top <= 90) cur = i; });
-    inner.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-current", String(i === cur)));
-    const cb = inner.children[cur], br = cb && cb.getBoundingClientRect(), ir = inner.getBoundingClientRect();   // keep the current section's button in sight on a narrow screen
-    if (br && (br.left < ir.left || br.right > ir.right)) inner.scrollBy({ left: br.left - ir.left - 24, behavior: "smooth" }); };
-  const edge = () => inner.classList.toggle("more", inner.scrollLeft + inner.clientWidth < inner.scrollWidth - 2);
-  inner.addEventListener("scroll", edge, { passive: true }); window.addEventListener("resize", edge); edge();
+    inner.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-current", String(i === cur))); };
   window.addEventListener("scroll", () => { if (!busy) { busy = true; requestAnimationFrame(spy); } }, { passive: true });
   spy();
 }

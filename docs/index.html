@@ -3338,21 +3338,26 @@ function renderSectors() {
     '<p class="sub2" style="margin-top:12px">Sectors are Yahoo\'s classification (' + (num(X.classified_pct) ? X.classified_pct : "most") + "% of your money is covered); holdings are the funds' monthly disclosures, so this lags real life a little.</p>";
 }
 
-// ---- Calculators (SIP with a starting amount, SWP, EPF), modelled on Groww's. The starting amounts and the SIP come from your
+// ---- Calculators (SIP with a starting amount, SWP, EPF), modelled on Groww's, and NPS, modelled on ICICI Bank's. The starting amounts and the SIP come from your
 // portfolio and follow it until you type over them; every rate is an assumption you can change, and each result is also shown in
 // today's money (after inflation).
-const CALC = { tab: "sip", v: null, touched: {} }, CALC_AUTO = ["start", "sip", "corpus", "wd"];
-const CALC_TABS = { sip: ["SIP", "Invest every month on top of what you already have."], swp: ["SWP", "Take a fixed amount out every month and leave the rest invested."], epf: ["EPF", "Your provident fund by the time you retire."] };
+const CALC = { tab: "sip", v: null, touched: {} }, CALC_AUTO = ["start", "sip", "corpus", "wd", "npsBal"];
+const CALC_TABS = { sip: ["SIP", "Invest every month on top of what you already have."], swp: ["SWP", "Take a fixed amount out every month and leave the rest invested."], epf: ["EPF", "Your provident fund by the time you retire."], nps: ["NPS", "Your National Pension System account by the time you retire, and the pension it could buy."] };
 const CALC_INF = ["inf", "Inflation a year", "%", "your guess; the RBI aims for 4%"];
 const CALC_F = {
   sip: [["start", "Starting amount", "₹", "your portfolio today"], ["sip", "Monthly SIP", "₹", "your SIPs today"], ["ret", "Expected return a year", "%"], ["yrs", "Years", "yr"], CALC_INF],
   swp: [["corpus", "Total investment", "₹", "your portfolio today"], ["wd", "Withdrawal a month", "₹", "4% a year of your portfolio"], ["swpRet", "Expected return a year", "%"], ["swpYrs", "Years", "yr"], CALC_INF],
-  epf: [["sal", "Monthly salary (basic + DA)", "₹"], ["age", "Your age", "yr"], ["retire", "Retire at", "yr"], ["own", "Your contribution", "%"], ["rise", "Salary rise a year", "%"], ["epfRate", "EPF interest a year", "%", "the rate set for 2025-26"], ["bal", "EPF balance today", "₹"], CALC_INF]
+  epf: [["sal", "Monthly salary (basic + DA)", "₹"], ["age", "Your age", "yr"], ["retire", "Retire at", "yr"], ["own", "Your contribution", "%"], ["rise", "Salary rise a year", "%"], ["epfRate", "EPF interest a year", "%", "the rate set for 2025-26"], ["bal", "EPF balance today", "₹"], CALC_INF],
+  nps: [["npsBal", "NPS balance today", "₹", "your NPS, from settings"], ["npsSip", "Monthly contribution", "₹"], ["npsAge", "Your age", "yr"], ["npsRetire", "Retire at", "yr"], ["npsEq", "Equity (E) share", "%", "the rest in corporate bonds (C)"],
+    ["npsEqRet", "Equity return a year", "%"], ["npsCRet", "Corporate bond return a year", "%"], ["npsAnn", "Used to buy a pension", "%", "at least 20% since Dec 2025"], ["npsAnnRate", "Annuity rate a year", "%"], CALC_INF]
 };
 function calcDefaults(value) {
+  const nps = (CFG.profile || {}).nps || {}, born = /^(\d{4})-(\d{2})$/.exec(nps.born || ""), now = new Date();
   return { start: Math.round(value), sip: Math.round(CFG.monthly_sip_total || 0), ret: ((CFG.projection || {}).scenarios_pct || [12])[0], yrs: 10, inf: 6,
     corpus: Math.round(value), wd: Math.round(value * 0.04 / 12 / 1000) * 1000 || 10000, swpRet: 8, swpYrs: 10,
-    sal: 50000, age: 30, retire: 58, own: 12, rise: 5, epfRate: 8.25, bal: 0 };
+    sal: 50000, age: 30, retire: 58, own: 12, rise: 5, epfRate: 8.25, bal: 0,
+    npsBal: Math.round(nps.balance || 0), npsSip: 0, npsAge: born ? Math.floor(((now.getFullYear() - born[1]) * 12 + now.getMonth() + 1 - born[2]) / 12) : 30, npsRetire: 60,
+    npsEq: nps.equity_pct ?? 75, npsEqRet: ((CFG.projection || {}).scenarios_pct || [12])[0], npsCRet: 8, npsAnn: 20, npsAnnRate: 6 };
 }
 const deflate = (x, inf, yrs) => x / Math.pow(1 + inf / 100, yrs);
 function sipCalc(v) {
@@ -3376,6 +3381,16 @@ function epfCalc(v) {
     own += 12 * a; er += 12 * b; intr += yi; bal = run + yi;
   }
   return { yrs, bal, own, er, intr, real: deflate(bal, v.inf, yrs), months };
+}
+// NPS, worked out as ICICI Bank's calculator does: each contribution goes in at the start of the month and the yearly return is
+// split evenly over 12 months. The equity / corporate-bond mix gives one blended return. A share of the pot buys an annuity whose
+// monthly pension is that amount times the annuity rate / 12; the rest can be taken as cash.
+function npsCalc(v) {
+  const yrs = Math.max(0, Math.round(v.npsRetire - v.npsAge)), n = yrs * 12, rate = (v.npsEq * v.npsEqRet + (100 - v.npsEq) * v.npsCRet) / 100, i = rate / 100 / 12, months = [];
+  let bal = v.npsBal;
+  for (let m = 1; m <= n; m++) { const earned = (bal + v.npsSip) * i; bal += v.npsSip + earned; months.push([v.npsSip, earned, bal]); }
+  const put = v.npsBal + v.npsSip * n, ann = bal * v.npsAnn / 100, pension = ann * v.npsAnnRate / 100 / 12;
+  return { yrs, rate, total: bal, put, gain: bal - put, ann, lump: bal - ann, pension, real: deflate(bal, v.inf, yrs), pensionReal: deflate(pension, v.inf, yrs), months };
 }
 function renderCalc(value) {
   const wrap = $("calcWrap"); wrap.hidden = false;
@@ -3435,6 +3450,19 @@ function calcResult() {
       bar([["Taken out", r.out, "#a7aaad"], ["Left at the end", r.final, "#86bc25"]]) +
       '<p class="sub2" style="margin-top:12px">Each month the withdrawal comes out first, then the rest earns the monthly rate that adds up to the yearly return you set. Groww divides the yearly rate by 12 instead, so its final value comes out slightly higher. The withdrawal stays the same every year, and tax on what you take out is not included.</p>' +
       calcSchedule(r.months, [["Taken out", "sum"], ["Returns", "sum"], ["Left", "last"]]);
+  } else if (CALC.tab === "nps") {
+    const r = npsCalc(v), fund = ((CFG.profile || {}).nps || {}).fund, pc = x => +x.toFixed(2);
+    html = !(r.yrs > 0) ? '<p class="note">Set a retirement age above your age.</p>'
+      : '<p class="scoreline" style="margin-top:0">By <b>' + v.npsRetire + "</b> (" + yr(r.yrs) + " from now) your NPS could grow to <b>" + cl(r.total) + "</b>. You could take <b>" + cl(r.lump) + "</b> as cash and use " + cl(r.ann) +
+        " to buy a pension of about <b>" + cl(r.pension) + " a month</b>. At " + v.inf + "% inflation, that pension buys what <b>" + cl(r.pensionReal) + "</b> buys today.</p>" +
+      '<div class="kgrid">' + tile("Amount invested", cl(r.put), "balance today plus contributions") + tile("At retirement", cl(r.total), cl(r.real) + " in today's money") +
+        tile("Cash you can take", cl(r.lump), pc(100 - v.npsAnn) + "% of the pot") + tile("Pension a month", cl(r.pension), "from " + pc(v.npsAnn) + "% of the pot at " + pc(v.npsAnnRate) + "% a year") + "</div>" +
+      bar([["Balance today", v.npsBal, "#6b7075"], ["Contributions", r.put - v.npsBal, "#a7aaad"], ["Est. returns", r.gain, "#86bc25"]]) +
+      '<p class="sub2" style="margin-top:12px">Same maths as ICICI Bank\'s NPS calculator: each contribution goes in at the start of the month, and the yearly return is split evenly over the 12 months. ' +
+      pc(v.npsEq) + "% equity (E) and " + pc(100 - v.npsEq) + "% corporate bonds (C)" + (fund ? " with " + esc(fund) : "") + " gives a blended " + pc(r.rate) + "% a year, assumed to hold until you retire. PFRDA has recently changed how much equity is allowed after 50, so check your own scheme's rule. " +
+      "Since December 2025, when most savers leave NPS at 60 at least 20% of the pot must buy a pension (an annuity) and the rest can be taken as cash; smaller pots have their own rules. The pension shown is a fixed amount that does not rise with inflation. " +
+      "Real markets go up and down, so this is an extrapolation at one steady rate, not a prediction. Tax and fund costs are not included.</p>" +
+      calcSchedule(r.months, [["Put in", "sum"], ["Returns", "sum"], ["Value", "last"]], v.npsAge);
   } else {
     const r = epfCalc(v);
     html = !(r.yrs > 0) ? '<p class="note">Set a retirement age above your age.</p>'

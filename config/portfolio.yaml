@@ -136,6 +136,11 @@ profile:
   github_repo: prnvdas/mf-pulse   # used by the optional on-demand update button
   recap_issue: false   # true = also email the daily recap (as a GitHub issue); the page card is always shown
   # github_token_expires: "2027-03-01"   # when the GitHub token you gave cron-job.org expires (shown in the footer; an issue reminds you 3 weeks ahead)
+  nps:   # your National Pension System account, for the NPS calculator (Calculators section)
+    balance: 1000000          # what the account holds; update it now and then
+    fund: HDFC Pension Fund
+    equity_pct: 75            # the rest in corporate bonds (C)
+    born: "1989-02"           # year and month only, to work out your age
 
 # Capital-gains view (Tax panel). Equity-oriented mutual funds. These are the rules as last known to the
 # author -- tax law changes, so CHECK them for the current financial year and edit here.

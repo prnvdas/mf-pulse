@@ -292,7 +292,8 @@ const { chromium } = require('playwright'); let n=0,fail=0; const ok=(c,name,d)=
   const m=await p.evaluate(()=>({sip:sipCalc({start:0,sip:1000,ret:12,yrs:1,inf:6}),lump:sipCalc({start:100000,sip:0,ret:10,yrs:2,inf:0}),
     swp0:swpCalc({corpus:120000,wd:1000,swpRet:0,swpYrs:5,inf:0}),swpOut:swpCalc({corpus:10000,wd:3000,swpRet:0,swpYrs:5,inf:0}),
     epf:epfCalc({sal:15000,age:57,retire:58,own:12,rise:5,epfRate:8.25,bal:0,inf:0}),epfBal:epfCalc({sal:0,age:40,retire:41,own:12,rise:0,epfRate:8.25,bal:100000,inf:0}),
-    epfHigh:epfCalc({sal:50000,age:57,retire:58,own:12,rise:0,epfRate:0,bal:0,inf:0}),none:epfCalc({sal:50000,age:60,retire:58,own:12,rise:0,epfRate:8.25,bal:0,inf:0})}));
+    epfHigh:epfCalc({sal:50000,age:57,retire:58,own:12,rise:0,epfRate:0,bal:0,inf:0}),none:epfCalc({sal:50000,age:60,retire:58,own:12,rise:0,epfRate:8.25,bal:0,inf:0}),
+    nps:npsCalc({npsBal:0,npsSip:5000,npsAge:25,npsRetire:60,npsEq:100,npsEqRet:10,npsCRet:0,npsAnn:40,npsAnnRate:6,inf:0}),npsMix:npsCalc({npsBal:100000,npsSip:0,npsAge:40,npsRetire:41,npsEq:75,npsEqRet:12,npsCRet:8,npsAnn:20,npsAnnRate:6,inf:0})}));
   ok(Math.round(m.sip.total)===12766&&m.sip.put===12000,'SIP: Rs 1,000 a month at 12% for a year is Rs 12,766 (Groww\'s worked example)',JSON.stringify(m.sip));
   ok(Math.round(m.lump.total)===121000,'SIP: a starting amount compounds yearly (1 lakh at 10% for 2 years = 1.21 lakh)',String(m.lump.total));
   ok(m.swp0.out===60000&&m.swp0.final===60000&&!m.swp0.empty,'SWP at 0%: 60 withdrawals of 1,000 leave 60,000',JSON.stringify(m.swp0));
@@ -300,6 +301,8 @@ const { chromium } = require('playwright'); let n=0,fail=0; const ok=(c,name,d)=
   ok(Math.abs(m.epf.bal-29460.19)<0.5&&m.epf.own===21600&&m.epf.er===6600,'EPF at Rs 15,000: 1,800 + 550 a month (1,250 goes to EPS), interest 1,260 -> 29,460',JSON.stringify(m.epf));
   ok(Math.abs(m.epfBal.bal-108250)<0.01,'EPF: an existing balance earns the yearly rate (1 lakh -> 1,08,250 at 8.25%)',String(m.epfBal.bal));
   ok(m.epfHigh.er===12*(6000-1250),'EPF above Rs 15,000: the pension share stays capped at 1,250 a month',String(m.epfHigh.er)); ok(m.none.yrs===0,'EPF: retiring before your age gives no years');
+  ok(Math.round(m.nps.total)===19141384&&m.nps.put===2100000&&Math.round(m.nps.pension)===38283&&Math.round(m.nps.lump)===11484830,'NPS: ICICI\'s worked example (Rs 5,000 a month, 25 to 60, 10%, 40% at 6%) -> Rs 1,91,41,384 and a Rs 38,283 pension',JSON.stringify({t:m.nps.total,p:m.nps.pension,l:m.nps.lump}));
+  ok(m.npsMix.rate===11&&Math.abs(m.npsMix.total-100000*Math.pow(1+0.11/12,12))<0.01&&Math.abs(m.npsMix.ann-m.npsMix.total*0.2)<0.01,'NPS: 75% equity at 12% and 25% bonds at 8% blend to 11%; 20% of the pot buys the pension',JSON.stringify({r:m.npsMix.rate,t:m.npsMix.total}));
   const g=()=>p.$eval('#calcWrap',e=>e.hidden?'':e.innerText);
   let t=await g(); const start=await p.$eval('#calcIn input[data-k="start"]',e=>+e.value), sip=await p.$eval('#calcIn input[data-k="sip"]',e=>+e.value);
   ok(start>0&&sip>0&&/your portfolio today/.test(t)&&/your SIPs today/.test(t)&&/could grow to/.test(t)&&/in today's money/i.test(t)&&!/NaN|undefined|Infinity/.test(t),'SIP tab: filled in from the portfolio and the SIPs, result in today\'s money',t.slice(0,300));
@@ -315,9 +318,17 @@ const { chromium } = require('playwright'); let n=0,fail=0; const ok=(c,name,d)=
   await p.locator('#calcIn input[data-k="wd"]').fill('99999999'); await p.waitForTimeout(150); ok(/runs out after/.test(await g()),'SWP: a withdrawal too big says when the money runs out');
   await p.click('#calcSeg button[data-k="epf"]'); t=await g(); ok(/by the time you retire at 58/.test(t)&&/Employer's contributions/.test(t)&&/8\.25%/.test(t),'EPF tab',t.slice(0,250));
   await p.locator('#calcIn input[data-k="retire"]').fill('20'); await p.waitForTimeout(150); ok(/retirement age above your age/.test(await g()),'EPF: retirement before your age is explained');
+  await p.click('#calcSeg button[data-k="nps"]'); t=await g(); const nv=await p.evaluate(()=>({bal:+document.querySelector('#calcIn input[data-k="npsBal"]').value,eq:+document.querySelector('#calcIn input[data-k="npsEq"]').value,age:+document.querySelector('#calcIn input[data-k="npsAge"]').value}));
+  const ageNow=(()=>{const d=new Date();return Math.floor(((d.getFullYear()-1989)*12+d.getMonth()+1-2)/12);})();
+  ok(nv.bal===1000000&&nv.eq===75&&nv.age===ageNow&&/By 60 \(/.test(t)&&/Pension a month/.test(t)&&/HDFC Pension Fund gives a blended 11% a year/.test(t),'NPS tab: balance, mix and age come from settings',JSON.stringify(nv)+' '+t.slice(0,300));
+  await p.locator('#calcIn input[data-k="npsRetire"]').fill('30'); await p.waitForTimeout(150); ok(/retirement age above your age/.test(await g()),'NPS: retirement before your age is explained');
+  await p.locator('#calcIn input[data-k="npsRetire"]').fill('60'); await p.click('#calcSeg button[data-k="epf"]');
   await p.locator('#calcIn input[data-k="retire"]').fill('58'); await p.setViewportSize({width:320,height:900}); await p.waitForTimeout(250);
   const fit=await p.evaluate(()=>({doc:document.documentElement.scrollWidth,iw:innerWidth,tiles:[...document.querySelectorAll('#calcWrap .kgrid>div,#calcWrap .cf')].filter(t=>t.scrollWidth>t.clientWidth+1).length}));
   ok(fit.doc<=fit.iw+1&&!fit.tiles,'calculators fit a 320px phone',JSON.stringify(fit)); await (await p.$('#calcWrap')).screenshot({path:'calc-320.png'});
+  await p.click('#calcSeg button[data-k="nps"]'); await p.waitForTimeout(150);
+  const fitN=await p.evaluate(()=>({doc:document.documentElement.scrollWidth,iw:innerWidth,tiles:[...document.querySelectorAll('#calcWrap .kgrid>div,#calcWrap .cf')].filter(t=>t.scrollWidth>t.clientWidth+1).length}));
+  ok(fitN.doc<=fitN.iw+1&&!fitN.tiles,'the NPS calculator fits a 320px phone',JSON.stringify(fitN)); await (await p.$('#calcWrap')).screenshot({path:'calc-nps-320.png'});
   ok(!errs.length,'calculator errs',errs[0]); await ctx.close();}
  // with amounts hidden, the portfolio's figures stay out of the calculator boxes
  {const ctx=await b.newContext({viewport:{width:1200,height:900}});const p=await ctx.newPage();await p.addInitScript(()=>{try{localStorage.setItem('mfp_hide','1')}catch(e){}});

@@ -7,7 +7,7 @@ const URL=process.env.BASE||(process.env.BASE||'http://localhost:8000/index.html
   await p.goto(URL,{waitUntil:'networkidle'});await p.waitForTimeout(400);await p.clock.fastForward(4000);await p.waitForTimeout(250);return {p,ctx,errs};}
  const longHist=j=>{const pts=[];let v=40000,i=40000;const d0=Date.parse('2022-12-12');for(let k=0;k<1000;k++){const d=new Date(d0+k*86400000*1.4);if(d.getDay()%6===0)continue;if(k%21===0)i+=50000;v=(v+(k%21===0?50000:0))*(1+Math.sin(k/9)*0.006+0.0006);pts.push({d:d.toISOString().slice(0,10),v:Math.round(v),i});}j.points=pts;j.basis='your transaction report';return j;};
  const settle=async p=>{let last=-1,same=0;for(let i=0;i<60&&same<4;i++){await p.waitForTimeout(100);const y=await p.evaluate(()=>Math.round(scrollY));same=y===last?same+1:0;last=y;}};
- // office view: Mon-Fri 09:00-18:00 IST, on devices where it is turned on, the totals fold away behind "Show totals"; the rest stays
+ // office view: on devices where it is turned on, the totals fold away behind "Show totals"; the rest stays
  {const mk=async(iso,flag,w=1200)=>{const ctx=await b.newContext({viewport:{width:w,height:900}});if(flag)await ctx.addInitScript(()=>{try{localStorage.setItem('mfp_office','1')}catch(e){}});
     const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.clock.install({time:new Date(iso)});await p.goto(URL,{waitUntil:'networkidle'});await p.waitForTimeout(400);await p.clock.fastForward(4000);await p.waitForTimeout(250);return {p,ctx,errs};};
   const vis=p=>p.evaluate(()=>{const sh=e=>!!e&&e.offsetParent!==null,where=[...document.querySelectorAll('#bPoints li')].find(l=>/Where you stand/.test(l.textContent));
@@ -22,8 +22,7 @@ const URL=process.env.BASE||(process.env.BASE||'http://localhost:8000/index.html
   await p.click('#officeBtn'); await p.waitForTimeout(150); s=await vis(p);
   ok(s.strip&&!s.btn&&await p.$eval('#officeBtn',x=>x.getAttribute('aria-pressed'))==='false'&&await p.evaluate(()=>localStorage.getItem('mfp_office'))==='0','pressing the briefcase again turns office view off on this device');
   ok(!errs.length,'office view errors',errs[0]); await ctx.close();
-  for(const [iso,on,name] of [['2026-10-12T03:29:00Z',false,'Monday 08:59'],['2026-10-12T03:30:00Z',true,'Monday 09:00'],['2026-10-16T12:29:00Z',true,'Friday 17:59'],['2026-10-12T12:30:00Z',false,'Monday 18:00'],['2026-10-10T08:30:00Z',false,'Saturday 14:00']]){
-    ({p,ctx}=await mk(iso,true)); s=await vis(p); ok(s.strip===!on&&s.btn===on&&s.hero,'office hours: '+name+(on?' folds the totals':' shows them'),JSON.stringify({strip:s.strip,btn:s.btn})); await ctx.close();}
+  ({p,ctx}=await mk('2026-10-10T20:30:00Z',true)); s=await vis(p); ok(!s.strip&&s.btn,'office view has no hours: Saturday night it still folds the totals',JSON.stringify({strip:s.strip,btn:s.btn})); await ctx.close();
   ({p,ctx}=await mk('2026-10-12T08:30:00Z',true,360)); s=await vis(p); ok(!s.strip&&s.btn&&await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'office view on a phone: folded and fits');
   await p.screenshot({path:'office-360.png'}); await ctx.close();}
  // nav

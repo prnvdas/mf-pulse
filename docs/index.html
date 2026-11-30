@@ -4332,20 +4332,19 @@ function scrubAmounts(root) {
     if (u !== t) n.nodeValue = u;
   }
 }
-// ---- Office view: on the devices you choose, Monday to Friday 09:00-18:00 IST, your totals (portfolio value, invested, total
+// ---- Office view: on the devices where it is turned on, your totals (portfolio value, invested, total
 // returns, XIRR, and the same figures in the greeting and the main card's sub-line) are folded away behind "Show totals".
 // Today's profit or loss and the rest of the page stay. Every load starts folded.
 let OFFICE = false;
 try { OFFICE = localStorage.getItem("mfp_office") === "1"; } catch (e) { /* private window: stays off */ }
-function officeHours() { const t = istNow(), d = t.getDay(), m = t.getHours() * 60 + t.getMinutes(); return d >= 1 && d <= 5 && m >= 540 && m < 1080; }
 function applyOffice() {
-  const on = OFFICE && officeHours();
+  const on = OFFICE;
   document.body.classList.toggle("office", on); if (!on) document.body.classList.remove("office-show");
   const t = $("totBtn"), shown = document.body.classList.contains("office-show");
   if (t) { t.hidden = !on; t.textContent = shown ? "▾ Hide totals" : "▸ Show totals"; t.setAttribute("aria-expanded", String(shown)); }
   const b = $("officeBtn"); if (!b) return;
   b.setAttribute("aria-pressed", String(OFFICE));
-  b.title = OFFICE ? "Office view is on for this device (Mon-Fri 09:00-18:00, totals folded away): click to turn it off" : "Office view: on this device, Mon-Fri 09:00-18:00, fold your totals away";
+  b.title = OFFICE ? "Office view is on for this device (totals folded away): click to turn it off" : "Office view: fold your totals away on this device";
 }
 applyOffice();   // straight away, before any figures are drawn
 function setupOffice() {
@@ -4354,10 +4353,9 @@ function setupOffice() {
   b.onclick = () => {
     try { localStorage.setItem("mfp_office", OFFICE ? "0" : "1"); } catch (e) { toast("This browser won't remember the setting, so office view can't be used here.", true); return; }
     OFFICE = !OFFICE; applyOffice();
-    toast(OFFICE ? "Office view is on for this device: Monday to Friday 09:00-18:00 your totals are folded away." : "Office view is off on this device.");
+    toast(OFFICE ? "Office view is on for this device: your totals are folded away." : "Office view is off on this device.");
   };
   $("totBtn").onclick = () => { document.body.classList.toggle("office-show"); applyOffice(); };
-  setInterval(applyOffice, 60000);   // folds at 09:00 and unfolds at 18:00 while the page is open
   applyOffice();
 }
 function setupHide() {

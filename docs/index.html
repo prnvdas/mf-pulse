@@ -459,8 +459,8 @@
   .hideb svg{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   body.hiding .hideb{background:var(--paper);color:var(--ink)}
   .officeb[aria-pressed="true"]{background:var(--paper);color:var(--ink)}
-  #officeCard .ofp{font-size:.5em;letter-spacing:-.02em;margin-left:10px}
-  body.office main > :not(#officeCard),body.office .ticker,body.office .snav,body.office #hChips,body.office .fab{display:none!important}
+  .totb{display:none;margin-top:12px;background:none;border:0;padding:6px 2px;font:inherit;font-size:13px;color:var(--grey);cursor:pointer}
+  body.office .totb{display:inline-block}body.office:not(.office-show) .tot{display:none!important}
   @media(max-width:760px){.kgrid{grid-template-columns:1fr 1fr}.cardsrow{grid-template-columns:1fr}.cal .d{min-height:46px;padding:3px 4px}.cal .d .a{font-size:10px}}
   @media(prefers-reduced-motion:reduce){.spin{animation:none}}
 
@@ -648,12 +648,6 @@
 <nav class="snav" id="snav" aria-label="Jump to a section" hidden><div class="wrap" id="snavIn"></div></nav>
 
 <main class="wrap">
-  <section id="officeCard" hidden>
-    <div class="eyebrow" id="ofLab">Today</div>
-    <div class="headline" id="ofPnl">—</div>
-    <p class="subline" id="ofSub"></p>
-    <p class="sub2" style="margin-top:22px">Office view: on this device, Monday to Friday 09:00–18:00, only today's profit or loss shows. <button type="button" class="ghost" id="ofPeek">Show full page</button></p>
-  </section>
   <div class="hbar" id="holidayBar" hidden role="status"></div>
   <div class="hbar" id="stmtBar" hidden role="status"></div>
   <div class="hbar" id="txBar" hidden role="status"></div>
@@ -672,7 +666,8 @@
     </div>
   </div>
 
-  <div class="strip">
+  <button type="button" id="totBtn" class="totb" aria-expanded="false" hidden>▸ Show totals</button>
+  <div class="strip tot">
     <div class="stat"><div class="k">Current value</div><div class="v" id="cv">—</div></div>
     <div class="stat"><div class="k">Invested</div><div class="v" id="iv">—</div></div>
     <div class="stat"><div class="k">Total returns</div><div class="v pos" id="tr">—</div></div>
@@ -1285,25 +1280,18 @@ function render(funds, meta) {
   if (xsig !== XSIG) { XSIG = xsig; safe(renderReturns, "retWrap"); }
   $("orb").hidden = false;
   if (flat) { $("pnl").textContent = inr(value); $("eyebrow").textContent = "Portfolio value · last close"; heroPill(); } else heroDial();
-  // office view card: today's move and nothing else (a closed day shows the last session's %, which carries no rupee amount)
-  const ofPct = waiting ? null : flat ? ($("orb").hidden ? null : HEROV.pct) : todayPct;
-  $("ofLab").textContent = waiting ? "Today" : flat ? "Last session" : marketOpen() ? "Today, live" : "Today, at the close";
-  $("ofPnl").className = "headline" + (num(ofPct) ? (ofPct >= 0 ? " pos" : " neg") : "");
-  $("ofPnl").innerHTML = !num(ofPct) ? "—" : (flat ? pc(ofPct) : signed(impact) + '<span class="ofp">' + pc(ofPct) + "</span>");
-  $("ofSub").textContent = waiting ? (marketOpen() ? "Today's first estimate is on its way." : "Today's estimate starts when the market opens at 09:15.")
-    : flat ? (closedAllDay() ? "The market is closed today." : "No estimate right now: showing the last session.")
-    : marketOpen() ? "Keeps moving until 15:30. Press Refresh live for the latest." : "The final read for today; the funds publish their NAVs tonight.";
+  $("pnl").classList.toggle("tot", flat); $("eyebrow").classList.toggle("tot", flat);   // on a closed day the headline is your portfolio value
 
   const gainTxt = signed(value - invested) + " (" + pc(invested ? (value - invested) / invested * 100 : 0) + ")";
   $("sub").title = meta.blend ? "Priced from " + meta.priced + " stocks (" + meta.blend + ")" : "";
   $("sub").innerHTML = waiting
     ? (marketOpen() ? "The market is open and today's first estimate is on its way (within about 15 minutes). " : "The market opens at 09:15; today's estimate starts then. ") +
-      "At the last close your portfolio is worth <b>" + inr(value) + "</b> — a total profit of <b>" + gainTxt + "</b> since you started."
+      '<span class="tot">At the last close your portfolio is worth <b>' + inr(value) + "</b> — a total profit of <b>" + gainTxt + "</b> since you started.</span>"
     : flat
     ? (closedAllDay() ? "Markets are closed today, so no stock moved. " : preOpenNote() || "Showing the last close. ") +
-      "You've put in <b>" + inr(invested) + "</b>: a total profit of <b>" + gainTxt + "</b> since you started."
+      '<span class="tot">You\'ve put in <b>' + inr(invested) + "</b>: a total profit of <b>" + gainTxt + "</b> since you started.</span>"
     : "Priced from <b>" + meta.priced + "</b> stocks. The published NAV should land within about <b>±" + inr(band) + "</b>. " +
-      "If it lands here you're worth <b>" + inr(projectedValue) + "</b>, a profit of <b>" + signed(projectedReturns) + "</b> (" + pc(projectedReturnsPct) + "). " +
+      '<span class="tot">If it lands here you\'re worth <b>' + inr(projectedValue) + "</b>, a profit of <b>" + signed(projectedReturns) + "</b> (" + pc(projectedReturnsPct) + "). </span>" +
       (marketOpen() ? "Market is open — this keeps moving until 15:30." : "Market closed — this is the final read for the session.");
 
   $("cv").textContent = inr(value);
@@ -2197,7 +2185,7 @@ function renderBrief(funds, value, invested, impact, meta) {
       : preOpenNote() + "Until then your portfolio stays at its last close.")
     : (impact >= 0 ? "Your portfolio is estimated up <b>" : "Your portfolio is estimated down <b>") + inr(impact) + "</b> today (" + sg(impact / value * 100, 2) + ")." +
       (MARKET.length ? " " + MARKET.slice(0, 2).map(m => m.name + " " + sg(m.move_pct, 2)).join(", ") + "." : "")]);
-  $("bPoints").innerHTML = pts.map(p => '<li><span class="bk">' + p[0] + "</span><span>" + p[1] + "</span></li>").join("");
+  $("bPoints").innerHTML = pts.map(p => "<li" + (p[0] === "Where you stand" ? ' class="tot"' : "") + '><span class="bk">' + p[0] + "</span><span>" + p[1] + "</span></li>").join("");   // your totals fold away in office view
 
   // ---- if a bull market comes
   const sc = A.filter(f => f.scenarios);
@@ -4344,31 +4332,32 @@ function scrubAmounts(root) {
     if (u !== t) n.nodeValue = u;
   }
 }
-// ---- Office view: on the devices you choose, Monday to Friday 09:00-18:00 IST, the page shows only today's profit or loss; the
-// portfolio value, invested, totals and every other section are hidden. "Show full page" lifts it until this tab is closed.
-let OFFICE = false, PEEK = false;
-try { OFFICE = localStorage.getItem("mfp_office") === "1"; PEEK = sessionStorage.getItem("mfp_office_peek") === "1"; } catch (e) { /* private window: stays off */ }
+// ---- Office view: on the devices you choose, Monday to Friday 09:00-18:00 IST, your totals (portfolio value, invested, total
+// returns, XIRR, and the same figures in the greeting and the main card's sub-line) are folded away behind "Show totals".
+// Today's profit or loss and the rest of the page stay. Every load starts folded.
+let OFFICE = false;
+try { OFFICE = localStorage.getItem("mfp_office") === "1"; } catch (e) { /* private window: stays off */ }
 function officeHours() { const t = istNow(), d = t.getDay(), m = t.getHours() * 60 + t.getMinutes(); return d >= 1 && d <= 5 && m >= 540 && m < 1080; }
 function applyOffice() {
-  const on = OFFICE && officeHours() && !PEEK;
-  document.body.classList.toggle("office", on); $("officeCard").hidden = !on;
+  const on = OFFICE && officeHours();
+  document.body.classList.toggle("office", on); if (!on) document.body.classList.remove("office-show");
+  const t = $("totBtn"), shown = document.body.classList.contains("office-show");
+  if (t) { t.hidden = !on; t.textContent = shown ? "▾ Hide totals" : "▸ Show totals"; t.setAttribute("aria-expanded", String(shown)); }
   const b = $("officeBtn"); if (!b) return;
   b.setAttribute("aria-pressed", String(OFFICE));
-  b.title = !OFFICE ? "Office view: on this device, Mon-Fri 09:00-18:00, show only today's profit or loss" : PEEK && officeHours() ? "Back to office view" : "Office view is on for this device (Mon-Fri 09:00-18:00): click to turn it off";
+  b.title = OFFICE ? "Office view is on for this device (Mon-Fri 09:00-18:00, totals folded away): click to turn it off" : "Office view: on this device, Mon-Fri 09:00-18:00, fold your totals away";
 }
 applyOffice();   // straight away, before any figures are drawn
 function setupOffice() {
   const b = $("officeBtn"); if (!b) return;
   b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M3 13h18"/></svg>';
   b.onclick = () => {
-    const back = OFFICE && PEEK && officeHours();
-    try { if (!back) { localStorage.setItem("mfp_office", OFFICE ? "0" : "1"); OFFICE = !OFFICE; } sessionStorage.removeItem("mfp_office_peek"); }
-    catch (e) { toast("This browser won't remember the setting, so office view can't be used here.", true); return; }
-    PEEK = false; applyOffice(); window.scrollTo(0, 0);
-    toast(back ? "Office view is back." : OFFICE ? "Office view is on for this device: Monday to Friday 09:00-18:00 only today's profit or loss shows." : "Office view is off on this device.");
+    try { localStorage.setItem("mfp_office", OFFICE ? "0" : "1"); } catch (e) { toast("This browser won't remember the setting, so office view can't be used here.", true); return; }
+    OFFICE = !OFFICE; applyOffice();
+    toast(OFFICE ? "Office view is on for this device: Monday to Friday 09:00-18:00 your totals are folded away." : "Office view is off on this device.");
   };
-  $("ofPeek").onclick = () => { PEEK = true; try { sessionStorage.setItem("mfp_office_peek", "1"); } catch (e) { /* lasts until reload */ } applyOffice(); };
-  setInterval(applyOffice, 60000);   // switches on at 09:00 and off at 18:00 while the page is open
+  $("totBtn").onclick = () => { document.body.classList.toggle("office-show"); applyOffice(); };
+  setInterval(applyOffice, 60000);   // folds at 09:00 and unfolds at 18:00 while the page is open
   applyOffice();
 }
 function setupHide() {

@@ -1,23 +1,23 @@
 {
-  "generated_at": "2026-11-30T23:32:02.571359+05:30",
-  "as_of": "2026-11-30",
+  "generated_at": "2026-12-01T03:31:29.894503+05:30",
+  "as_of": "2026-11-27",
   "index": "Nifty 50",
-  "level": 26150.55,
-  "score": 5,
+  "level": 25607.2,
+  "score": 3,
   "of": 9,
   "regime": {
-    "code": "up",
-    "label": "Uptrend"
+    "code": "mixed",
+    "label": "Mixed"
   },
-  "stretched": true,
-  "drawdown_pct": -0.7,
-  "rsi": 71.0,
+  "stretched": false,
+  "drawdown_pct": -2.7,
+  "rsi": 66.0,
   "signals": [
     {
       "k": "above200",
       "label": "Price above its 200-day average",
       "state": "bull",
-      "value": "+8.9%"
+      "value": "+6.7%"
     },
     {
       "k": "cross",
@@ -29,25 +29,25 @@
       "k": "rising200",
       "label": "200-day average rising",
       "state": "bear",
-      "value": "-0.3% in a month"
+      "value": "-0.4% in a month"
     },
     {
       "k": "mom12",
       "label": "Higher than a year ago",
-      "state": "bull",
-      "value": "+0.4%"
+      "state": "bear",
+      "value": "-1.2%"
     },
     {
       "k": "mom3",
       "label": "Higher than three months ago",
       "state": "bull",
-      "value": "+8.0%"
+      "value": "+5.2%"
     },
     {
       "k": "rsi",
       "label": "Momentum (RSI) above 50",
       "state": "bull",
-      "value": "71"
+      "value": "66"
     },
     {
       "k": "macd",
@@ -59,7 +59,7 @@
       "k": "high",
       "label": "Within 10% of the 52-week high",
       "state": "bull",
-      "value": "-0.7%"
+      "value": "-2.7%"
     },
     {
       "k": "n500",
@@ -69,7 +69,7 @@
     }
   ],
   "levels": {
-    "ma200": 24005,
+    "ma200": 24003,
     "high52": 26329,
     "bear_line": 21063
   },
@@ -84,7 +84,7 @@
         "start": "2020-03-23",
         "end": "2026-01-02",
         "gain_pct": 246,
-        "now_pct": 244,
+        "now_pct": 236,
         "ongoing": true
       }
     },
@@ -103,7 +103,7 @@
   },
   "year": {
     "since": "2007-09-17",
-    "days": 4458,
+    "days": 4457,
     "years": 17.7,
     "up_pct": 77,
     "p10": -9.7,
@@ -111,15 +111,15 @@
     "p90": 34.0,
     "worst": -57.0,
     "best": 104.4,
-    "level_p10": 23622,
-    "level_p50": 28777,
-    "level_p90": 35054
+    "level_p10": 23131,
+    "level_p50": 28179,
+    "level_p90": 34326
   },
   "edge": {
     "since": "2008-09-22",
     "up": {
-      "days": 2705,
-      "median": 8.7,
+      "days": 2704,
+      "median": 8.8,
       "up_pct": 76
     },
     "mixed": {
@@ -135,16 +135,16 @@
   },
   "pace": {
     "years": 3,
-    "annual_pct": 3.0,
-    "level_12m": 26935
+    "annual_pct": 3.1,
+    "level_12m": 26401
   },
   "earnings": {
-    "as_of": "2026-10-30",
+    "as_of": "2026-11-30",
     "since": "2016-11",
-    "months": 108,
-    "growth_pct": 5.1,
+    "months": 109,
+    "growth_pct": 6.9,
     "median_pct": 5.9,
-    "slower_than_pct": 40,
+    "slower_than_pct": 61,
     "low": {
       "months": 29,
       "median": 14.9,
@@ -160,16 +160,16 @@
     {
       "fund": "Axis Small Cap Fund Direct Growth",
       "index": "Nifty Smallcap 250",
-      "as_of": "2026-10-30",
+      "as_of": "2026-11-30",
       "since": "2017-04",
-      "months": 92,
-      "growth_pct": -4.8,
-      "median_pct": 10.0,
-      "slower_than_pct": 16,
+      "months": 93,
+      "growth_pct": -3.8,
+      "median_pct": 9.9,
+      "slower_than_pct": 19,
       "low": {
-        "months": 26,
-        "median": 13.0,
-        "up_pct": 69
+        "months": 25,
+        "median": 11.3,
+        "up_pct": 68
       },
       "high": {
         "months": 31,
@@ -180,52 +180,52 @@
     {
       "fund": "Mirae Asset Large & Midcap Fund Direct Growth",
       "index": "Nifty LargeMidcap 250",
-      "as_of": "2026-10-30",
+      "as_of": "2026-11-30",
       "since": "2018-11",
-      "months": 84,
-      "growth_pct": 15.0,
-      "median_pct": 13.7,
-      "slower_than_pct": 56,
+      "months": 85,
+      "growth_pct": 14.9,
+      "median_pct": 13.8,
+      "slower_than_pct": 54,
       "low": {
-        "months": 26,
-        "median": 18.7,
-        "up_pct": 88
+        "months": 27,
+        "median": 19.1,
+        "up_pct": 89
       },
       "high": {
-        "months": 26,
-        "median": 8.6,
+        "months": 27,
+        "median": 7.1,
         "up_pct": 85
       }
     },
     {
       "fund": "JioBlackRock Flexi Cap Fund Direct Growth",
       "index": "Nifty 500",
-      "as_of": "2026-10-30",
+      "as_of": "2026-11-30",
       "since": "2014-02",
-      "months": 141,
-      "growth_pct": 8.2,
-      "median_pct": 6.8,
-      "slower_than_pct": 58,
+      "months": 142,
+      "growth_pct": 9.3,
+      "median_pct": 6.9,
+      "slower_than_pct": 65,
       "low": {
-        "months": 47,
-        "median": 16.7,
-        "up_pct": 87
+        "months": 48,
+        "median": 16.5,
+        "up_pct": 85
       },
       "high": {
-        "months": 44,
-        "median": 6.1,
-        "up_pct": 75
+        "months": 45,
+        "median": 5.5,
+        "up_pct": 76
       }
     }
   ],
   "view": {
-    "label": "Healthy uptrend",
-    "text": "More signals point up than down: conditions look like a bull run, though a pullback can come at any time."
+    "label": "Undecided",
+    "text": "The signals disagree, so there is no clear bull or bear market yet. A direction is confirmed when the price moves clearly above or below its 200-day average."
   },
   "signposts": [
     {
       "text": "Price back above its 200-day average",
-      "level": 24005,
+      "level": 24003,
       "done": true
     },
     {
@@ -235,8 +235,8 @@
     },
     {
       "text": "Higher than a year ago",
-      "level": 26053,
-      "done": true
+      "level": 25910,
+      "done": false
     },
     {
       "text": "Back within 10% of the 52-week high",
@@ -872,14 +872,6 @@
     [
       "2026-11-27",
       25607
-    ],
-    [
-      "2026-12-04",
-      26151
-    ],
-    [
-      "2026-11-30",
-      26151
     ]
   ]
 }

@@ -2559,56 +2559,56 @@
     {
       "date": "2026-12-01",
       "phase": "live",
-      "generated_at": "2026-12-01T15:05:44.520008+05:30",
+      "generated_at": "2026-12-01T15:20:49.717460+05:30",
       "portfolio": {
         "value": 11377017,
-        "impact": -11590,
-        "market_rs": 16431,
-        "selection_rs": -28021,
+        "impact": -1413,
+        "market_rs": 23546,
+        "selection_rs": -24959,
         "sectors": [
           {
-            "sector": "Financials",
-            "impact": -6819
+            "sector": "Industrials",
+            "impact": 8452
           },
           {
             "sector": "Real Estate",
-            "impact": -6326
-          },
-          {
-            "sector": "Industrials",
-            "impact": 6254
+            "impact": -6268
           },
           {
             "sector": "Telecom & media",
-            "impact": -5017
-          },
-          {
-            "sector": "Healthcare",
-            "impact": -4517
+            "impact": -4547
           },
           {
             "sector": "Materials",
-            "impact": 4116
+            "impact": 4365
+          },
+          {
+            "sector": "Healthcare",
+            "impact": -4254
           },
           {
             "sector": "Consumer (discretionary)",
-            "impact": 3649
+            "impact": 3855
           },
           {
             "sector": "Technology",
-            "impact": -2221
+            "impact": -2082
           },
           {
-            "sector": "Energy",
-            "impact": -637
-          },
-          {
-            "sector": "Utilities",
-            "impact": 474
+            "sector": "Financials",
+            "impact": -1568
           },
           {
             "sector": "Consumer staples",
-            "impact": -305
+            "impact": 1515
+          },
+          {
+            "sector": "Energy",
+            "impact": -1062
+          },
+          {
+            "sector": "Utilities",
+            "impact": 421
           }
         ]
       },
@@ -2617,74 +2617,74 @@
           "id": "axis-small-cap",
           "name": "Axis Small Cap Fund Direct Growth",
           "value": 5573595,
-          "impact": 9371,
-          "nav_move_pct": 0.168,
+          "impact": 13461,
+          "nav_move_pct": 0.242,
           "benchmark": {
             "ticker": "NIFTYSMLCAP250.NS",
             "name": "Nifty Smallcap 250",
-            "move_pct": 0.85
+            "move_pct": 0.89
           },
-          "vs_benchmark_pp": -0.68,
-          "market_rs": 47292,
-          "selection_rs": -37920,
+          "vs_benchmark_pp": -0.65,
+          "market_rs": 49746,
+          "selection_rs": -36285,
           "sectors": [
             {
-              "sector": "Materials",
-              "impact": 5765,
-              "pp": 0.103
+              "sector": "Industrials",
+              "impact": 6336,
+              "pp": 0.114
             },
             {
-              "sector": "Industrials",
-              "impact": 5519,
-              "pp": 0.099
+              "sector": "Materials",
+              "impact": 5812,
+              "pp": 0.104
             },
             {
               "sector": "Consumer (discretionary)",
-              "impact": 3917,
-              "pp": 0.07
+              "impact": 4322,
+              "pp": 0.078
             },
             {
               "sector": "Real Estate",
-              "impact": -2373,
-              "pp": -0.043
+              "impact": -2336,
+              "pp": -0.042
             },
             {
               "sector": "Technology",
-              "impact": -1636,
-              "pp": -0.029
+              "impact": -1497,
+              "pp": -0.027
             },
             {
-              "sector": "Financials",
-              "impact": -1096,
-              "pp": -0.02
+              "sector": "Consumer staples",
+              "impact": 1095,
+              "pp": 0.02
             }
           ],
-          "other_sectors_rs": -619,
+          "other_sectors_rs": -167,
           "unpriced_rs": 0,
           "cost_rs": -105,
           "cash_pct": 13.2,
           "helped": [
             {
-              "name": "Navin Fluorine International Ltd",
-              "move_pct": 2.45,
-              "impact": 2119
+              "name": "CCL Products (India) Ltd",
+              "move_pct": 2.63,
+              "impact": 3117
             },
             {
-              "name": "Sansera Engineering Ltd",
-              "move_pct": 2.01,
-              "impact": 1985
+              "name": "Navin Fluorine International Ltd",
+              "move_pct": 2.35,
+              "impact": 2035
             }
           ],
           "hurt": [
             {
               "name": "Torrent Pharmaceuticals Ltd",
-              "move_pct": -2.01,
-              "impact": -2619
+              "move_pct": -2.49,
+              "impact": -3248
             },
             {
               "name": "Phoenix Mills Ltd",
-              "move_pct": -3.25,
-              "impact": -2040
+              "move_pct": -3.24,
+              "impact": -2032
             }
           ]
         },
@@ -2692,74 +2692,74 @@
           "id": "mirae-large-midcap",
           "name": "Mirae Asset Large & Midcap Fund Direct Growth",
           "value": 5582144,
-          "impact": -20153,
-          "nav_move_pct": -0.361,
+          "impact": -14215,
+          "nav_move_pct": -0.255,
           "benchmark": {
             "ticker": "^NSEMDCP50",
             "name": null,
-            "move_pct": -0.54
+            "move_pct": -0.46
           },
-          "vs_benchmark_pp": 0.18,
-          "market_rs": -29960,
-          "selection_rs": 9807,
+          "vs_benchmark_pp": 0.2,
+          "market_rs": -25494,
+          "selection_rs": 11280,
           "sectors": [
             {
-              "sector": "Financials",
-              "impact": -5142,
-              "pp": -0.092
-            },
-            {
               "sector": "Telecom & media",
-              "impact": -4821,
-              "pp": -0.086
-            },
-            {
-              "sector": "Healthcare",
-              "impact": -4566,
-              "pp": -0.082
+              "impact": -4376,
+              "pp": -0.078
             },
             {
               "sector": "Real Estate",
-              "impact": -3952,
-              "pp": -0.071
+              "impact": -3932,
+              "pp": -0.07
+            },
+            {
+              "sector": "Healthcare",
+              "impact": -3450,
+              "pp": -0.062
+            },
+            {
+              "sector": "Financials",
+              "impact": -1952,
+              "pp": -0.035
+            },
+            {
+              "sector": "Industrials",
+              "impact": 1836,
+              "pp": 0.033
             },
             {
               "sector": "Materials",
-              "impact": -1715,
-              "pp": -0.031
-            },
-            {
-              "sector": "Energy",
-              "impact": -841,
-              "pp": -0.015
+              "impact": -1499,
+              "pp": -0.027
             }
           ],
-          "other_sectors_rs": 1012,
+          "other_sectors_rs": -711,
           "unpriced_rs": 0,
           "cost_rs": -128,
           "cash_pct": 3.77,
           "helped": [
             {
               "name": "Swiggy Ltd.",
-              "move_pct": 7.53,
-              "impact": 6152
+              "move_pct": 8.52,
+              "impact": 6957
             },
             {
               "name": "Axis Bank Ltd",
-              "move_pct": 1.8,
-              "impact": 3489
+              "move_pct": 1.94,
+              "impact": 3753
             }
           ],
           "hurt": [
             {
               "name": "Hero Motocorp Ltd",
-              "move_pct": -4.0,
-              "impact": -4593
+              "move_pct": -4.4,
+              "impact": -5043
             },
             {
-              "name": "Laurus Labs Ltd",
-              "move_pct": -1.89,
-              "impact": -4330
+              "name": "Prestige Estates Projects Ltd",
+              "move_pct": -4.75,
+              "impact": -3920
             }
           ]
         },
@@ -2767,49 +2767,49 @@
           "id": "jioblackrock-flexicap",
           "name": "JioBlackRock Flexi Cap Fund Direct Growth",
           "value": 221278,
-          "impact": -808,
-          "nav_move_pct": -0.365,
+          "impact": -659,
+          "nav_move_pct": -0.298,
           "benchmark": {
             "ticker": "^CRSLDX",
             "name": null,
-            "move_pct": -0.41
+            "move_pct": -0.32
           },
-          "vs_benchmark_pp": 0.04,
-          "market_rs": -901,
-          "selection_rs": 93,
+          "vs_benchmark_pp": 0.02,
+          "market_rs": -706,
+          "selection_rs": 46,
           "sectors": [
             {
               "sector": "Financials",
-              "impact": -580,
-              "pp": -0.262
+              "impact": -471,
+              "pp": -0.213
             },
             {
               "sector": "Consumer (discretionary)",
-              "impact": -428,
-              "pp": -0.193
+              "impact": -407,
+              "pp": -0.184
             },
             {
               "sector": "Industrials",
-              "impact": 265,
-              "pp": 0.12
-            },
-            {
-              "sector": "Telecom & media",
-              "impact": -196,
-              "pp": -0.089
+              "impact": 281,
+              "pp": 0.127
             },
             {
               "sector": "Consumer staples",
-              "impact": -188,
-              "pp": -0.085
+              "impact": -186,
+              "pp": -0.084
+            },
+            {
+              "sector": "Telecom & media",
+              "impact": -171,
+              "pp": -0.077
             },
             {
               "sector": "Healthcare",
-              "impact": 131,
-              "pp": 0.059
+              "impact": 145,
+              "pp": 0.065
             }
           ],
-          "other_sectors_rs": 196,
+          "other_sectors_rs": 157,
           "unpriced_rs": 0,
           "cost_rs": -7,
           "cash_pct": 6.22,
@@ -2820,21 +2820,21 @@
               "impact": 91
             },
             {
-              "name": "Navin Fluorine International Ltd",
-              "move_pct": 2.45,
-              "impact": 82
+              "name": "Lupin Ltd",
+              "move_pct": 2.42,
+              "impact": 86
             }
           ],
           "hurt": [
             {
               "name": "ICICI Bank Ltd",
-              "move_pct": -1.94,
-              "impact": -244
+              "move_pct": -1.79,
+              "impact": -225
             },
             {
-              "name": "Bharti Airtel Ltd",
-              "move_pct": -2.06,
-              "impact": -196
+              "name": "State Bank of India",
+              "move_pct": -2.34,
+              "impact": -183
             }
           ]
         }

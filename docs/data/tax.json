@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T23:31:06.924391+05:30",
+  "generated_at": "2026-12-02T03:31:07.297416+05:30",
   "as_of": "2026-12-01",
   "rates": {
     "stcg_pct": 20,
@@ -12,7 +12,7 @@
   "fy": {
     "start": "2026-04-01",
     "end": "2027-03-31",
-    "days_left": 120,
+    "days_left": 119,
     "realized_ltcg": 0.0,
     "realized_stcg": 0.0,
     "realized_from_history": {
@@ -26,23 +26,23 @@
     "value": 11464330,
     "cost": 8621995,
     "gain": 2842334,
-    "lt_gain": 2711723,
-    "st_gain": 130612,
-    "lt_value": 9344491,
-    "st_value": 2119840
+    "lt_gain": 2715803,
+    "st_gain": 126531,
+    "lt_value": 9403567,
+    "st_value": 2060764
   },
   "sell_all": {
-    "lt_gain_after_setoff": 2711723,
-    "st_gain_after_setoff": 130612,
+    "lt_gain_after_setoff": 2715803,
+    "st_gain_after_setoff": 126531,
     "exempt_used": 125000,
-    "lt_taxable": 2586723,
-    "tax": 363441,
-    "tax_if_newer_long": 363441,
+    "lt_taxable": 2590803,
+    "tax": 363123,
+    "tax_if_newer_long": 363123,
     "effective_pct_of_gain": 12.8
   },
   "harvest": {
     "remaining_exempt": 125000,
-    "available_lt_gain": 2711723,
+    "available_lt_gain": 2715803,
     "target_gain": 125000,
     "plan": [
       {
@@ -61,43 +61,10 @@
       "fund": "Axis Small Cap Fund Direct Growth",
       "folio": null,
       "approx": null,
-      "value": 27995.16,
-      "date": "2025-12-01",
-      "turns_long_on": "2026-12-02",
-      "days_left": 1,
-      "gain": 2997.16,
-      "tax_saved_by_waiting": 234
-    },
-    {
-      "fund": "Mirae Asset Large & Midcap Fund Direct Growth",
-      "folio": null,
-      "approx": null,
-      "value": 26076.91,
-      "date": "2025-12-01",
-      "turns_long_on": "2026-12-02",
-      "days_left": 1,
-      "gain": 1078.91,
-      "tax_saved_by_waiting": 84
-    },
-    {
-      "fund": "JioBlackRock Flexi Cap Fund Direct Growth",
-      "folio": null,
-      "approx": null,
-      "value": 5003.29,
-      "date": "2025-12-01",
-      "turns_long_on": "2026-12-02",
-      "days_left": 1,
-      "gain": 4.29,
-      "tax_saved_by_waiting": 0
-    },
-    {
-      "fund": "Axis Small Cap Fund Direct Growth",
-      "folio": null,
-      "approx": null,
       "value": 28319.3,
       "date": "2026-01-01",
       "turns_long_on": "2027-01-02",
-      "days_left": 32,
+      "days_left": 31,
       "gain": 3321.3,
       "tax_saved_by_waiting": 259
     },
@@ -108,7 +75,7 @@
       "value": 25996.18,
       "date": "2026-01-01",
       "turns_long_on": "2027-01-02",
-      "days_left": 32,
+      "days_left": 31,
       "gain": 998.18,
       "tax_saved_by_waiting": 78
     },
@@ -119,7 +86,7 @@
       "value": 29921.26,
       "date": "2026-02-02",
       "turns_long_on": "2027-02-03",
-      "days_left": 64,
+      "days_left": 63,
       "gain": 4923.26,
       "tax_saved_by_waiting": 384
     },
@@ -130,7 +97,7 @@
       "value": 27166.74,
       "date": "2026-02-02",
       "turns_long_on": "2027-02-03",
-      "days_left": 64,
+      "days_left": 63,
       "gain": 2168.74,
       "tax_saved_by_waiting": 169
     },
@@ -141,9 +108,42 @@
       "value": 10361.02,
       "date": "2026-02-02",
       "turns_long_on": "2027-02-03",
-      "days_left": 64,
+      "days_left": 63,
       "gain": 362.02,
       "tax_saved_by_waiting": 28
+    },
+    {
+      "fund": "Axis Small Cap Fund Direct Growth",
+      "folio": null,
+      "approx": null,
+      "value": 29595.16,
+      "date": "2026-03-02",
+      "turns_long_on": "2027-03-03",
+      "days_left": 91,
+      "gain": 4597.16,
+      "tax_saved_by_waiting": 359
+    },
+    {
+      "fund": "Mirae Asset Large & Midcap Fund Direct Growth",
+      "folio": null,
+      "approx": null,
+      "value": 27095.1,
+      "date": "2026-03-02",
+      "turns_long_on": "2027-03-03",
+      "days_left": 91,
+      "gain": 2097.1,
+      "tax_saved_by_waiting": 164
+    },
+    {
+      "fund": "JioBlackRock Flexi Cap Fund Direct Growth",
+      "folio": null,
+      "approx": null,
+      "value": 10340.15,
+      "date": "2026-03-02",
+      "turns_long_on": "2027-03-03",
+      "days_left": 91,
+      "gain": 341.15,
+      "tax_saved_by_waiting": 27
     }
   ],
   "funds": [
@@ -156,10 +156,10 @@
       "value": 5633713,
       "cost": 4224791,
       "gain": 1408922,
-      "lt_gain": 1370148,
-      "st_gain": 38774,
-      "lt_value": 4669993,
-      "st_value": 963720,
+      "lt_gain": 1373145,
+      "st_gain": 35777,
+      "lt_value": 4697989,
+      "st_value": 935725,
       "lots": [
         {
           "folio": null,
@@ -186,7 +186,7 @@
           "gain": 2085.65,
           "term": "long",
           "opening": false,
-          "held_days": 2153,
+          "held_days": 2154,
           "long_term_on": null
         },
         {
@@ -200,7 +200,7 @@
           "gain": 1964.28,
           "term": "long",
           "opening": false,
-          "held_days": 2101,
+          "held_days": 2102,
           "long_term_on": null
         },
         {
@@ -214,7 +214,7 @@
           "gain": 1882.5,
           "term": "long",
           "opening": false,
-          "held_days": 2066,
+          "held_days": 2067,
           "long_term_on": null
         },
         {
@@ -228,7 +228,7 @@
           "gain": 1732.85,
           "term": "long",
           "opening": false,
-          "held_days": 2038,
+          "held_days": 2039,
           "long_term_on": null
         },
         {
@@ -242,7 +242,7 @@
           "gain": 3108.07,
           "term": "long",
           "opening": false,
-          "held_days": 2009,
+          "held_days": 2010,
           "long_term_on": null
         },
         {
@@ -256,7 +256,7 @@
           "gain": 2717.64,
           "term": "long",
           "opening": false,
-          "held_days": 1975,
+          "held_days": 1976,
           "long_term_on": null
         },
         {
@@ -270,7 +270,7 @@
           "gain": 3622.99,
           "term": "long",
           "opening": false,
-          "held_days": 1917,
+          "held_days": 1918,
           "long_term_on": null
         },
         {
@@ -284,7 +284,7 @@
           "gain": 3281.24,
           "term": "long",
           "opening": false,
-          "held_days": 1884,
+          "held_days": 1885,
           "long_term_on": null
         },
         {
@@ -298,7 +298,7 @@
           "gain": 3245.22,
           "term": "long",
           "opening": false,
-          "held_days": 1855,
+          "held_days": 1856,
           "long_term_on": null
         },
         {
@@ -312,7 +312,7 @@
           "gain": 3197.53,
           "term": "long",
           "opening": false,
-          "held_days": 1825,
+          "held_days": 1826,
           "long_term_on": null
         },
         {
@@ -326,7 +326,7 @@
           "gain": 9803.79,
           "term": "long",
           "opening": false,
-          "held_days": 1793,
+          "held_days": 1794,
           "long_term_on": null
         },
         {
@@ -340,7 +340,7 @@
           "gain": 9693.53,
           "term": "long",
           "opening": false,
-          "held_days": 1763,
+          "held_days": 1764,
           "long_term_on": null
         },
         {
@@ -354,7 +354,7 @@
           "gain": 11272.58,
           "term": "long",
           "opening": false,
-          "held_days": 1735,
+          "held_days": 1736,
           "long_term_on": null
         },
         {
@@ -368,7 +368,7 @@
           "gain": 9906.66,
           "term": "long",
           "opening": false,
-          "held_days": 1702,
+          "held_days": 1703,
           "long_term_on": null
         },
         {
@@ -382,7 +382,7 @@
           "gain": 10826.21,
           "term": "long",
           "opening": false,
-          "held_days": 1672,
+          "held_days": 1673,
           "long_term_on": null
         },
         {
@@ -396,7 +396,7 @@
           "gain": 11266.02,
           "term": "long",
           "opening": false,
-          "held_days": 1643,
+          "held_days": 1644,
           "long_term_on": null
         },
         {
@@ -410,7 +410,7 @@
           "gain": 17998.32,
           "term": "long",
           "opening": false,
-          "held_days": 1610,
+          "held_days": 1611,
           "long_term_on": null
         },
         {
@@ -424,7 +424,7 @@
           "gain": 15570.69,
           "term": "long",
           "opening": false,
-          "held_days": 1582,
+          "held_days": 1583,
           "long_term_on": null
         },
         {
@@ -438,7 +438,7 @@
           "gain": 19225.65,
           "term": "long",
           "opening": false,
-          "held_days": 1520,
+          "held_days": 1521,
           "long_term_on": null
         },
         {
@@ -452,7 +452,7 @@
           "gain": 46594.32,
           "term": "long",
           "opening": false,
-          "held_days": 1490,
+          "held_days": 1491,
           "long_term_on": null
         },
         {
@@ -466,7 +466,7 @@
           "gain": 43937.17,
           "term": "long",
           "opening": false,
-          "held_days": 1460,
+          "held_days": 1461,
           "long_term_on": null
         },
         {
@@ -480,7 +480,7 @@
           "gain": 64217.32,
           "term": "long",
           "opening": false,
-          "held_days": 1428,
+          "held_days": 1429,
           "long_term_on": null
         },
         {
@@ -494,7 +494,7 @@
           "gain": 66320.32,
           "term": "long",
           "opening": false,
-          "held_days": 1399,
+          "held_days": 1400,
           "long_term_on": null
         },
         {
@@ -508,7 +508,7 @@
           "gain": 66997.16,
           "term": "long",
           "opening": false,
-          "held_days": 1371,
+          "held_days": 1372,
           "long_term_on": null
         },
         {
@@ -522,7 +522,7 @@
           "gain": 78048.51,
           "term": "long",
           "opening": false,
-          "held_days": 1338,
+          "held_days": 1339,
           "long_term_on": null
         },
         {
@@ -536,7 +536,7 @@
           "gain": 95599.93,
           "term": "long",
           "opening": false,
-          "held_days": 1331,
+          "held_days": 1332,
           "long_term_on": null
         },
         {
@@ -550,7 +550,7 @@
           "gain": 47234.27,
           "term": "long",
           "opening": false,
-          "held_days": 1330,
+          "held_days": 1331,
           "long_term_on": null
         },
         {
@@ -564,7 +564,7 @@
           "gain": 71809.34,
           "term": "long",
           "opening": false,
-          "held_days": 1309,
+          "held_days": 1310,
           "long_term_on": null
         },
         {
@@ -578,7 +578,7 @@
           "gain": 83676.92,
           "term": "long",
           "opening": false,
-          "held_days": 1246,
+          "held_days": 1247,
           "long_term_on": null
         },
         {
@@ -592,7 +592,7 @@
           "gain": 38120.43,
           "term": "long",
           "opening": false,
-          "held_days": 1218,
+          "held_days": 1219,
           "long_term_on": null
         },
         {
@@ -606,7 +606,7 @@
           "gain": 34083.32,
           "term": "long",
           "opening": false,
-          "held_days": 1184,
+          "held_days": 1185,
           "long_term_on": null
         },
         {
@@ -620,7 +620,7 @@
           "gain": 57918.35,
           "term": "long",
           "opening": false,
-          "held_days": 1163,
+          "held_days": 1164,
           "long_term_on": null
         },
         {
@@ -634,7 +634,7 @@
           "gain": 28634.85,
           "term": "long",
           "opening": false,
-          "held_days": 1159,
+          "held_days": 1160,
           "long_term_on": null
         },
         {
@@ -648,7 +648,7 @@
           "gain": 11300.63,
           "term": "long",
           "opening": false,
-          "held_days": 1155,
+          "held_days": 1156,
           "long_term_on": null
         },
         {
@@ -662,7 +662,7 @@
           "gain": 33901.88,
           "term": "long",
           "opening": false,
-          "held_days": 1155,
+          "held_days": 1156,
           "long_term_on": null
         },
         {
@@ -676,7 +676,7 @@
           "gain": 22487.09,
           "term": "long",
           "opening": false,
-          "held_days": 1093,
+          "held_days": 1094,
           "long_term_on": null
         },
         {
@@ -690,7 +690,7 @@
           "gain": 23159.02,
           "term": "long",
           "opening": false,
-          "held_days": 1065,
+          "held_days": 1066,
           "long_term_on": null
         },
         {
@@ -704,7 +704,7 @@
           "gain": 21696.51,
           "term": "long",
           "opening": false,
-          "held_days": 1033,
+          "held_days": 1034,
           "long_term_on": null
         },
         {
@@ -718,7 +718,7 @@
           "gain": 21955.34,
           "term": "long",
           "opening": false,
-          "held_days": 1005,
+          "held_days": 1006,
           "long_term_on": null
         },
         {
@@ -732,7 +732,7 @@
           "gain": 22240.32,
           "term": "long",
           "opening": false,
-          "held_days": 973,
+          "held_days": 974,
           "long_term_on": null
         },
         {
@@ -746,7 +746,7 @@
           "gain": 19813.88,
           "term": "long",
           "opening": false,
-          "held_days": 943,
+          "held_days": 944,
           "long_term_on": null
         },
         {
@@ -760,7 +760,7 @@
           "gain": 23000.55,
           "term": "long",
           "opening": false,
-          "held_days": 910,
+          "held_days": 911,
           "long_term_on": null
         },
         {
@@ -774,7 +774,7 @@
           "gain": 12217.88,
           "term": "long",
           "opening": false,
-          "held_days": 883,
+          "held_days": 884,
           "long_term_on": null
         },
         {
@@ -788,7 +788,7 @@
           "gain": 5610.28,
           "term": "long",
           "opening": false,
-          "held_days": 852,
+          "held_days": 853,
           "long_term_on": null
         },
         {
@@ -802,7 +802,7 @@
           "gain": 4994.74,
           "term": "long",
           "opening": false,
-          "held_days": 820,
+          "held_days": 821,
           "long_term_on": null
         },
         {
@@ -816,7 +816,7 @@
           "gain": 3173.59,
           "term": "long",
           "opening": false,
-          "held_days": 791,
+          "held_days": 792,
           "long_term_on": null
         },
         {
@@ -830,7 +830,7 @@
           "gain": 4481.35,
           "term": "long",
           "opening": false,
-          "held_days": 729,
+          "held_days": 730,
           "long_term_on": null
         },
         {
@@ -844,7 +844,7 @@
           "gain": 1746.67,
           "term": "long",
           "opening": false,
-          "held_days": 728,
+          "held_days": 729,
           "long_term_on": null
         },
         {
@@ -858,7 +858,7 @@
           "gain": 6384.65,
           "term": "long",
           "opening": false,
-          "held_days": 699,
+          "held_days": 700,
           "long_term_on": null
         },
         {
@@ -872,7 +872,7 @@
           "gain": 4271.43,
           "term": "long",
           "opening": false,
-          "held_days": 666,
+          "held_days": 667,
           "long_term_on": null
         },
         {
@@ -886,7 +886,7 @@
           "gain": 11746.37,
           "term": "long",
           "opening": false,
-          "held_days": 666,
+          "held_days": 667,
           "long_term_on": null
         },
         {
@@ -900,7 +900,7 @@
           "gain": 19185.5,
           "term": "long",
           "opening": false,
-          "held_days": 638,
+          "held_days": 639,
           "long_term_on": null
         },
         {
@@ -914,7 +914,7 @@
           "gain": 14452.76,
           "term": "long",
           "opening": false,
-          "held_days": 609,
+          "held_days": 610,
           "long_term_on": null
         },
         {
@@ -928,7 +928,7 @@
           "gain": 7118.81,
           "term": "long",
           "opening": false,
-          "held_days": 578,
+          "held_days": 579,
           "long_term_on": null
         },
         {
@@ -942,7 +942,7 @@
           "gain": 4377.98,
           "term": "long",
           "opening": false,
-          "held_days": 547,
+          "held_days": 548,
           "long_term_on": null
         },
         {
@@ -956,7 +956,7 @@
           "gain": 46807.01,
           "term": "long",
           "opening": false,
-          "held_days": 501,
+          "held_days": 502,
           "long_term_on": null
         },
         {
@@ -970,7 +970,7 @@
           "gain": 9214.23,
           "term": "long",
           "opening": false,
-          "held_days": 498,
+          "held_days": 499,
           "long_term_on": null
         },
         {
@@ -984,7 +984,7 @@
           "gain": 36856.93,
           "term": "long",
           "opening": false,
-          "held_days": 498,
+          "held_days": 499,
           "long_term_on": null
         },
         {
@@ -998,7 +998,7 @@
           "gain": 3230.89,
           "term": "long",
           "opening": false,
-          "held_days": 487,
+          "held_days": 488,
           "long_term_on": null
         },
         {
@@ -1012,7 +1012,7 @@
           "gain": 3440.39,
           "term": "long",
           "opening": false,
-          "held_days": 456,
+          "held_days": 457,
           "long_term_on": null
         },
         {
@@ -1026,7 +1026,7 @@
           "gain": 3365.55,
           "term": "long",
           "opening": false,
-          "held_days": 426,
+          "held_days": 427,
           "long_term_on": null
         },
         {
@@ -1040,7 +1040,7 @@
           "gain": 2299.17,
           "term": "long",
           "opening": false,
-          "held_days": 393,
+          "held_days": 394,
           "long_term_on": null
         },
         {
@@ -1052,10 +1052,10 @@
           "cost": 24998.0,
           "value": 27995.16,
           "gain": 2997.16,
-          "term": "short",
+          "term": "long",
           "opening": false,
-          "held_days": 365,
-          "long_term_on": "2026-12-02"
+          "held_days": 366,
+          "long_term_on": null
         },
         {
           "folio": null,
@@ -1068,7 +1068,7 @@
           "gain": 3321.3,
           "term": "short",
           "opening": false,
-          "held_days": 334,
+          "held_days": 335,
           "long_term_on": "2027-01-02"
         },
         {
@@ -1082,7 +1082,7 @@
           "gain": 4923.26,
           "term": "short",
           "opening": false,
-          "held_days": 302,
+          "held_days": 303,
           "long_term_on": "2027-02-03"
         },
         {
@@ -1096,7 +1096,7 @@
           "gain": 4597.16,
           "term": "short",
           "opening": false,
-          "held_days": 274,
+          "held_days": 275,
           "long_term_on": "2027-03-03"
         },
         {
@@ -1110,7 +1110,7 @@
           "gain": 6192.41,
           "term": "short",
           "opening": false,
-          "held_days": 244,
+          "held_days": 245,
           "long_term_on": "2027-04-02"
         },
         {
@@ -1124,7 +1124,7 @@
           "gain": 2791.88,
           "term": "short",
           "opening": false,
-          "held_days": 211,
+          "held_days": 212,
           "long_term_on": "2027-05-05"
         },
         {
@@ -1138,7 +1138,7 @@
           "gain": 2976.72,
           "term": "short",
           "opening": false,
-          "held_days": 183,
+          "held_days": 184,
           "long_term_on": "2027-06-02"
         },
         {
@@ -1152,7 +1152,7 @@
           "gain": 2628.21,
           "term": "short",
           "opening": false,
-          "held_days": 153,
+          "held_days": 154,
           "long_term_on": "2027-07-02"
         },
         {
@@ -1166,7 +1166,7 @@
           "gain": 1274.73,
           "term": "short",
           "opening": false,
-          "held_days": 120,
+          "held_days": 121,
           "long_term_on": "2027-08-04"
         },
         {
@@ -1180,7 +1180,7 @@
           "gain": 76.22,
           "term": "short",
           "opening": false,
-          "held_days": 91,
+          "held_days": 92,
           "long_term_on": "2027-09-02"
         },
         {
@@ -1194,7 +1194,7 @@
           "gain": 1198.81,
           "term": "short",
           "opening": false,
-          "held_days": 74,
+          "held_days": 75,
           "long_term_on": "2027-09-19"
         },
         {
@@ -1208,7 +1208,7 @@
           "gain": 2052.4,
           "term": "short",
           "opening": false,
-          "held_days": 61,
+          "held_days": 62,
           "long_term_on": "2027-10-02"
         },
         {
@@ -1222,7 +1222,7 @@
           "gain": 3743.45,
           "term": "short",
           "opening": false,
-          "held_days": 29,
+          "held_days": 30,
           "long_term_on": "2027-11-03"
         }
       ]
@@ -1236,10 +1236,10 @@
       "value": 5599492,
       "cost": 4174865,
       "gain": 1424627,
-      "lt_gain": 1339710,
-      "st_gain": 84917,
-      "lt_value": 4589630,
-      "st_value": 1009863,
+      "lt_gain": 1340789,
+      "st_gain": 83838,
+      "lt_value": 4615707,
+      "st_value": 983786,
       "lots": [
         {
           "folio": null,
@@ -1266,7 +1266,7 @@
           "gain": 11488.97,
           "term": "long",
           "opening": false,
-          "held_days": 2772,
+          "held_days": 2773,
           "long_term_on": null
         },
         {
@@ -1280,7 +1280,7 @@
           "gain": 46018.92,
           "term": "long",
           "opening": false,
-          "held_days": 2772,
+          "held_days": 2773,
           "long_term_on": null
         },
         {
@@ -1294,7 +1294,7 @@
           "gain": 11891.07,
           "term": "long",
           "opening": false,
-          "held_days": 2765,
+          "held_days": 2766,
           "long_term_on": null
         },
         {
@@ -1308,7 +1308,7 @@
           "gain": 11109.75,
           "term": "long",
           "opening": false,
-          "held_days": 2710,
+          "held_days": 2711,
           "long_term_on": null
         },
         {
@@ -1322,7 +1322,7 @@
           "gain": 12223.07,
           "term": "long",
           "opening": false,
-          "held_days": 2679,
+          "held_days": 2680,
           "long_term_on": null
         },
         {
@@ -1336,7 +1336,7 @@
           "gain": 12293.61,
           "term": "long",
           "opening": false,
-          "held_days": 2646,
+          "held_days": 2647,
           "long_term_on": null
         },
         {
@@ -1350,7 +1350,7 @@
           "gain": 11614.61,
           "term": "long",
           "opening": false,
-          "held_days": 2618,
+          "held_days": 2619,
           "long_term_on": null
         },
         {
@@ -1364,7 +1364,7 @@
           "gain": 10568.11,
           "term": "long",
           "opening": false,
-          "held_days": 2587,
+          "held_days": 2588,
           "long_term_on": null
         },
         {
@@ -1378,7 +1378,7 @@
           "gain": 10310.47,
           "term": "long",
           "opening": false,
-          "held_days": 2556,
+          "held_days": 2557,
           "long_term_on": null
         },
         {
@@ -1392,7 +1392,7 @@
           "gain": 10070.99,
           "term": "long",
           "opening": false,
-          "held_days": 2526,
+          "held_days": 2527,
           "long_term_on": null
         },
         {
@@ -1406,7 +1406,7 @@
           "gain": 10267.93,
           "term": "long",
           "opening": false,
-          "held_days": 2493,
+          "held_days": 2494,
           "long_term_on": null
         },
         {
@@ -1420,7 +1420,7 @@
           "gain": 10675.04,
           "term": "long",
           "opening": false,
-          "held_days": 2465,
+          "held_days": 2466,
           "long_term_on": null
         },
         {
@@ -1434,7 +1434,7 @@
           "gain": 16160.5,
           "term": "long",
           "opening": false,
-          "held_days": 2435,
+          "held_days": 2436,
           "long_term_on": null
         },
         {
@@ -1448,7 +1448,7 @@
           "gain": 13740.59,
           "term": "long",
           "opening": false,
-          "held_days": 2402,
+          "held_days": 2403,
           "long_term_on": null
         },
         {
@@ -1462,7 +1462,7 @@
           "gain": 51774.98,
           "term": "long",
           "opening": false,
-          "held_days": 2374,
+          "held_days": 2375,
           "long_term_on": null
         },
         {
@@ -1476,7 +1476,7 @@
           "gain": 46584.76,
           "term": "long",
           "opening": false,
-          "held_days": 2344,
+          "held_days": 2345,
           "long_term_on": null
         },
         {
@@ -1490,7 +1490,7 @@
           "gain": 43575.63,
           "term": "long",
           "opening": false,
-          "held_days": 2311,
+          "held_days": 2312,
           "long_term_on": null
         },
         {
@@ -1504,7 +1504,7 @@
           "gain": 39259.85,
           "term": "long",
           "opening": false,
-          "held_days": 2282,
+          "held_days": 2283,
           "long_term_on": null
         },
         {
@@ -1518,7 +1518,7 @@
           "gain": 39100.54,
           "term": "long",
           "opening": false,
-          "held_days": 2252,
+          "held_days": 2253,
           "long_term_on": null
         },
         {
@@ -1532,7 +1532,7 @@
           "gain": 37561.33,
           "term": "long",
           "opening": false,
-          "held_days": 2220,
+          "held_days": 2221,
           "long_term_on": null
         },
         {
@@ -1546,7 +1546,7 @@
           "gain": 31509.07,
           "term": "long",
           "opening": false,
-          "held_days": 2191,
+          "held_days": 2192,
           "long_term_on": null
         },
         {
@@ -1560,7 +1560,7 @@
           "gain": 28552.04,
           "term": "long",
           "opening": false,
-          "held_days": 2160,
+          "held_days": 2161,
           "long_term_on": null
         },
         {
@@ -1574,7 +1574,7 @@
           "gain": 24735.19,
           "term": "long",
           "opening": false,
-          "held_days": 2125,
+          "held_days": 2126,
           "long_term_on": null
         },
         {
@@ -1588,7 +1588,7 @@
           "gain": 23400.03,
           "term": "long",
           "opening": false,
-          "held_days": 2100,
+          "held_days": 2101,
           "long_term_on": null
         },
         {
@@ -1602,7 +1602,7 @@
           "gain": 24031.13,
           "term": "long",
           "opening": false,
-          "held_days": 2066,
+          "held_days": 2067,
           "long_term_on": null
         },
         {
@@ -1616,7 +1616,7 @@
           "gain": 23265.6,
           "term": "long",
           "opening": false,
-          "held_days": 2037,
+          "held_days": 2038,
           "long_term_on": null
         },
         {
@@ -1630,7 +1630,7 @@
           "gain": 20399.58,
           "term": "long",
           "opening": false,
-          "held_days": 2008,
+          "held_days": 2009,
           "long_term_on": null
         },
         {
@@ -1644,7 +1644,7 @@
           "gain": 18932.7,
           "term": "long",
           "opening": false,
-          "held_days": 1978,
+          "held_days": 1979,
           "long_term_on": null
         },
         {
@@ -1658,7 +1658,7 @@
           "gain": 17081.92,
           "term": "long",
           "opening": false,
-          "held_days": 1946,
+          "held_days": 1947,
           "long_term_on": null
         },
         {
@@ -1672,7 +1672,7 @@
           "gain": 15530.81,
           "term": "long",
           "opening": false,
-          "held_days": 1916,
+          "held_days": 1917,
           "long_term_on": null
         },
         {
@@ -1686,7 +1686,7 @@
           "gain": 14701.5,
           "term": "long",
           "opening": false,
-          "held_days": 1884,
+          "held_days": 1885,
           "long_term_on": null
         },
         {
@@ -1700,7 +1700,7 @@
           "gain": 13988.19,
           "term": "long",
           "opening": false,
-          "held_days": 1855,
+          "held_days": 1856,
           "long_term_on": null
         },
         {
@@ -1714,7 +1714,7 @@
           "gain": 15064.7,
           "term": "long",
           "opening": false,
-          "held_days": 1825,
+          "held_days": 1826,
           "long_term_on": null
         },
         {
@@ -1728,7 +1728,7 @@
           "gain": 14049.24,
           "term": "long",
           "opening": false,
-          "held_days": 1792,
+          "held_days": 1793,
           "long_term_on": null
         },
         {
@@ -1742,7 +1742,7 @@
           "gain": 14201.89,
           "term": "long",
           "opening": false,
-          "held_days": 1763,
+          "held_days": 1764,
           "long_term_on": null
         },
         {
@@ -1756,7 +1756,7 @@
           "gain": 17449.71,
           "term": "long",
           "opening": false,
-          "held_days": 1734,
+          "held_days": 1735,
           "long_term_on": null
         },
         {
@@ -1770,7 +1770,7 @@
           "gain": 14915.1,
           "term": "long",
           "opening": false,
-          "held_days": 1702,
+          "held_days": 1703,
           "long_term_on": null
         },
         {
@@ -1784,7 +1784,7 @@
           "gain": 17222.72,
           "term": "long",
           "opening": false,
-          "held_days": 1672,
+          "held_days": 1673,
           "long_term_on": null
         },
         {
@@ -1798,7 +1798,7 @@
           "gain": 17420.29,
           "term": "long",
           "opening": false,
-          "held_days": 1643,
+          "held_days": 1644,
           "long_term_on": null
         },
         {
@@ -1812,7 +1812,7 @@
           "gain": 18788.41,
           "term": "long",
           "opening": false,
-          "held_days": 1611,
+          "held_days": 1612,
           "long_term_on": null
         },
         {
@@ -1826,7 +1826,7 @@
           "gain": 15487.03,
           "term": "long",
           "opening": false,
-          "held_days": 1582,
+          "held_days": 1583,
           "long_term_on": null
         },
         {
@@ -1840,7 +1840,7 @@
           "gain": 15221.93,
           "term": "long",
           "opening": false,
-          "held_days": 1551,
+          "held_days": 1552,
           "long_term_on": null
         },
         {
@@ -1854,7 +1854,7 @@
           "gain": 15899.18,
           "term": "long",
           "opening": false,
-          "held_days": 1519,
+          "held_days": 1520,
           "long_term_on": null
         },
         {
@@ -1868,7 +1868,7 @@
           "gain": 15030.98,
           "term": "long",
           "opening": false,
-          "held_days": 1490,
+          "held_days": 1491,
           "long_term_on": null
         },
         {
@@ -1882,7 +1882,7 @@
           "gain": 13764.88,
           "term": "long",
           "opening": false,
-          "held_days": 1460,
+          "held_days": 1461,
           "long_term_on": null
         },
         {
@@ -1896,7 +1896,7 @@
           "gain": 14624.53,
           "term": "long",
           "opening": false,
-          "held_days": 1428,
+          "held_days": 1429,
           "long_term_on": null
         },
         {
@@ -1910,7 +1910,7 @@
           "gain": 15855.53,
           "term": "long",
           "opening": false,
-          "held_days": 1398,
+          "held_days": 1399,
           "long_term_on": null
         },
         {
@@ -1924,7 +1924,7 @@
           "gain": 16186.59,
           "term": "long",
           "opening": false,
-          "held_days": 1370,
+          "held_days": 1371,
           "long_term_on": null
         },
         {
@@ -1938,7 +1938,7 @@
           "gain": 16150.32,
           "term": "long",
           "opening": false,
-          "held_days": 1336,
+          "held_days": 1337,
           "long_term_on": null
         },
         {
@@ -1952,7 +1952,7 @@
           "gain": 14927.24,
           "term": "long",
           "opening": false,
-          "held_days": 1308,
+          "held_days": 1309,
           "long_term_on": null
         },
         {
@@ -1966,7 +1966,7 @@
           "gain": 13797.74,
           "term": "long",
           "opening": false,
-          "held_days": 1278,
+          "held_days": 1279,
           "long_term_on": null
         },
         {
@@ -1980,7 +1980,7 @@
           "gain": 12134.46,
           "term": "long",
           "opening": false,
-          "held_days": 1246,
+          "held_days": 1247,
           "long_term_on": null
         },
         {
@@ -1994,7 +1994,7 @@
           "gain": 11100.99,
           "term": "long",
           "opening": false,
-          "held_days": 1217,
+          "held_days": 1218,
           "long_term_on": null
         },
         {
@@ -2008,7 +2008,7 @@
           "gain": 9868.15,
           "term": "long",
           "opening": false,
-          "held_days": 1184,
+          "held_days": 1185,
           "long_term_on": null
         },
         {
@@ -2022,7 +2022,7 @@
           "gain": 10034.26,
           "term": "long",
           "opening": false,
-          "held_days": 1154,
+          "held_days": 1155,
           "long_term_on": null
         },
         {
@@ -2036,7 +2036,7 @@
           "gain": 12015.23,
           "term": "long",
           "opening": false,
-          "held_days": 1145,
+          "held_days": 1146,
           "long_term_on": null
         },
         {
@@ -2050,7 +2050,7 @@
           "gain": 13280.46,
           "term": "long",
           "opening": false,
-          "held_days": 1135,
+          "held_days": 1136,
           "long_term_on": null
         },
         {
@@ -2064,7 +2064,7 @@
           "gain": 10028.88,
           "term": "long",
           "opening": false,
-          "held_days": 1093,
+          "held_days": 1094,
           "long_term_on": null
         },
         {
@@ -2078,7 +2078,7 @@
           "gain": 8358.28,
           "term": "long",
           "opening": false,
-          "held_days": 1065,
+          "held_days": 1066,
           "long_term_on": null
         },
         {
@@ -2092,7 +2092,7 @@
           "gain": 7736.6,
           "term": "long",
           "opening": false,
-          "held_days": 1034,
+          "held_days": 1035,
           "long_term_on": null
         },
         {
@@ -2106,7 +2106,7 @@
           "gain": 6955.68,
           "term": "long",
           "opening": false,
-          "held_days": 1005,
+          "held_days": 1006,
           "long_term_on": null
         },
         {
@@ -2120,7 +2120,7 @@
           "gain": 6808.61,
           "term": "long",
           "opening": false,
-          "held_days": 973,
+          "held_days": 974,
           "long_term_on": null
         },
         {
@@ -2134,7 +2134,7 @@
           "gain": 6016.68,
           "term": "long",
           "opening": false,
-          "held_days": 943,
+          "held_days": 944,
           "long_term_on": null
         },
         {
@@ -2148,7 +2148,7 @@
           "gain": 7051.17,
           "term": "long",
           "opening": false,
-          "held_days": 910,
+          "held_days": 911,
           "long_term_on": null
         },
         {
@@ -2162,7 +2162,7 @@
           "gain": 3459.27,
           "term": "long",
           "opening": false,
-          "held_days": 883,
+          "held_days": 884,
           "long_term_on": null
         },
         {
@@ -2176,7 +2176,7 @@
           "gain": 2313.34,
           "term": "long",
           "opening": false,
-          "held_days": 852,
+          "held_days": 853,
           "long_term_on": null
         },
         {
@@ -2190,7 +2190,7 @@
           "gain": 1957.75,
           "term": "long",
           "opening": false,
-          "held_days": 819,
+          "held_days": 820,
           "long_term_on": null
         },
         {
@@ -2204,7 +2204,7 @@
           "gain": 1640.76,
           "term": "long",
           "opening": false,
-          "held_days": 791,
+          "held_days": 792,
           "long_term_on": null
         },
         {
@@ -2218,7 +2218,7 @@
           "gain": 3499.61,
           "term": "long",
           "opening": false,
-          "held_days": 756,
+          "held_days": 757,
           "long_term_on": null
         },
         {
@@ -2232,7 +2232,7 @@
           "gain": 3133.63,
           "term": "long",
           "opening": false,
-          "held_days": 729,
+          "held_days": 730,
           "long_term_on": null
         },
         {
@@ -2246,7 +2246,7 @@
           "gain": 3592.6,
           "term": "long",
           "opening": false,
-          "held_days": 699,
+          "held_days": 700,
           "long_term_on": null
         },
         {
@@ -2260,7 +2260,7 @@
           "gain": 5509.35,
           "term": "long",
           "opening": false,
-          "held_days": 666,
+          "held_days": 667,
           "long_term_on": null
         },
         {
@@ -2274,7 +2274,7 @@
           "gain": 7816.63,
           "term": "long",
           "opening": false,
-          "held_days": 638,
+          "held_days": 639,
           "long_term_on": null
         },
         {
@@ -2288,7 +2288,7 @@
           "gain": 5792.53,
           "term": "long",
           "opening": false,
-          "held_days": 609,
+          "held_days": 610,
           "long_term_on": null
         },
         {
@@ -2302,7 +2302,7 @@
           "gain": 4627.7,
           "term": "long",
           "opening": false,
-          "held_days": 578,
+          "held_days": 579,
           "long_term_on": null
         },
         {
@@ -2316,7 +2316,7 @@
           "gain": 3300.6,
           "term": "long",
           "opening": false,
-          "held_days": 547,
+          "held_days": 548,
           "long_term_on": null
         },
         {
@@ -2330,7 +2330,7 @@
           "gain": 48192.25,
           "term": "long",
           "opening": false,
-          "held_days": 503,
+          "held_days": 504,
           "long_term_on": null
         },
         {
@@ -2344,7 +2344,7 @@
           "gain": 45652.0,
           "term": "long",
           "opening": false,
-          "held_days": 501,
+          "held_days": 502,
           "long_term_on": null
         },
         {
@@ -2358,7 +2358,7 @@
           "gain": 53094.35,
           "term": "long",
           "opening": false,
-          "held_days": 498,
+          "held_days": 499,
           "long_term_on": null
         },
         {
@@ -2372,7 +2372,7 @@
           "gain": 3104.86,
           "term": "long",
           "opening": false,
-          "held_days": 487,
+          "held_days": 488,
           "long_term_on": null
         },
         {
@@ -2386,7 +2386,7 @@
           "gain": 2822.68,
           "term": "long",
           "opening": false,
-          "held_days": 455,
+          "held_days": 456,
           "long_term_on": null
         },
         {
@@ -2400,7 +2400,7 @@
           "gain": 2422.68,
           "term": "long",
           "opening": false,
-          "held_days": 426,
+          "held_days": 427,
           "long_term_on": null
         },
         {
@@ -2414,7 +2414,7 @@
           "gain": 1194.96,
           "term": "long",
           "opening": false,
-          "held_days": 393,
+          "held_days": 394,
           "long_term_on": null
         },
         {
@@ -2426,10 +2426,10 @@
           "cost": 24998.0,
           "value": 26076.91,
           "gain": 1078.91,
-          "term": "short",
+          "term": "long",
           "opening": false,
-          "held_days": 365,
-          "long_term_on": "2026-12-02"
+          "held_days": 366,
+          "long_term_on": null
         },
         {
           "folio": null,
@@ -2442,7 +2442,7 @@
           "gain": 998.18,
           "term": "short",
           "opening": false,
-          "held_days": 334,
+          "held_days": 335,
           "long_term_on": "2027-01-02"
         },
         {
@@ -2456,7 +2456,7 @@
           "gain": 2168.74,
           "term": "short",
           "opening": false,
-          "held_days": 302,
+          "held_days": 303,
           "long_term_on": "2027-02-03"
         },
         {
@@ -2470,7 +2470,7 @@
           "gain": 2097.1,
           "term": "short",
           "opening": false,
-          "held_days": 274,
+          "held_days": 275,
           "long_term_on": "2027-03-03"
         },
         {
@@ -2484,7 +2484,7 @@
           "gain": 4562.83,
           "term": "short",
           "opening": false,
-          "held_days": 244,
+          "held_days": 245,
           "long_term_on": "2027-04-02"
         },
         {
@@ -2498,7 +2498,7 @@
           "gain": 2140.32,
           "term": "short",
           "opening": false,
-          "held_days": 211,
+          "held_days": 212,
           "long_term_on": "2027-05-05"
         },
         {
@@ -2512,7 +2512,7 @@
           "gain": 2399.22,
           "term": "short",
           "opening": false,
-          "held_days": 183,
+          "held_days": 184,
           "long_term_on": "2027-06-02"
         },
         {
@@ -2526,7 +2526,7 @@
           "gain": 2632.49,
           "term": "short",
           "opening": false,
-          "held_days": 153,
+          "held_days": 154,
           "long_term_on": "2027-07-02"
         },
         {
@@ -2540,7 +2540,7 @@
           "gain": 1067.65,
           "term": "short",
           "opening": false,
-          "held_days": 120,
+          "held_days": 121,
           "long_term_on": "2027-08-04"
         },
         {
@@ -2554,7 +2554,7 @@
           "gain": 1569.75,
           "term": "short",
           "opening": false,
-          "held_days": 91,
+          "held_days": 92,
           "long_term_on": "2027-09-02"
         },
         {
@@ -2568,7 +2568,7 @@
           "gain": 5402.2,
           "term": "short",
           "opening": false,
-          "held_days": 61,
+          "held_days": 62,
           "long_term_on": "2027-10-02"
         },
         {
@@ -2582,7 +2582,7 @@
           "gain": 54022.58,
           "term": "short",
           "opening": false,
-          "held_days": 61,
+          "held_days": 62,
           "long_term_on": "2027-10-02"
         },
         {
@@ -2596,7 +2596,7 @@
           "gain": 4776.56,
           "term": "short",
           "opening": false,
-          "held_days": 29,
+          "held_days": 30,
           "long_term_on": "2027-11-03"
         }
       ]
@@ -2610,10 +2610,10 @@
       "value": 231125,
       "cost": 222339,
       "gain": 8785,
-      "lt_gain": 1865,
-      "st_gain": 6921,
-      "lt_value": 84868,
-      "st_value": 146257,
+      "lt_gain": 1869,
+      "st_gain": 6916,
+      "lt_value": 89871,
+      "st_value": 141253,
       "lots": [
         {
           "folio": null,
@@ -2640,7 +2640,7 @@
           "gain": 1187.2,
           "term": "long",
           "opening": false,
-          "held_days": 414,
+          "held_days": 415,
           "long_term_on": null
         },
         {
@@ -2654,7 +2654,7 @@
           "gain": 63.5,
           "term": "long",
           "opening": false,
-          "held_days": 407,
+          "held_days": 408,
           "long_term_on": null
         },
         {
@@ -2666,10 +2666,10 @@
           "cost": 4999.0,
           "value": 5003.29,
           "gain": 4.29,
-          "term": "short",
+          "term": "long",
           "opening": false,
-          "held_days": 365,
-          "long_term_on": "2026-12-02"
+          "held_days": 366,
+          "long_term_on": null
         },
         {
           "folio": null,
@@ -2682,7 +2682,7 @@
           "gain": -20.6,
           "term": "short",
           "opening": false,
-          "held_days": 334,
+          "held_days": 335,
           "long_term_on": "2027-01-02"
         },
         {
@@ -2696,7 +2696,7 @@
           "gain": 362.02,
           "term": "short",
           "opening": false,
-          "held_days": 302,
+          "held_days": 303,
           "long_term_on": "2027-02-03"
         },
         {
@@ -2710,7 +2710,7 @@
           "gain": 341.15,
           "term": "short",
           "opening": false,
-          "held_days": 274,
+          "held_days": 275,
           "long_term_on": "2027-03-03"
         },
         {
@@ -2724,7 +2724,7 @@
           "gain": 1321.59,
           "term": "short",
           "opening": false,
-          "held_days": 244,
+          "held_days": 245,
           "long_term_on": "2027-04-02"
         },
         {
@@ -2738,7 +2738,7 @@
           "gain": 530.97,
           "term": "short",
           "opening": false,
-          "held_days": 211,
+          "held_days": 212,
           "long_term_on": "2027-05-05"
         },
         {
@@ -2752,7 +2752,7 @@
           "gain": 726.76,
           "term": "short",
           "opening": false,
-          "held_days": 183,
+          "held_days": 184,
           "long_term_on": "2027-06-02"
         },
         {
@@ -2766,7 +2766,7 @@
           "gain": 378.25,
           "term": "short",
           "opening": false,
-          "held_days": 153,
+          "held_days": 154,
           "long_term_on": "2027-07-02"
         },
         {
@@ -2780,7 +2780,7 @@
           "gain": 88.91,
           "term": "short",
           "opening": false,
-          "held_days": 120,
+          "held_days": 121,
           "long_term_on": "2027-08-04"
         },
         {
@@ -2794,7 +2794,7 @@
           "gain": 188.8,
           "term": "short",
           "opening": false,
-          "held_days": 91,
+          "held_days": 92,
           "long_term_on": "2027-09-02"
         },
         {
@@ -2808,7 +2808,7 @@
           "gain": 281.73,
           "term": "short",
           "opening": false,
-          "held_days": 85,
+          "held_days": 86,
           "long_term_on": "2027-09-08"
         },
         {
@@ -2822,7 +2822,7 @@
           "gain": 779.8,
           "term": "short",
           "opening": false,
-          "held_days": 61,
+          "held_days": 62,
           "long_term_on": "2027-10-02"
         },
         {
@@ -2836,7 +2836,7 @@
           "gain": 1066.33,
           "term": "short",
           "opening": false,
-          "held_days": 50,
+          "held_days": 51,
           "long_term_on": "2027-10-13"
         },
         {
@@ -2850,7 +2850,7 @@
           "gain": 870.74,
           "term": "short",
           "opening": false,
-          "held_days": 29,
+          "held_days": 30,
           "long_term_on": "2027-11-03"
         }
       ]

@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-01T14:29:02.792369+05:30",
+  "generated_at": "2026-12-01T23:30:49.155987+05:30",
   "risk_free_pct": 6.5,
-  "portfolio_xirr_pct": 14.3,
+  "portfolio_xirr_pct": 14.2,
   "portfolio_returns": {
     "as_on": "2026-11-04",
     "invested": 8510996.23,
@@ -315,6 +315,10 @@
       [
         "2026-11-02",
         49997.0
+      ],
+      [
+        "2026-12-01",
+        50000.0
       ]
     ],
     "mirae-large-midcap": [
@@ -701,6 +705,10 @@
       [
         "2026-11-02",
         49997.0
+      ],
+      [
+        "2026-12-01",
+        50000.0
       ]
     ],
     "jioblackrock-flexicap": [
@@ -767,6 +775,10 @@
       [
         "2026-11-02",
         10999.0
+      ],
+      [
+        "2026-12-01",
+        11000.0
       ]
     ]
   },
@@ -832,9 +844,9 @@
         "note": "index level (price return); P/E comes from the HDFC Nifty Smallcap 250 ETF, which holds the same basket"
       },
       "mine": {
-        "invested": 4174791.35,
-        "value": 5573595,
-        "gain_pct": 33.51
+        "invested": 4224791.35,
+        "value": 5633713,
+        "gain_pct": 33.35
       },
       "returns": {
         "1M": {
@@ -894,7 +906,7 @@
         "peak_date": "2026-09-08"
       },
       "xirr": {
-        "pct": 14.6,
+        "pct": 14.7,
         "source": "transactions",
         "since": "2021-01-08",
         "bench_pct": 12.4
@@ -922,39 +934,39 @@
         "note": "approx. 70/30 blend of the Nifty 100 and Nifty Midcap 150 ETFs (the index is Nifty 100 + Midcap 150, roughly 70% large-cap by weight); price return"
       },
       "mine": {
-        "invested": 4124865.44,
-        "value": 5582144,
-        "gain_pct": 35.33
+        "invested": 4174865.44,
+        "value": 5599492,
+        "gain_pct": 34.12
       },
       "returns": {
         "1M": {
-          "fund": 10.66,
-          "bench": 10.64,
-          "diff": 0.02
+          "fund": 11.93,
+          "bench": 10.62,
+          "diff": 1.31
         },
         "3M": {
-          "fund": 1.07,
-          "bench": 1.95,
-          "diff": -0.88
+          "fund": 2.93,
+          "bench": 3.46,
+          "diff": -0.53
         },
         "6M": {
-          "fund": 7.36,
-          "bench": 5.95,
-          "diff": 1.41
+          "fund": 10.24,
+          "bench": 7.49,
+          "diff": 2.75
         },
         "1Y": {
-          "fund": 2.87,
-          "bench": 0.58,
-          "diff": 2.29
+          "fund": 4.83,
+          "bench": 1.31,
+          "diff": 3.52
         }
       },
       "risk": {
         "window_days": 364,
         "beta": 0.85,
-        "alpha_pct": 1.79,
-        "vol_pct": 15.4,
+        "alpha_pct": 2.96,
+        "vol_pct": 15.5,
         "bench_vol_pct": 15.4,
-        "sharpe": -0.13,
+        "sharpe": -0.01,
         "max_drawdown_pct": -14.4,
         "bench_max_drawdown_pct": -14.5
       },
@@ -964,8 +976,8 @@
         "fund_pb": 3.2,
         "bench_pe": 22.8
       },
-      "history_days": 633,
-      "as_of": "2026-11-27",
+      "history_days": 636,
+      "as_of": "2026-11-30",
       "scenarios": {
         "basis": "fund",
         "since": "2013-01-02",
@@ -984,7 +996,7 @@
         "peak_date": "2026-11-30"
       },
       "xirr": {
-        "pct": 14.2,
+        "pct": 13.9,
         "source": "transactions",
         "since": "2019-04-30",
         "bench_pct": 11.4
@@ -1012,9 +1024,9 @@
         "note": "index level (price return); benchmark P/E is approximated from a 75/15/10 large/mid/small ETF mix"
       },
       "mine": {
-        "invested": 211339.44,
-        "value": 221278,
-        "gain_pct": 4.7
+        "invested": 222339.44,
+        "value": 231125,
+        "gain_pct": 3.95
       },
       "returns": {
         "1M": {
@@ -1074,7 +1086,7 @@
         "peak_date": "2026-11-30"
       },
       "xirr": {
-        "pct": 6.9,
+        "pct": 6.1,
         "source": "transactions",
         "since": "2025-10-13",
         "bench_pct": 8.6

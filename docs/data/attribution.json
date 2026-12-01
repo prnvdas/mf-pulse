@@ -2559,12 +2559,12 @@
     {
       "date": "2026-12-01",
       "phase": "final",
-      "generated_at": "2026-12-01T15:55:44.108584+05:30",
+      "generated_at": "2026-12-01T16:55:47.110011+05:30",
       "portfolio": {
         "value": 11377017,
-        "impact": -19140,
+        "impact": -19049,
         "market_rs": 15716,
-        "selection_rs": -34856,
+        "selection_rs": -34765,
         "sectors": [
           {
             "sector": "Financials",
@@ -2572,7 +2572,7 @@
           },
           {
             "sector": "Industrials",
-            "impact": 6147
+            "impact": 6293
           },
           {
             "sector": "Real Estate",
@@ -2600,7 +2600,7 @@
           },
           {
             "sector": "Materials",
-            "impact": 1609
+            "impact": 1613
           },
           {
             "sector": "Consumer staples",
@@ -2617,8 +2617,8 @@
           "id": "axis-small-cap",
           "name": "Axis Small Cap Fund Direct Growth",
           "value": 5573595,
-          "impact": 10513,
-          "nav_move_pct": 0.189,
+          "impact": 10600,
+          "nav_move_pct": 0.19,
           "benchmark": {
             "ticker": "NIFTYSMLCAP250.NS",
             "name": "Nifty Smallcap 250",
@@ -2626,17 +2626,17 @@
           },
           "vs_benchmark_pp": -0.68,
           "market_rs": 48301,
-          "selection_rs": -37789,
+          "selection_rs": -37701,
           "sectors": [
+            {
+              "sector": "Industrials",
+              "impact": 5670,
+              "pp": 0.102
+            },
             {
               "sector": "Materials",
               "impact": 5578,
               "pp": 0.1
-            },
-            {
-              "sector": "Industrials",
-              "impact": 5525,
-              "pp": 0.099
             },
             {
               "sector": "Consumer (discretionary)",
@@ -2660,7 +2660,7 @@
             }
           ],
           "other_sectors_rs": -98,
-          "unpriced_rs": 48,
+          "unpriced_rs": 0,
           "cost_rs": -105,
           "cash_pct": 13.2,
           "helped": [
@@ -2692,7 +2692,7 @@
           "id": "mirae-large-midcap",
           "name": "Mirae Asset Large & Midcap Fund Direct Growth",
           "value": 5582144,
-          "impact": -28423,
+          "impact": -28419,
           "nav_move_pct": -0.509,
           "benchmark": {
             "ticker": "^NSEMDCP50",
@@ -2701,7 +2701,7 @@
           },
           "vs_benchmark_pp": 0.05,
           "market_rs": -31306,
-          "selection_rs": 2883,
+          "selection_rs": 2887,
           "sectors": [
             {
               "sector": "Financials",
@@ -2720,8 +2720,8 @@
             },
             {
               "sector": "Materials",
-              "impact": -3939,
-              "pp": -0.071
+              "impact": -3934,
+              "pp": -0.07
             },
             {
               "sector": "Real Estate",

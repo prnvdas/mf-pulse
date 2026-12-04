@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T08:34:38.255762+05:30",
+  "generated_at": "2026-12-04T08:35:46.989110+05:30",
   "base_close_date": "2026-12-03",
   "base_close": 25648.5,
   "sigma_pct": 0.99,
@@ -22,25 +22,25 @@
     ],
     "centre_pct": 0.04,
     "gift_adjusted": {
-      "gap_pct": 0.55,
-      "last": 25790.0,
-      "quote_time": "04-Dec-2026 08:34:14",
-      "centre_pct": 0.52,
+      "gap_pct": 0.57,
+      "last": 25795.5,
+      "quote_time": "04-Dec-2026 08:35:33",
+      "centre_pct": 0.54,
       "typical": [
-        25599.7,
-        25962.1
+        25604.9,
+        25967.3
       ],
       "wide": [
-        25461.3,
-        26154.9
+        25466.5,
+        26160.1
       ],
       "typical_pct": [
-        -0.19,
-        1.22
+        -0.17,
+        1.24
       ],
       "wide_pct": [
-        -0.73,
-        1.97
+        -0.71,
+        1.99
       ],
       "validated": false,
       "assumptions": "gap passes through x0.94; intraday vol 0.81x; GIFT-to-open noise 0.15%"
@@ -63,12 +63,12 @@
   },
   "call": {
     "colour": "green",
-    "p_up": 70.7,
-    "p_call": 70.7,
+    "p_up": 71.4,
+    "p_call": 71.4,
     "basis": "gift",
     "tier": "good",
     "hit_pct": 72.0,
-    "why": "GIFT Nifty is +0.55% from the Nifty's last close",
+    "why": "GIFT Nifty is +0.57% from the Nifty's last close",
     "provisional": false,
     "note": "Final pre-open reading."
   },

@@ -870,30 +870,28 @@
   </section>
 
   <div class="hline" id="healthLine" hidden></div>
-  <p class="sub2" style="margin:14px 0 8px"><button class="ghost" id="diag" title="Test where the prices come from and say exactly what failed">Check data connection</button> <span style="margin-left:8px">tests where the prices come from and says what failed</span></p>
+  <p class="sub2" style="margin:14px 0 8px"><button class="ghost" id="diag" title="Test where the prices come from and show what is not working">Check data connection</button> <span style="margin-left:8px">tests where prices come from and shows what is not working</span></p>
 
   <details id="statusBox" class="od">
-    <summary>System status: data freshness and scheduled jobs</summary>
-    <div id="statusBody"><p class="sub2">Opens a live check.</p></div>
+    <summary>Is everything working? How new the data is, and the automatic jobs</summary>
+    <div id="statusBody"><p class="sub2">Open to check now.</p></div>
   </details>
 
   <details id="odBox" class="od">
-    <summary>Reliable updates (optional)</summary>
-    <p>GitHub's schedule can run late or skip runs. With a token saved <b>in this browser only</b>, Refresh can ask GitHub to run the update right away, and this page will request one itself if market-hours data goes stale.
-      Create a fine-grained token for this repository only with <b>Actions: Read and write</b> (nothing else), then paste it here. Steps are in <code>TRIGGERS.md</code>.</p>
+    <summary>Faster updates (if you want)</summary>
+    <p>GitHub's timer can be late or miss a run. If you save a key (token) <b>in this browser only</b>, Refresh can ask GitHub to update right away. The page will also ask by itself if the data gets old while the market is open.
+      Make a fine-grained token for this repository only, with <b>Actions: Read and write</b> (nothing else), and paste it here. The steps are in <code>TRIGGERS.md</code>.</p>
     <div class="odrow"><input id="odToken" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="GitHub token">
       <button class="ghost" id="odSave">Save</button><button class="ghost" id="odTest" hidden>Send a test update</button><button class="ghost" id="odRemove" hidden>Remove</button></div>
     <p class="sub2"><span id="odState"></span> <span id="odMsg"></span></p>
   </details>
 
   <footer>
-    <b>How this works.</b> AMFI publishes NAV once daily, after close. Pressing refresh prices
-    every stock in each fund's disclosed portfolio, weights the moves, models the untracked
-    tail with the fund's benchmark index, subtracts the day's TER accrual, and infers where
-    NAV lands tonight.<br>
-    <b>Read it as a direction, not a settlement figure.</b> Holdings come from monthly AMC
-    disclosures and lag reality. The accuracy panel shows measured error against published
-    NAV — trust that over the headline precision. Nothing here is investment advice.
+    <b>How this works.</b> Funds give their price (NAV) once a day, after the market closes. When you press Refresh,
+    we get the price of every share each fund owns, add up the changes by how much the fund holds, use the market group
+    for shares we cannot price, take away one day of fund fees, and estimate tonight's NAV.<br>
+    <b>Use it to see up or down, not an exact amount.</b> The share lists come from the funds once a month, so they can be a bit old.
+    The "How good are our estimates?" section shows how close we usually are. Nothing here is investment advice.
   </footer>
 
 </main>
@@ -1571,7 +1569,7 @@ function renderWhy() {
   const n = istNow(), todayIso = n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0") + "-" + String(n.getDate()).padStart(2, "0");
   let sess = String(w.session || "");
   if (w.date === todayIso) sess = "Today";
-  else if (!closedAllDay()) sess = sess.replace(/ — the market is closed today/, "") + (marketOpen() ? " — today's session is still in progress" : "");
+  else if (!closedAllDay()) sess = sess.replace(/ — the market is closed today/, "") + (marketOpen() ? " — today's market is still open" : "");
   $("whyTitle").innerHTML = w.title + ' <span>' + sess + "</span>";
   const esc = t => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
   const sgn = (v, dd = 1) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(dd) + "%";
@@ -1585,22 +1583,22 @@ function renderWhy() {
   const stock = m => { const hs = m.headlines || [];
     return '<div class="pm"><div class="h"><span>' + esc(m.name) + '</span><span class="mv ' + (m.move_pct >= 0 ? "up" : "dn") + '">' + sgn(m.move_pct) + " · " + (m.impact >= 0 ? "+" : "−") + inr(Math.abs(m.impact)) + "</span></div>" +
       (hs.length ? '<ul class="hl"><li>' + news(hs[0]) + "</li></ul>" + (hs.length > 1 ? more("+" + (hs.length - 1) + " more headline" + (hs.length > 2 ? "s" : ""), '<ul class="hl">' + hs.slice(1).map(h => "<li>" + news(h) + "</li>").join("") + "</ul>") : "")
-        : '<p class="sub2" style="margin:4px 0 0">No company-specific headline found for this session.</p>') + "</div>"; };
+        : '<p class="sub2" style="margin:4px 0 0">We found no news about this company for this day.</p>') + "</div>"; };
   const facts = a => a.length ? '<ul class="whyfacts">' + a.map(x => "<li>" + x + "</li>").join("") + "</ul>" : "";
-  const paneStocks = facts(mine.slice(0, 2)) + more("More about your money today", facts(mine.slice(2))) + P.slice(0, 4).map(stock).join("") +
+  const paneStocks = facts(mine.slice(0, 2)) + more("More about your money", facts(mine.slice(2))) + P.slice(0, 4).map(stock).join("") +
     (P.length > 4 ? more(P.length - 4 + " more stock" + (P.length > 5 ? "s" : ""), P.slice(4).map(stock).join("")) : "");
 
   // pane 2: sectors and flows: flows and global cues in one line of figures, the six biggest sector moves, the rest folded
   const F = w.flows || {}, cr = v => "₹" + Math.abs(v).toLocaleString("en-IN") + " cr", chips = [];
-  if (F.fii != null) chips.push('<span class="wc"><b>FPIs</b> ' + (F.fii >= 0 ? "bought " : "sold ") + cr(F.fii) + "</span>");
-  if (F.dii != null) chips.push('<span class="wc"><b>DIIs</b> ' + (F.dii >= 0 ? "bought " : "sold ") + cr(F.dii) + "</span>");
-  if (F.fii == null && F.dii == null) chips.push('<span class="wc" style="color:var(--grey)">FPI / DII flows: not published yet</span>');
+  if (F.fii != null) chips.push('<span class="wc"><b>Foreign investors</b> ' + (F.fii >= 0 ? "bought " : "sold ") + cr(F.fii) + "</span>");
+  if (F.dii != null) chips.push('<span class="wc"><b>Indian investors</b> ' + (F.dii >= 0 ? "bought " : "sold ") + cr(F.dii) + "</span>");
+  if (F.fii == null && F.dii == null) chips.push('<span class="wc" style="color:var(--grey)">Big investors\' buying and selling: not out yet</span>');
   (w.macro || []).forEach(m => chips.push('<span class="wc' + (m.notable ? " notable" : "") + '"><b>' + esc(m.name) + "</b> " + esc(m.unit === "$" || m.unit === "₹" ? m.unit : "") + m.level.toLocaleString("en-IN", { maximumFractionDigits: 2 }) + (m.unit === "%" ? "%" : "") +
     ' <span class="pv ' + (m.pct >= 0 ? "pos" : "neg") + '">' + sgn(m.pct, 2) + "</span></span>"));
   const sorted = [...S].sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct)), mx = Math.max(0.5, ...S.map(x => Math.abs(x.pct)));
   const bars = a => '<div class="sbars">' + a.map(x => '<div class="sb ' + (x.pct >= 0 ? "up" : "dn") + '"><span>' + esc(x.name) + '</span><span class="bar"><i style="width:' + Math.max(2, Math.round(Math.abs(x.pct) / mx * 100)) + '%"></i></span><b>' + sgn(x.pct, 2) + "</b></div>").join("") + "</div>";
-  const paneSectors = (chips.length ? '<div class="wchips">' + chips.join("") + "</div>" : "") + (S.length ? bars(sorted.slice(0, 6)) + (S.length > 6 ? more("All " + S.length + " sectors", bars(sorted.slice(6))) : "") : "") +
-    (w.breadth ? '<p class="sub2" style="margin:10px 0 0">' + w.breadth.up + " of " + (w.breadth.up + w.breadth.down) + " Nifty 50 stocks rose, " + w.breadth.down + " fell.</p>" : "");
+  const paneSectors = (chips.length ? '<div class="wchips">' + chips.join("") + "</div>" : "") + (S.length ? bars(sorted.slice(0, 6)) + (S.length > 6 ? more("All " + S.length + " types of business", bars(sorted.slice(6))) : "") : "") +
+    (w.breadth ? '<p class="sub2" style="margin:10px 0 0">' + w.breadth.up + " of " + (w.breadth.up + w.breadth.down) + " Nifty 50 shares went up, " + w.breadth.down + " went down.</p>" : "");
 
   // pane 3: headlines: four of them, the rest and the explainers folded
   const card = h => "<li>" + news(h) + "</li>", read = h => '<li><a href="' + esc(h.link) + '" target="_blank" rel="noopener noreferrer">' + esc(h.title) + '</a><span class="m"><b>' + esc(h.source) + "</b></span></li>";
@@ -1613,27 +1611,27 @@ function renderWhy() {
   const bar = (label, v, mx) => '<div class="sb ' + (v >= 0 ? "up" : "dn") + '"><span>' + label + '</span><span class="bar"><i style="width:' + Math.max(2, Math.round(Math.abs(v) / mx * 100)) + '%"></i></span><b>' + signed(v) + "</b></div>";
   const paneFunds = !D ? "" : (() => {
     const T = D.portfolio, up = T.impact >= 0, hasMk = num(T.market_rs) && num(T.selection_rs);
-    const lead = '<p class="whyp" style="margin:0 0 14px">Your portfolio ' + (up ? "rose " : "fell ") + inr(Math.abs(T.impact)) + (num(T.value) && T.value ? " (" + sgn(T.impact / T.value * 100, 2) + ")" : "") + "." +
-      (hasMk ? " The market behind your funds (what their benchmarks did to this much money) " + (T.market_rs >= 0 ? "added " : "took ") + inr(Math.abs(T.market_rs)) + "; your funds themselves did " + inr(Math.abs(T.selection_rs)) + (T.selection_rs >= 0 ? " better" : " worse") + " than those benchmarks." : "") + "</p>";
+    const lead = '<p class="whyp" style="margin:0 0 14px">Your money went ' + (up ? "up " : "down ") + inr(Math.abs(T.impact)) + (num(T.value) && T.value ? " (" + sgn(T.impact / T.value * 100, 2) + ")" : "") + "." +
+      (hasMk ? " If your funds had moved just like their benchmarks, it would have " + (T.market_rs >= 0 ? "gone up " : "gone down ") + inr(Math.abs(T.market_rs)) + ". Your funds did " + inr(Math.abs(T.selection_rs)) + (T.selection_rs >= 0 ? " better" : " worse") + " than that." : "") + "</p>";
     const mx1 = Math.max(1, ...[T.market_rs, T.selection_rs, T.impact].filter(num).map(Math.abs));
-    const split = hasMk ? '<div class="sbars one">' + bar("The market", T.market_rs, mx1) + bar("Your funds vs the market", T.selection_rs, mx1) + bar("Total", T.impact, mx1) + "</div>" : "";
+    const split = hasMk ? '<div class="sbars one">' + bar("Because of the market", T.market_rs, mx1) + bar("Because of your funds", T.selection_rs, mx1) + bar("Total", T.impact, mx1) + "</div>" : "";
     const secs = (Array.isArray(T.sectors) ? T.sectors : []).filter(x => isObj(x) && typeof x.sector === "string" && num(x.impact) && x.impact !== 0), mx2 = Math.max(1, ...secs.map(x => Math.abs(x.impact)));
     const picked = [...secs.filter(x => x.impact > 0).slice(0, 3), ...secs.filter(x => x.impact < 0).slice(0, 3)].sort((a, b) => b.impact - a.impact);
-    const bySector = picked.length ? '<div class="trk" style="margin:18px 0 8px">By sector, across your funds</div><div class="sbars one">' + picked.map(x => bar(esc(x.sector), x.impact, mx2)).join("") + "</div>" : "";
+    const bySector = picked.length ? '<div class="trk" style="margin:18px 0 8px">By type of business, all your funds</div><div class="sbars one">' + picked.map(x => bar(esc(x.sector), x.impact, mx2)).join("") + "</div>" : "";
     const fcard = f => { if (!isObj(f) || !num(f.nav_move_pct) || !num(f.impact)) return "";
-      const b = isObj(f.benchmark) ? f.benchmark : {}, vs = num(f.vs_benchmark_pp) && num(b.move_pct) ? (f.vs_benchmark_pp >= 0 ? "ahead of" : "behind") : "";
-      const line = vs ? sgn(f.nav_move_pct, 2) + " against " + esc(b.name || "its benchmark") + " at " + sgn(b.move_pct, 2) + ": <b>" + Math.abs(f.vs_benchmark_pp).toFixed(2) + " points " + vs + " it</b>." : sgn(f.nav_move_pct, 2) + " today.";
+      const b = isObj(f.benchmark) ? f.benchmark : {}, vs = num(f.vs_benchmark_pp) && num(b.move_pct) ? (f.vs_benchmark_pp >= 0 ? "better" : "worse") : "";
+      const line = vs ? "Fund " + sgn(f.nav_move_pct, 2) + ", " + esc(b.name || "its benchmark") + " " + sgn(b.move_pct, 2) + ": <b>" + Math.abs(f.vs_benchmark_pp).toFixed(2) + " points " + vs + "</b>." : sgn(f.nav_move_pct, 2) + " on this day.";
       const sec = (Array.isArray(f.sectors) ? f.sectors : []).filter(x => isObj(x) && num(x.impact) && Math.abs(x.impact) >= 500).slice(0, 3).map(x => '<span class="wc"><b>' + esc(x.sector) + '</b> <span class="pv ' + (x.impact >= 0 ? "pos" : "neg") + '">' + signed(x.impact) + "</span></span>").join("");
       const st = (a, lab) => (Array.isArray(a) && a.length ? "<li>" + lab + " " + a.filter(isObj).map(x => esc(x.name) + " " + sgn(x.move_pct) + " (" + signed(x.impact) + ")").join("; ") + "</li>" : "");
       const rest = num(f.unpriced_rs) && num(f.cost_rs) ? f.unpriced_rs + f.cost_rs : null;
       return '<div class="pm"><div class="h"><span>' + esc(shortName(f.name)) + '</span><span class="mv ' + (f.impact >= 0 ? "up" : "dn") + '">' + signed(f.impact) + "</span></div>" +
         '<p class="whyp" style="margin:6px 0 8px">' + line + "</p>" + (sec ? '<div class="wchips" style="margin:0 0 8px">' + sec + "</div>" : "") +
         '<ul class="whyfacts">' + st(f.helped, "Helped most:") + st(f.hurt, "Hurt most:") + "</ul>" +
-        (rest != null && Math.abs(rest) >= 500 ? '<p class="sub2" style="margin:6px 0 0">Holdings not priced one by one, and the fund\'s running cost: ' + signed(rest) + ".</p>" : "") + "</div>"; };
-    return lead + split + bySector + '<div class="trk" style="margin:22px 0 4px">Fund by fund</div>' + D.funds.map(fcard).join("");
+        (rest != null && Math.abs(rest) >= 500 ? '<p class="sub2" style="margin:6px 0 0">Shares we did not price one by one, and the fund fee: ' + signed(rest) + ".</p>" : "") + "</div>"; };
+    return lead + split + bySector + '<div class="trk" style="margin:22px 0 4px">Each fund</div>' + D.funds.map(fcard).join("");
   })();
 
-  const panes = [["funds", "Why your funds moved", paneFunds], ["stocks", "Your stocks", P.length || mine.length ? paneStocks : ""], ["sectors", "Sectors & flows", S.length || chips.length ? paneSectors : ""], ["news", "Headlines", H.length || R.length ? paneNews : ""]].filter(x => x[2]);
+  const panes = [["funds", "Why your funds moved", paneFunds], ["stocks", "Your shares", P.length || mine.length ? paneStocks : ""], ["sectors", "Business types & money", S.length || chips.length ? paneSectors : ""], ["news", "News", H.length || R.length ? paneNews : ""]].filter(x => x[2]);
   if (!panes.some(x => x[0] === WHY.tab)) WHY.tab = panes.length ? panes[0][0] : "";
   // then your side of it: did your portfolio follow the market, and why it ended red or green. The colour comes from the funds'
   // published NAVs once all are in (history.json), else from the estimate; the reasons are the day's price-based breakdown.
@@ -1669,7 +1667,7 @@ function renderWhy() {
     const top = Object.values(stocks).sort((a, b) => (b.impact - a.impact) * pd).slice(0, 2);
     if (top.length) why.push("<b>Shares that " + (pd > 0 ? "made you the most money" : "lost you the most money") + ":</b> " + join(top.map(x => esc(x.name) + " (" + sgn(x.move) + ", " + whole(x.impact) + ")")) + ".");
     const colour = Math.abs(mine) < 0.005 ? "flat" : (Math.abs(mine) < 0.1 ? "only just " : "") + (pd > 0 ? "green" : "red");
-    return '<p class="whyh" style="margin-top:22px">Your portfolio: <span class="' + (pd > 0 ? "pos" : "neg") + '">' + colour + "</span> (" + signed(imp) + ", " + sgn(mine, 2) + ")</p>" +
+    return '<p class="whyh" style="margin-top:22px">Your money: <span class="' + (pd > 0 ? "pos" : "neg") + '">' + colour + "</span> (" + signed(imp) + ", " + sgn(mine, 2) + ")</p>" +
       '<p class="whyp" style="margin:6px 0 0;max-width:76ch">' + verdict + "</p>" +
       (why.length ? '<ol class="why3">' + why.map((t, i) => '<li><span class="n">' + (i + 1) + "</span><span>" + t + "</span></li>").join("") + "</ol>" : "") +
       '<p class="sub2" style="margin:0 0 18px">' + (published ? "Red or green comes from your funds' final prices (NAV). The reasons are calculated from share prices." : "This is an estimate from share prices. Some of your funds have not published their price (NAV) for this day yet.") + "</p>";
@@ -1707,7 +1705,7 @@ function renderWhy() {
   $("whyBody").innerHTML = (top3 || '<p class="whylead">' + esc(w.summary) + "</p>" + yours) +
     (panes.length > 1 ? '<div class="seg" id="whySeg" role="tablist" aria-label="What to look at">' + panes.map(x => '<button role="tab" aria-selected="' + (x[0] === WHY.tab) + '" data-t="' + x[0] + '">' + x[1] + "</button>").join("") + "</div>" : "") +
     (panes.find(x => x[0] === WHY.tab) || ["", "", ""])[2] +
-    '<p class="sub2" style="margin:18px 0 0">Headlines are shown as published: a headline is what was reported, not proof of why prices moved.' + (missing.length ? " Not available this time: " + esc(missing.join(", ")) + "." : "") + "</p>";
+    '<p class="sub2" style="margin:18px 0 0">News headlines are shown as written. A headline is what a newspaper said. It does not prove why prices moved.' + (missing.length ? " Not available this time: " + esc(missing.join(", ")) + "." : "") + "</p>";
   const seg = $("whySeg"); if (seg) seg.querySelectorAll("button").forEach(b => b.onclick = () => { WHY.tab = b.dataset.t; renderWhy(); });
 }
 
@@ -2365,7 +2363,7 @@ function renderCompare() {
         Math.abs(a) < 1 ? "about what we expect for its risk"
         : a > 0 ? "earned " + a.toFixed(1) + "% a year more than expected for its risk"
                 : "earned " + Math.abs(a).toFixed(1) + "% a year less than expected for its risk");
-      stats += stat("Volatility", k.vol_pct.toFixed(0) + "% vs " + k.bench_vol_pct.toFixed(0) + "%", "how much the price jumps around (fund vs benchmark)");
+      stats += stat("Price jumps (volatility)", k.vol_pct.toFixed(0) + "% vs " + k.bench_vol_pct.toFixed(0) + "%", "how much the price jumps around (fund vs benchmark)");
       stats += stat("Sharpe ratio", k.sharpe.toFixed(2), k.sharpe >= 1 ? "good growth for the risk" : k.sharpe >= 0.5 ? "fair growth for the risk" : "low growth for the risk");
       stats += stat("Worst fall", sg(k.max_drawdown_pct, 0) + " vs " + sg(k.bench_max_drawdown_pct, 0), "biggest fall from a top in the last ~" + Math.round(k.window_days / 30) + " months");
     }
@@ -2654,8 +2652,8 @@ function nextSessionText() {
   let nxt = (isTradingDay(todayIso) && mins < 555 && !holidayToday() && !(ist.getDay() % 6 === 0 && !specialToday())) ? todayIso : nextTradingDay(todayIso);
   const skipped = [];
   for (let i = 1; i < 12 && nxt; i++) { const iso = isoPlus(ist, i); if (iso >= nxt) break; const n = holName(iso); if (n) skipped.push(n + " (" + fmt(iso) + ")"); }
-  let t = "Next regular session: " + (nxt ? fmt(nxt) : "—") + ", 09:15" + (Object.keys(HOLS).length ? "." : " (unless it is a holiday).");
-  if (skipped.length) t += " The market is shut in between for " + skipped.join(", ") + ".";
+  let t = "Next market day: " + (nxt ? fmt(nxt) : "—") + ", 09:15" + (Object.keys(HOLS).length ? "." : " (if it is not a holiday).");
+  if (skipped.length) t += " The market is also closed before that for " + skipped.join(", ") + ".";
   const soon = ((CFG && CFG.special_sessions) || []).filter(x => { const dd = new Date(x.date + "T00:00:00"); return dd >= new Date(ist.getFullYear(), ist.getMonth(), ist.getDate()) && dd - ist < 30 * 86400000 && String(x.date) !== todayIso; })[0];
   if (soon) t += " Special session: " + soon.name + ", " + fmt(soon.date) + (soon.provisional ? " (time to be confirmed)." : " " + soon.start + "–" + soon.end + ".");
   return t;
@@ -2674,8 +2672,8 @@ function renderStatementBar() {
   const when = new Date(asOn + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "long" });
   const overdue = ist.getDate() >= 10;
   bar.className = "hbar" + (overdue ? "" : " soft");
-  bar.innerHTML = '<div class="in"><span class="tg">' + (overdue ? "Holdings out of date" : "Time to refresh") + "</span><span>Your holdings were last updated from the Groww statement of <b>" + when + "</b> (" + days + " days ago), so this month's SIP and any new purchases may not be in the invested amounts and units yet. " +
-    "Download the latest statement into <code>MF-Holding/</code>, then in a terminal opened in the mf-pulse folder run " + cmdBox("python3 deploy/statement_setup.py") + ".</span></div>";
+  bar.innerHTML = '<div class="in"><span class="tg">' + (overdue ? "Your holdings are old" : "Time to update") + "</span><span>Your holdings were last updated from the Groww statement of <b>" + when + "</b> (" + days + " days ago). This month's SIP and new buys may be missing. " +
+    "Download the newest statement into <code>MF-Holding/</code>, then open a terminal in the mf-pulse folder and run " + cmdBox("python3 deploy/statement_setup.py") + ".</span></div>";
   bar.hidden = false;
 }
 
@@ -2685,20 +2683,20 @@ function renderHolidayBar() {
   const ist = istNow(), todayIso = istDate(ist), dow = ist.getDay(), fmt = iso => new Date(iso + "T00:00:00").toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
   const sp = specialToday();
   let tag = "", msg = "", soft = false;
-  const reopen = () => { const n = nextTradingDay(todayIso); return n ? " It reopens " + (n === isoPlus(ist, 1) ? "tomorrow" : fmt(n)) + " at 09:15." : ""; };
-  if (sp) { tag = "Special session"; msg = sp.name + " today, " + sp.start + "–" + sp.end + (sp.provisional ? " (timing to be confirmed by NSE)." : "."); }
-  else if (calHolidayToday()) { tag = "Market closed today"; msg = "The NSE is shut for <b>" + esc(calHolidayToday()) + "</b>, so prices and your estimate won't move." + reopen(); }
+  const reopen = () => { const n = nextTradingDay(todayIso); return n ? " It opens again " + (n === isoPlus(ist, 1) ? "tomorrow" : fmt(n)) + " at 09:15." : ""; };
+  if (sp) { tag = "Special market time"; msg = sp.name + " today, " + sp.start + "–" + sp.end + (sp.provisional ? " (NSE has not confirmed the time)." : "."); }
+  else if (calHolidayToday()) { tag = "Market closed today"; msg = "The NSE is closed for <b>" + esc(calHolidayToday()) + "</b>, so prices and your estimate will not change." + reopen(); }
   else if (dow === 0 || dow === 6) {
     // A plain weekend is already in the status line above; only say more when something is unusual.
     const n = nextTradingDay(todayIso), monday = (() => { const d = new Date(todayIso + "T00:00:00"); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 1)); return istDate(d); })();
     const gap = []; for (let i = 1; i < 12 && n; i++) { const iso = isoPlus(ist, i); if (iso >= n) break; const h = holName(iso); if (h) gap.push(h + " (" + fmt(iso) + ")"); }
-    if (n && n !== monday) { tag = "Long weekend"; msg = "The market stays shut for <b>" + esc(gap.join(", ") || "a holiday") + "</b> and reopens " + fmt(n) + " at 09:15."; soft = true; }
+    if (n && n !== monday) { tag = "Long weekend"; msg = "The market is also closed for <b>" + esc(gap.join(", ") || "a holiday") + "</b>. It opens again " + fmt(n) + " at 09:15."; soft = true; }
     else if (holAny(todayIso)) { tag = "Holiday"; msg = "Today is also the NSE holiday for <b>" + esc(holAny(todayIso)) + "</b>." + reopen(); soft = true; }
   }
   else {
     const tm = isoPlus(ist, 1), skipped = [];
     for (let i = 1; i < 12; i++) { const iso = isoPlus(ist, i); if (isTradingDay(iso)) break; const n = holName(iso); if (n) skipped.push([iso, n]); }
-    if (skipped.length) { tag = "Heads-up"; msg = skipped.map(([iso, n]) => (iso === tm ? "Tomorrow" : fmt(iso)) + " the market is closed for <b>" + esc(n) + "</b>").join("; ") + "." + reopen(); }
+    if (skipped.length) { tag = "Please note"; msg = skipped.map(([iso, n]) => (iso === tm ? "Tomorrow" : fmt(iso)) + " the market is closed for <b>" + esc(n) + "</b>").join("; ") + "." + reopen(); }
     else {
       const up = Object.values(HOLS).filter(h => !h.weekend && h.date > todayIso).sort((a, b) => a.date.localeCompare(b.date))[0];
       if (up && (new Date(up.date + "T00:00:00") - new Date(todayIso + "T00:00:00")) / 86400000 <= 21) { tag = "Next holiday"; msg = "<b>" + esc(up.name) + "</b> on " + fmt(up.date) + ": the market will be closed."; soft = true; }
@@ -2713,16 +2711,16 @@ function showClosedNotice() {
   if (sp && nowM < hmToMin(sp.start)) {
     $("setupWrap").hidden = false;
     $("setup").className = "note";
-    $("setup").innerHTML = "<b>Market closed right now</b> — " + sp.name + " is expected today around " + sp.start + "–" + sp.end +
-      (sp.provisional ? " (timing to be confirmed by NSE)" : "") + ". Showing the last close; Refresh again once it starts.";
+    $("setup").innerHTML = "<b>The market is closed now.</b> " + sp.name + " is expected today around " + sp.start + "–" + sp.end +
+      (sp.provisional ? " (NSE has not confirmed the time)" : "") + ". These are the last closing numbers. Press Refresh again when it starts.";
     return;
   }
   const why = /weekend/.test(st) ? "it's the weekend" + (holAny(istDate(istNow())) ? " (and the NSE holiday for " + holAny(istDate(istNow())) + ")" : "")
     : calHolidayToday() ? "the NSE is closed today for " + calHolidayToday() : /holiday/.test(st) ? "today is a market holiday"
-    : /opens at/.test(st) ? "the market hasn't opened yet" : "today's session has ended";
+    : /opens at/.test(st) ? "the market has not opened yet" : "today's trading has finished";
   $("setupWrap").hidden = false;
   $("setup").className = "note";
-  $("setup").innerHTML = "<b>Market closed for today</b> — " + why + ". Showing the last close. " + nextSessionText();
+  $("setup").innerHTML = "<b>The market is closed today.</b> This is because " + why + ". These are the last closing numbers. " + nextSessionText();
 }
 
 // ---- On-demand updates (optional) -----------------------------------------------------
@@ -2799,7 +2797,7 @@ function selfHeal(a) {
 
 function renderOnDemandBox() {
   const has = !!odToken();
-  $("odState").textContent = has ? "Enabled — a token is saved in this browser." : "Not enabled.";
+  $("odState").textContent = has ? "On: a token is saved in this browser." : "Off.";
   $("odRemove").hidden = !has; $("odTest").hidden = !has;
 }
 $("odSave").addEventListener("click", () => {
@@ -3705,22 +3703,22 @@ function renderHealthLine() {
   const closedSession = isTradingDay(today) && mins >= 15 * 60 + 30 ? today : prevTradingDay(today);
   if (LAST_BATCH && LAST_BATCH.generatedAt) {
     const age = ageMinutes(LAST_BATCH.generatedAt), gd = String(LAST_BATCH.generatedAt).slice(0, 10);
-    if (marketOpen()) items.push(age == null ? "" : dot(age <= 30 ? "g" : age <= 90 ? "f" : "xf", "Prices " + (age < 60 ? Math.round(age) + " min" : Math.round(age / 60) + " h") + " old"));
-    else items.push(gd >= closedSession ? dot("g", "Prices: close of " + dlong(closedSession)) : dot("f", "Prices from " + dlong(gd) + "; fresh ones come with the next session"));
+    if (marketOpen()) items.push(age == null ? "" : dot(age <= 30 ? "g" : age <= 90 ? "f" : "xf", "Prices from " + (age < 60 ? Math.round(age) + " min" : Math.round(age / 60) + " hours") + " ago"));
+    else items.push(gd >= closedSession ? dot("g", "Prices: closing prices of " + dlong(closedSession)) : dot("f", "Prices from " + dlong(gd) + "; new ones come on the next market day"));
   }
   const dh = LAST_BATCH && LAST_BATCH.health;
-  if (isObj(dh) && typeof dh.status === "string" && !(closedAllDay() && dh.status !== "ok")) items.push(dh.status === "ok" ? dot("g", "Price data clean" + (num(dh.repaired) && dh.repaired ? " (" + dh.repaired + " stocks' history rebuilt)" : "")) : dh.status === "warn" ? dot("f", "Price data repaired" + (num(dh.repaired) && dh.repaired ? " (" + dh.repaired + " stocks)" : "")) : dot("xf", "Price data problem: estimate on hold"));
+  if (isObj(dh) && typeof dh.status === "string" && !(closedAllDay() && dh.status !== "ok")) items.push(dh.status === "ok" ? dot("g", "Price data good" + (num(dh.repaired) && dh.repaired ? " (fixed old data for " + dh.repaired + " shares)" : "")) : dh.status === "warn" ? dot("f", "Price data fixed" + (num(dh.repaired) && dh.repaired ? " (" + dh.repaired + " shares)" : "")) : dot("xf", "Price data problem: estimate paused"));
   const graded = (Array.isArray(HIST) ? HIST : []).reduce((m, h) => h && typeof h.date === "string" && h.date > m ? h.date : m, "");
   if (graded && closedSession) {
     const due = closedSession === today && mins < 23 * 60 + 45 ? prevTradingDay(today) : closedSession;
-    items.push(graded >= due ? dot("g", "NAVs graded to " + dlong(graded)) : dot("f", "NAV grading behind: last graded " + dlong(graded)));
+    items.push(graded >= due ? dot("g", "Estimates checked up to " + dlong(graded)) : dot("f", "Checking is late: last checked " + dlong(graded)));
   }
   const sd = TAX && TAX.statement_as_on;
   if (sd) { const d = Math.floor((Date.parse(today + "T00:00:00") - Date.parse(sd + "T00:00:00")) / 86400000);
     items.push(dot(d <= 35 ? "g" : d <= 45 ? "f" : "xf", "Statement of " + dmon(sd) + " (" + d + " day" + (d === 1 ? "" : "s") + " old)")); }
   const te = CFG && CFG.profile && CFG.profile.github_token_expires;
   if (te && /^\d{4}-\d{2}-\d{2}$/.test(String(te))) { const d = Math.floor((Date.parse(te + "T00:00:00") - Date.parse(today + "T00:00:00")) / 86400000);
-    items.push(dot(d > 45 ? "g" : d >= 14 ? "f" : "xf", d < 0 ? "GitHub token expired: the schedule has stopped" : "GitHub token valid to " + dmon(te) + " (" + d + " days)")); }
+    items.push(dot(d > 45 ? "g" : d >= 14 ? "f" : "xf", d < 0 ? "GitHub token expired: automatic updates have stopped" : "GitHub token works until " + dmon(te) + " (" + d + " days)")); }
   box.innerHTML = items.filter(Boolean).join(""); box.hidden = !box.innerHTML;
 }
 
@@ -3751,10 +3749,10 @@ function renderTxBar() {
   const names = Object.entries(c.gaps_pct || {}).filter(([, g]) => num(g) && Math.abs(g) > 1).map(([id, g]) => {
     const f = ((CFG && CFG.funds) || []).find(x => x.id === id); return esc(shortName(f ? f.name : id)) + " (" + (g < 0 ? "" : "+") + g.toFixed(1) + "%)"; });
   bar.className = "hbar";
-  bar.innerHTML = '<div class="in"><span class="tg">History out of date</span><span>Your saved order history no longer explains the units you hold' + (names.length ? ": " + names.join(", ") : "") +
-    ". You probably bought or sold something outside your SIPs, so exact XIRR, tax lots and the money chart may be a little off. To refresh it:</span>" +
-    "<ol><li>In Groww, download <b>Mutual Funds → Order history</b> for all time into the <code>MF-Holding/</code> folder.</li><li>Open a terminal in the mf-pulse folder and run " +
-    cmdBox("python3 src/encrypt_statement.py --transactions --push") + ".</li><li>Wait a couple of minutes; this notice disappears.</li></ol></div>";
+  bar.innerHTML = '<div class="in"><span class="tg">Your history is old</span><span>Your saved order history does not match the units you have now' + (names.length ? ": " + names.join(", ") : "") +
+    ". You probably bought or sold something besides your SIPs, so XIRR, tax and the money chart may be a little wrong. To fix it:</span>" +
+    "<ol><li>In Groww, download <b>Mutual Funds → Order history</b> (all time) into the <code>MF-Holding/</code> folder.</li><li>Open a terminal in the mf-pulse folder and run " +
+    cmdBox("python3 src/encrypt_statement.py --transactions --push") + ".</li><li>Wait a few minutes. This message will go away.</li></ol></div>";
   bar.hidden = false;
 }
 
@@ -3871,8 +3869,8 @@ function renderDataBar() {
   const items = h.issues.filter(i => i && typeof i.text === "string").map(i => "<li>" + esc(i.text) + "</li>").join("");
   const at = h.checked_at ? new Date(h.checked_at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Kolkata" }) : "";
   bar.className = "hbar" + (h.status === "warn" ? " soft" : "");
-  bar.innerHTML = '<div class="in"><span class="tg">' + (h.status === "bad" ? "Estimate on hold" : "Data check") + "</span><span>" +
-    (h.status === "bad" ? "The price data looks broken, so the estimate was not updated: what you see is the last good one. " : "Some of today's price data was missing or odd" + (at ? " (checked " + at + " IST)" : "") + ", so this estimate may be a little less accurate than usual. ") + "</span><ul style=\"margin:6px 0 0 20px\">" + items + "</ul></div>";
+  bar.innerHTML = '<div class="in"><span class="tg">' + (h.status === "bad" ? "Estimate paused" : "Data check") + "</span><span>" +
+    (h.status === "bad" ? "The price data looks wrong, so we did not update the estimate. You see the last good one. " : "Some of today's price data was missing or strange" + (at ? " (checked " + at + " IST)" : "") + ", so this estimate may be a bit less correct than usual. ") + "</span><ul style=\"margin:6px 0 0 20px\">" + items + "</ul></div>";
   bar.hidden = false;
 }
 
@@ -3958,7 +3956,7 @@ async function checkNewVersion() {
 function showNewVersion() {
   if ($("newVer")) return;
   const d = document.createElement("div"); d.id = "newVer"; d.className = "newver"; d.setAttribute("role", "status");
-  d.innerHTML = "A newer version of this page is available. <button type=\"button\" id=\"newVerBtn\">Reload now</button>";
+  d.innerHTML = "There is a new version of this page. <button type=\"button\" id=\"newVerBtn\">Reload now</button>";
   document.body.appendChild(d); $("newVerBtn").onclick = () => location.reload();
 }
 function startVersionWatch() {
@@ -4034,7 +4032,7 @@ function renderOverlap() {
   const level = x => x < 15 ? ["low", "pos"] : x < 35 ? ["moderate", ""] : ["high", "neg"];
   const sharedPct = shared.reduce((t, e) => t + e.amt, 0) / total * 100, lv = sharedPct < 20 ? ["low", "pos"] : sharedPct < 50 ? ["moderate", ""] : ["high", "neg"];           // in rupees: a tiny fund can't make the whole picture look doubled-up
   wrap.hidden = false;
-  $("overlapNote").textContent = "from each fund's latest disclosed holdings";
+  $("overlapNote").textContent = "from the latest share list of each fund";
   $("overlapBody").innerHTML = '<p class="scoreline" style="margin-top:0">Your ' + fs.length + " funds own <b>" + all.length + "</b> different shares. <b>" + shared.length + "</b> of them are in more than one fund. Those are <b>" + sharedPct.toFixed(0) + '%</b> of your money. The overlap is <b class="' + lv[1] + '">' + lv[0] + "</b>" +
     (lv[0] === "low" ? ", so having all these funds really spreads your money" : lv[0] === "moderate" ? ": the funds have quite a few of the same big companies. This is normal when one fund invests in big companies, but good to know" : ": the funds mostly own the same shares, so another fund like these would not spread your money much") + ". Your 10 biggest shares are <b>" + top10pct.toFixed(0) + "%</b> of your money.</p>" +
     '<table class="mini"><thead><tr><th>Two funds</th><th>Same shares</th><th>Overlap</th></tr></thead><tbody>' +
@@ -4221,9 +4219,9 @@ function statusFresh() {
   const day = quiet ? 80 : 26;
   const rows = [
     ["Prices and today's estimate", LAST_BATCH && LAST_BATCH.generatedAt, marketOpen() ? 0.6 : day, "refreshed every 15 minutes in market hours"],
-    ["Next-session call", OUTLOOK && OUTLOOK.generated_at, day, "morning and evening"], ["GIFT Nifty snapshot", GIFT && GIFT.fetched_at, day, "morning and evening"],
+    ["Next market day guess", OUTLOOK && OUTLOOK.generated_at, day, "morning and evening"], ["GIFT Nifty snapshot", GIFT && GIFT.fetched_at, day, "morning and evening"],
     ["Mood and advice", (MOOD && MOOD.generated_at) || (ADVISOR && ADVISOR.generated_at), 30 + (quiet ? 50 : 0), "nightly"], ["Why the market moved", NEWS && NEWS.generated_at, 30 + (quiet ? 50 : 0), "nightly"],
-    ["Returns, tax and history", (PHIST && PHIST.generated_at) || (ANALYTICS && ANALYTICS.generated_at), 30 + (quiet ? 50 : 0), "nightly"], ["Last session's recap", RECAP && RECAP.generated_at, 30 + (quiet ? 50 : 0), "nightly, after the NAVs are in"], ["Bull or bear check", TREND && TREND.generated_at, 30 + (quiet ? 50 : 0), "nightly"],
+    ["Returns, tax and history", (PHIST && PHIST.generated_at) || (ANALYTICS && ANALYTICS.generated_at), 30 + (quiet ? 50 : 0), "nightly"], ["Last market day summary", RECAP && RECAP.generated_at, 30 + (quiet ? 50 : 0), "nightly, after the NAVs are in"], ["Bull or bear check", TREND && TREND.generated_at, 30 + (quiet ? 50 : 0), "nightly"],
     ["Fund health and changes", (FHEALTH && FHEALTH.generated_at), 8 * 24, "weekly"], ["Weekly ideas", PICKS && PICKS.generated_at, 8 * 24, "every Sunday"]];
   return rows.map(([name, iso, max, how]) => { const t = ts(iso), age = t == null ? null : (now - t) / 3600000;
     return { name, how, age, cls: age == null ? "xf" : age <= max ? "g" : age <= max * 1.6 ? "f" : "xf", at: t == null ? "no data" : new Date(t).toLocaleString("en-IN", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Kolkata" }) }; });

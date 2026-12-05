@@ -326,35 +326,35 @@ def _cr(v: float) -> str:
 
 def summary(direction: str, nifty_pct: float | None, sec: dict | None, flows: dict | None, macro: list[dict]) -> str:
     """One paragraph assembled only from measured items."""
-    word = {"up": "rose", "down": "fell", "flat": "was flat"}[direction]
+    word = {"up": "went up", "down": "went down", "flat": "hardly moved"}[direction]
     parts = []
     head = f"The Nifty {word}" + (f" {_sg(nifty_pct, 2)}" if nifty_pct is not None else "")
     if sec and sec["sectors"]:
         s = sec["sectors"]
         lead, lag = s[:2], s[-2:]
         if direction == "down":
-            head += f", dragged by {', '.join(f'{x['name']} ({_sg(x['pct'])})' for x in lag[::-1])}"
+            head += f". These went down the most: {', '.join(f'{x['name']} ({_sg(x['pct'])})' for x in lag[::-1])}"
         else:
-            head += f", led by {', '.join(f'{x['name']} ({_sg(x['pct'])})' for x in lead)}"
+            head += f". These went up the most: {', '.join(f'{x['name']} ({_sg(x['pct'])})' for x in lead)}"
         if direction == "up" and lag and lag[-1]["pct"] < 0:
-            head += f", with {lag[-1]['name']} ({_sg(lag[-1]['pct'])}) the weakest"
+            head += f". The weakest was {lag[-1]['name']} ({_sg(lag[-1]['pct'])})"
         if direction == "down" and lead and lead[0]["pct"] > 0:
-            head += f", while {lead[0]['name']} ({_sg(lead[0]['pct'])}) held up"
+            head += f". {lead[0]['name']} ({_sg(lead[0]['pct'])}) did well"
     parts.append(head + ".")
     if sec and sec.get("breadth"):
         b = sec["breadth"]
-        parts.append(f"{b['up']} of the {b['up'] + b['down']} Nifty stocks rose.")
+        parts.append(f"{b['up']} of the {b['up'] + b['down']} Nifty shares went up.")
     if flows and ("fii" in flows or "dii" in flows):
         f = []
         if "fii" in flows:
-            f.append(f"FPIs (foreign investors) {'bought' if flows['fii'] >= 0 else 'sold'} {_cr(flows['fii'])}")
+            f.append(f"Foreign investors {'bought' if flows['fii'] >= 0 else 'sold'} {_cr(flows['fii'])}")
         if "dii" in flows:
-            f.append(f"DIIs {'bought' if flows['dii'] >= 0 else 'sold'} {_cr(flows['dii'])}")
+            f.append(f"Big Indian investors {'bought' if flows['dii'] >= 0 else 'sold'} {_cr(flows['dii'])}")
         src = flows.get("source") or "NSE"
-        parts.append(" while ".join(f) + f" (net, provisional, per {src}).")
+        parts.append(" and ".join(f) + f" (early numbers from {src}).")
     notable = [m for m in macro if m["notable"]]
     if notable:
-        parts.append("Notable global and macro moves: " + "; ".join(f"{m['name']} {_sg(m['pct'])}" for m in notable[:4]) + ".")
+        parts.append("Big changes elsewhere in the world: " + "; ".join(f"{m['name']} {_sg(m['pct'])}" for m in notable[:4]) + ".")
     return " ".join(parts)
 
 

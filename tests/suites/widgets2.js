@@ -69,7 +69,7 @@ const URL=process.env.BASE||(process.env.BASE||'http://localhost:8000/index.html
  for (const [m,fn] of Object.entries({nulls:j=>({last:null}),garbage:j=>({last:'x',change:'y'}),zero:j=>({last:0,change:0,change_pct:0})})) {const {p,ctx,errs}=await page('2026-10-10T11:00:00Z',{gift:fn});ok(!errs.length&&!/NaN|undefined/.test(await p.$eval('#tkRun',e=>e.innerText)),'gift '+m,errs[0]);await ctx.close();}
  // health line
  {const {p,ctx,errs}=await page('2026-10-12T08:30:00Z',{config:j=>{j.profile.github_token_expires='2026-10-30';return j;}});
-  const t=await p.$eval('#healthLine',e=>e.hidden?'':e.innerText); ok(/Prices/.test(t)&&/NAVs graded/.test(t)&&/Statement of/.test(t)&&/token valid to 30 Oct/.test(t),'health line items',t); ok(!errs.length,'health errors',errs[0]); await ctx.close();}
+  const t=await p.$eval('#healthLine',e=>e.hidden?'':e.innerText); ok(/Prices/.test(t)&&/Estimates checked up to/.test(t)&&/Statement of/.test(t)&&/token works until 30 Oct/.test(t),'health line items',t); ok(!errs.length,'health errors',errs[0]); await ctx.close();}
  {const {p,ctx}=await page('2026-12-10T08:30:00Z',{config:j=>{j.profile.github_token_expires='2026-11-30';return j;}});const t=await p.$eval('#healthLine',e=>e.innerText);ok(/token expired/.test(t),'token expired shown',t);ok(/NAV grading behind/.test(t)||/Prices from/.test(t),'stale warnings',t);await ctx.close();}
  // long history + ranges
  for (const w of [1200,390]) {const {p,ctx,errs}=await page('2026-10-12T08:30:00Z',{portfolio_history:longHist},w);

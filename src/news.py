@@ -166,7 +166,7 @@ def facts(m: dict) -> tuple[list[dict], str]:
     else:
         basis = 1.0 if gain_sum > 0 else -1.0
     direction = "up" if basis > 0.15 else "down" if basis < -0.15 else "flat"
-    word = {"up": "rose", "down": "fell", "flat": "barely moved"}[direction]
+    word = {"up": "went up", "down": "went down", "flat": "hardly moved"}[direction]
 
     if market:
         line = ", ".join(f"{x['name']} {sg(x['move_pct'])}" for x in market)
@@ -175,49 +175,49 @@ def facts(m: dict) -> tuple[list[dict], str]:
         if nifty and small and nifty["move_pct"] * small["move_pct"] > 0 \
                 and abs(small["move_pct"]) > abs(nifty["move_pct"]) + 0.3:
             pts.append({"kind": "fact", "text": "Small companies moved more than big ones "
-                        f"({sg(small['move_pct'])} vs {sg(nifty['move_pct'])}). Small and mid-sized stocks swing harder, both up and down."})
+                        f"({sg(small['move_pct'])} vs {sg(nifty['move_pct'])}). Small and medium company shares go up and down more."})
         elif nifty and small and nifty["move_pct"] * small["move_pct"] < 0:
-            pts.append({"kind": "fact", "text": "Big and small companies went in different directions "
-                        f"(Nifty 50 {sg(nifty['move_pct'])}, smallcaps {sg(small['move_pct'])}), so the day felt different depending on what you own."})
+            pts.append({"kind": "fact", "text": "Big and small companies went different ways "
+                        f"(Nifty 50 {sg(nifty['move_pct'])}, small companies {sg(small['move_pct'])}), so your result depends on what you own."})
 
     b = m.get("breadth")
     if b and b["total"]:
         up, down, tot = b["up"], b["down"], b["total"]
         if direction == "down" and up / tot < 0.25:
-            txt = f"Almost everything fell: only {up} of the {tot} stocks in your funds rose. This was a fall across the board, not one bad stock."
+            txt = f"Almost everything went down: only {up} of the {tot} shares in your funds went up. Many shares fell, not just one."
         elif direction == "down" and down > up:
-            txt = f"More stocks fell than rose in your funds ({down} down, {up} up)."
+            txt = f"In your funds, more shares went down than up ({down} down, {up} up)."
         elif direction == "up" and up / tot > 0.75:
-            txt = f"Almost everything rose: {up} of the {tot} stocks in your funds went up. This was a rise across the board."
+            txt = f"Almost everything went up: {up} of the {tot} shares in your funds went up. Many shares rose."
         elif direction == "up" and up > down:
-            txt = f"More stocks rose than fell in your funds ({up} up, {down} down)."
+            txt = f"In your funds, more shares went up than down ({up} up, {down} down)."
         else:
-            txt = f"A mixed day: {up} of your funds' stocks rose and {down} fell."
+            txt = f"A mixed day: in your funds, {up} shares went up and {down} went down."
         pts.append({"kind": "fact", "text": txt})
 
     lag = m.get("laggards") or []
     gai = m.get("gainers") or []
     if lag:
         x = lag[0]
-        pts.append({"kind": "fact", "text": f"Biggest drag on your money: {x['name']} ({sg(x['move_pct'])}), "
-                    f"which cost you about {money(x['impact'])} because you hold roughly {money(x['exposure'])} of it."})
+        pts.append({"kind": "fact", "text": f"The share that lost you the most money: {x['name']} ({sg(x['move_pct'])}). "
+                    f"You lost about {money(x['impact'])}, because you have about {money(x['exposure'])} in it."})
     if gai and (direction != "up" or len(pts) < 5):
         x = gai[0]
-        pts.append({"kind": "fact", "text": f"Helping most: {x['name']} ({sg(x['move_pct'])}), adding about {money(x['impact'])} to your money."})
+        pts.append({"kind": "fact", "text": f"The share that helped you the most: {x['name']} ({sg(x['move_pct'])}). It added about {money(x['impact'])} to your money."})
     if len(lag) >= 3 and direction == "down":
         names = ", ".join(x["name"] for x in lag[:3])
-        pts.append({"kind": "fact", "text": f"Your three worst stocks ({names}) together cost about {money(sum(x['impact'] for x in lag[:3]))}."})
+        pts.append({"kind": "fact", "text": f"Your 3 worst shares ({names}) together lost you about {money(sum(x['impact'] for x in lag[:3]))}."})
 
     funds = m.get("funds") or []
     if funds and m.get("portfolio_pct") is not None:
         parts = ", ".join(f"{short(f['name'])} {sg(f['nav_move_pct'], 2)}" for f in funds)
         total = m.get("portfolio_impact") or 0
-        pts.append({"kind": "fact", "text": f"Estimated effect on your funds: {parts}. In total your portfolio moved about "
+        pts.append({"kind": "fact", "text": f"Estimate for your funds: {parts}. In total your money changed by about "
                     f"{'+' if total >= 0 else '−'}{money(total)} ({sg(m['portfolio_pct'], 2)})."})
         worst = min(funds, key=lambda f: f["nav_move_pct"]) if direction == "down" else max(funds, key=lambda f: f["nav_move_pct"])
         spread = max(f["nav_move_pct"] for f in funds) - min(f["nav_move_pct"] for f in funds)
         if spread > 0.2:
-            pts.append({"kind": "fact", "text": f"{short(worst['name'])} moved the most. Funds holding more small and mid-sized stocks swing more than funds holding mostly large ones."})
+            pts.append({"kind": "fact", "text": f"{short(worst['name'])} moved the most. Funds with more small and medium companies go up and down more than funds with big companies."})
     return pts, direction
 
 
@@ -227,13 +227,13 @@ def build_why(latest, movers_hist, headlines, now) -> dict | None:
         return None
     pts, direction = facts(m)
     day = dt.date.fromisoformat(date).strftime("%a %-d %b") if date else ""
-    word = {"up": "rose", "down": "fell", "flat": "was flat"}[direction]
+    word = {"up": "went up", "down": "went down", "flat": "hardly moved"}[direction]
     if which == "today":
-        title = {"up": "Why the market rose today", "down": "Why the market fell today", "flat": "How the market did today"}[direction]
+        title = {"up": "Why the market went up today", "down": "Why the market went down today", "flat": "How the market did today"}[direction]
         session = "Today"
     else:
-        title = f"Why the market {word} in the last session ({day})" if direction != "flat" else f"How the market did in the last session ({day})"
-        session = f"Last trading session ({day})"
+        title = f"Why the market {word} on the last market day ({day})" if direction != "flat" else f"How the market did on the last market day ({day})"
+        session = f"Last market day ({day})"
     nifty = next((x for x in (m.get("market") or []) if x["name"] == "Nifty 50"), None)
     rich: dict = {}
     prev = (read_json("news.json", {}) or {}).get("why") or {}

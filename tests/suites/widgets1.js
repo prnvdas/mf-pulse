@@ -9,11 +9,11 @@ const URL=process.env.BASE||(process.env.BASE||'http://localhost:8000/index.html
  const txt=(p,id)=>p.$eval('#'+id,e=>e.hidden?'':e.innerText);
  // 1 pending
  {const {p,ctx,errs}=await page('2026-10-12T11:30:00Z',{latest:j=>{j.generated_at='2026-10-12T15:40:00+05:30';j.funds.forEach(f=>{f.nav_move_pct=0.5;f.projected_nav=f.last_nav*1.005});return j;}});
-  const t=await txt(p,'scoreWrap'); ok(/waiting for the published NAVs/.test(t)&&/not published yet/.test(t),'pending card',t.slice(0,160)); ok(!errs.length,'pending no errors',errs[0]); await ctx.close();}
+  const t=await txt(p,'scoreWrap'); ok(/waiting for the final fund prices/.test(t)&&/not out yet/.test(t),'pending card',t.slice(0,160)); ok(!errs.length,'pending no errors',errs[0]); await ctx.close();}
  // 1b before close: shows last graded
- {const {p,ctx}=await page('2026-10-12T08:30:00Z');const t=await txt(p,'scoreWrap');ok(/graded after the funds published/.test(t),'graded card before close',t.slice(0,120));await ctx.close();}
+ {const {p,ctx}=await page('2026-10-12T08:30:00Z');const t=await txt(p,'scoreWrap');ok(/checked after the final fund prices came out/.test(t),'graded card before close',t.slice(0,120));await ctx.close();}
  // 2 SIP states
- for (const [iso,month,re,label,opt] of [['2026-10-10T08:30:00Z','2026-09',/Not counted/,'sip not counted'],['2026-10-02T08:30:00Z','2026-09',/Waiting/,'sip waiting'],['2026-10-02T08:30:00Z','2026-09',/Due/,'sip due','day20'],['2026-10-10T08:30:00Z','2026-10',/Counted for October/,'sip counted']]) {
+ for (const [iso,month,re,label,opt] of [['2026-10-10T08:30:00Z','2026-09',/Not counted/,'sip not counted'],['2026-10-02T08:30:00Z','2026-09',/Waiting/,'sip waiting'],['2026-10-02T08:30:00Z','2026-09',/Coming/,'sip due','day20'],['2026-10-10T08:30:00Z','2026-10',/Counted for October/,'sip counted']]) {
   const {p,ctx,errs}=await page(iso,{config:j=>{j.funds.forEach(f=>f.sip_applied_month=month);if(opt==='day20')j.sips.forEach(x=>x.day_of_month=20);return j;}});
   const t=await txt(p,'sipWrap'); ok(re.test(t),label,t.slice(0,300)); ok(!errs.length,label+' errors',errs[0]); await ctx.close();}
  // 3 corrupt history
@@ -35,7 +35,7 @@ const URL=process.env.BASE||(process.env.BASE||'http://localhost:8000/index.html
  // 5 interactions
  {const {p,ctx,errs}=await page('2026-10-12T08:30:00Z');
   await p.click('#moneySeg button[data-m=gain]'); ok(/Gain = what it is worth/.test(await p.$eval('#moneyLegend',e=>e.innerText)),'gain mode');
-  await p.hover('#mhit',{position:{x:300,y:80}}); ok(await p.$eval('#mtip',e=>!e.hidden&&/worth/.test(e.innerText)),'chart tooltip');
+  await p.hover('#mhit',{position:{x:300,y:80}}); ok(await p.$eval('#mtip',e=>!e.hidden&&/value/.test(e.innerText)),'chart tooltip');
   await p.click('#calPrev'); ok(/September 2026/.test(await p.$eval('#calMonth',e=>e.textContent)),'calendar prev');
   ok(await p.$('#calGrid .d.g'),'calendar has green days'); await p.click('#calNext'); ok(/October 2026/.test(await p.$eval('#calMonth',e=>e.textContent)),'calendar next');
   ok(!errs.length,'interaction errors',errs[0]); await ctx.close();}

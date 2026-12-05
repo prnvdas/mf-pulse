@@ -89,7 +89,7 @@ const { chromium } = require('playwright'); let n=0,fail=0; const ok=(c,name,d)=
  {const {p,ctx,errs}=await page({latest:j=>{j.movers.gainers[0].name='<img src=x onerror=window.__x=1>Bank';j.movers.gainers[1].impact=null;return j;}});
   const g=await p.$$eval('#mvUp li',a=>a.length), d=await p.$$eval('#mvDown li',a=>a.length), t=await p.$eval('#moversWrap',e=>e.innerText), tb=await p.$$eval('#moversWrap table',a=>a.length);
   ok(g>=1&&d>=1&&tb===0,'movers are two lists, no table',JSON.stringify({g,d,tb}));
-  ok(/gainers/i.test(t)&&/laggards/i.test(t)&&/[+−]₹[\d,]+/.test(t)&&/[+−]\d+\.\d\d% move · exposure ₹[\d,]+/.test(t)&&/Latest estimate/.test(t)&&/not a prediction/i.test(t),'movers keep move, exposure and impact',t.slice(0,300));
+  ok(/went up/i.test(t)&&/went down/i.test(t)&&/[+−]₹[\d,]+/.test(t)&&/[+−]\d+\.\d\d% price change · you have ₹[\d,]+/.test(t)&&/Latest estimate/.test(t)&&/does not predict/i.test(t),'movers keep move, exposure and impact',t.slice(0,300));
   ok(!await p.evaluate(()=>window.__x)&&/<img src=x/.test(t),'a stock name is text, not HTML');
   ok(await p.$$eval('#mvUp .bar i',a=>a.every(x=>/^\d+(\.\d)?%$/.test(x.style.width)&&parseFloat(x.style.width)<=100)),'impact bars stay within 0-100%');
   ok(!errs.length&&!/NaN|undefined|\[object/.test(t),'movers clean',errs[0]); await ctx.close();}
@@ -151,7 +151,7 @@ const { chromium } = require('playwright'); let n=0,fail=0; const ok=(c,name,d)=
   ok(!errs.length&&!/NaN|undefined|\[object/.test(await p.evaluate(()=>document.body.innerText)),'hostile '+f,errs[0]); await ctx.close();}
  // fund by fund against its benchmark, fund changes watch, system status
  {const {p,ctx,errs}=await page(); const g=async id=>p.$eval('#'+id,e=>e.hidden?'':e.innerText);
-  let t=await g('fundBenchWrap'); ok(/Nifty Smallcap 250/.test(t)&&/same money/i.test(t)&&/(ahead|behind)/.test(t),'fund vs benchmark section',t.slice(0,160));
+  let t=await g('fundBenchWrap'); ok(/Nifty Smallcap 250/.test(t)&&/same money/i.test(t)&&/(more|less)/.test(t),'fund vs benchmark section',t.slice(0,160));
   await p.click('#fundBenchSeg button:nth-child(2)'); ok(/Mirae/.test(await g('fundBenchLine')),'fund tabs switch'); ok(await p.$$eval('#fundBenchChart path',a=>a.length)>=3,'fund chart draws three lines');
   t=await g('changesWrap'); ok(/fund manager/i.test(t)&&/no change/i.test(t),'fund changes table',t.slice(0,160));
   ok(!errs.length&&!/NaN|undefined|\[object/.test(await p.evaluate(()=>document.body.innerText)),'fund sections clean',errs[0]); await ctx.close();}

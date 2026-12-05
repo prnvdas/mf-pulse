@@ -92,23 +92,23 @@ def rank_of(mine: float | None, others: list[float]) -> tuple[int, int] | None:
 def verdict(w: dict, years: float) -> tuple[str, str, str]:
     """(code, label, one plain sentence)."""
     if years < 1.1:
-        return "new", "Too new to judge", "It has under a year of history, so there isn't enough to say whether it is doing well. Look again after it has three years."
+        return "new", "Too new to judge", "It is less than 1 year old, so we cannot say yet if it is doing well. Check again when it is 3 years old."
     def ahead(k):
         x = w.get(k)
         return None if not x or x.get("fund") is None or x.get("bench") is None else x["fund"] >= x["bench"] + BENCH_YIELD_PP
     long_k = next((k for k in ("3Y", "1Y") if (w.get(k) or {}).get("rank")), None)
     pos = None if long_k is None else w[long_k]["rank"] / w[long_k]["of"]            # 0 = best in the category, 1 = worst
-    where = "" if long_k is None else f" It ranks {w[long_k]['rank']} of {w[long_k]['of']} in its category over {long_k.replace('Y', ' year' + ('s' if long_k == '3Y' else ''))}."
+    where = "" if long_k is None else f" Among similar funds it is number {w[long_k]['rank']} of {w[long_k]['of']} over {long_k.replace('Y', ' year' + ('s' if long_k == '3Y' else ''))}."
     flags = [a for a in (ahead("1Y"), ahead("3Y")) if a is not None]
     if flags and all(flags):
         if pos is None or pos <= 0.5:
-            return "good", "On track", "It is ahead of its benchmark over the periods checked and in the better half of its category." + where
+            return "good", "On track", "It did better than its benchmark in the periods we checked, and it is in the better half of similar funds." + where
         if pos <= 0.67:
-            return "mixed", "Beats its benchmark, mid-table", "It is ahead of its own benchmark but only mid-table among its category." + where
-        return "mixed", "Beats its benchmark, trails its category", "It is ahead of its own benchmark, but most funds in its category did better over the longer run. Worth watching, not a reason to act." + where
+            return "mixed", "Better than benchmark, middle of its type", "It did better than its benchmark, but it is only in the middle among similar funds." + where
+        return "mixed", "Better than benchmark, behind similar funds", "It did better than its benchmark, but most similar funds did even better over a longer time. Keep watching. No need to act." + where
     if flags and not any(flags) and pos is not None and pos > 0.5:
-        return "weak", "Behind: keep an eye on it", "It trails its benchmark and sits in the lower half of its category. Not a reason to sell on its own; look at the 3-year numbers before deciding." + where
-    return "mixed", "Mixed", "It is ahead on some measures and behind on others, which is normal for a fund. Nothing to act on." + where
+        return "weak", "Behind: keep an eye on it", "It did worse than its benchmark and is in the lower half of similar funds. Do not sell only because of this. Look at the 3-year numbers first." + where
+    return "mixed", "Mixed", "It is better in some ways and worse in others. This is normal for a fund. No need to act." + where
 
 
 def main() -> None:
@@ -179,7 +179,7 @@ def main() -> None:
         sys.exit("[error] no fund could be checked; file left as it was")
     write_json("fund_health.json", {
         "generated_at": ts.isoformat(), "bench_yield_pp": BENCH_YIELD_PP, "funds": out,
-        "note": "Ranked against every direct-growth fund in the same AMFI category, funds of very different age and size included. Returns are annualised for 3 and 5 years. Past returns do not predict the future.",
+        "note": "Compared with every direct-growth fund of the same type (AMFI category), old and new, big and small. 3 and 5 year numbers are growth per year. The past does not predict the future.",
     })
 
 

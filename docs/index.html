@@ -804,20 +804,20 @@
     <div class="contrib" id="contrib"></div>
   </section>
   <section id="moversWrap" hidden>
-    <h2>Top movers <span id="moversNote">Your holdings that moved the most, by rupee impact on your money</span></h2>
+    <h2>Top movers <span id="moversNote">Shares that changed your money the most</span></h2>
     <div style="margin:0 0 18px"><select id="moversDay" class="mvsel"></select></div>
     <div class="mvgrid">
-      <div class="mvup"><div class="mvhd"><i></i>Gainers</div><ul class="mvl" id="mvUp"></ul></div>
-      <div class="mvdn"><div class="mvhd"><i></i>Laggards</div><ul class="mvl" id="mvDown"></ul></div>
+      <div class="mvup"><div class="mvhd"><i></i>Went up</div><ul class="mvl" id="mvUp"></ul></div>
+      <div class="mvdn"><div class="mvhd"><i></i>Went down</div><ul class="mvl" id="mvDown"></ul></div>
     </div>
-    <p class="sub2" style="margin-top:12px">What already moved in that session, not a prediction of which stocks will rise. Exposure is your money in the stock across all funds (fund value × its weight in the fund's latest disclosed holdings).</p>
+    <p class="sub2" style="margin-top:12px">These already moved on that day. This does not predict which shares will go up. "You have" is your money in that share through all your funds (from each fund's latest share list).</p>
   </section>
   <section id="compareWrap" hidden>
-    <h2>How your funds compare <span>Each fund against its own benchmark, in plain terms</span></h2>
+    <h2>Is each fund doing better than the market? <span>Each fund compared with its own group of shares (benchmark)</span></h2>
     <div id="compareBody"></div>
   </section>
   <section id="fundBenchWrap" hidden>
-    <h2>Each fund against its own benchmark <span id="fundBenchNote"></span></h2>
+    <h2>The same money in the benchmark instead <span id="fundBenchNote"></span></h2>
     <div id="fundBenchTable"></div>
     <div class="seg" id="fundBenchSeg" role="tablist" aria-label="Fund" style="margin-top:20px"></div>
     <p class="scoreline" id="fundBenchLine" style="margin:6px 0 0"></p>
@@ -826,18 +826,18 @@
   </section>
 
   <section id="healthWrap" hidden>
-    <h2>Fund health check <span id="healthNote"></span></h2>
+    <h2>Are your funds healthy? <span id="healthNote"></span></h2>
     <div id="healthBody"></div>
   </section>
   <section id="accSec">
-    <h2>Estimate accuracy <span>Predicted vs published NAV, last 30 sessions</span></h2>
+    <h2>How good are our estimates? <span>Our guess vs the final fund price (NAV), last 30 market days</span></h2>
     <div id="accWrap"></div>
     <div id="hitWrap"></div>
-    <details><summary>Day-by-day detail</summary>
+    <details><summary>Every day, one by one</summary>
     <table id="histTableEl" hidden>
       <thead><tr>
-        <th>Date</th><th>Fund</th><th>Predicted NAV</th><th>Actual NAV</th>
-        <th>Est. P&amp;L</th><th>Actual P&amp;L</th><th>Error</th><th>Direction</th>
+        <th>Date</th><th>Fund</th><th>Our guess (NAV)</th><th>Final NAV</th>
+        <th>Our gain/loss</th><th>Real gain/loss</th><th>Difference</th><th>Direction</th>
       </tr></thead>
       <tbody id="histTable"></tbody>
     </table>
@@ -1349,15 +1349,14 @@ function render(funds, meta) {
   }
 
   $("accWrap").innerHTML = ACC.samples
-    ? '<div class="acc"><div><div class="k">Mean absolute error</div><div class="v">' +
+    ? '<div class="acc"><div><div class="k">Average difference</div><div class="v">' +
       ACC.mae_pct.toFixed(2) + '%</div><div class="n">≈ ' + inr(value * ACC.mae_pct / 100) +
-      ' on today\'s balance</div></div><div><div class="k">Direction called right</div><div class="v">' +
-      ACC.direction_accuracy_pct.toFixed(0) + '%</div><div class="n">red-or-green, ' + ACC.samples +
-      ' sessions</div></div><div><div class="k">Worst miss</div><div class="v">' +
-      ACC.worst_error_pct.toFixed(2) + '%</div><div class="n">largest single-day error</div></div></div>'
-    : '<div class="note">Not enough data yet. Each night <code>reconcile.py</code> scores that ' +
-      "day's estimate against the NAV AMFI actually published; the measured error band appears " +
-      'here after a few sessions.</div>';
+      ' on your money today</div></div><div><div class="k">Up or down guessed right</div><div class="v">' +
+      ACC.direction_accuracy_pct.toFixed(0) + '%</div><div class="n">red or green, ' + ACC.samples +
+      ' days</div></div><div><div class="k">Biggest difference</div><div class="v">' +
+      ACC.worst_error_pct.toFixed(2) + '%</div><div class="n">on one day</div></div></div>'
+    : '<div class="note">Not enough data yet. Every night <code>reconcile.py</code> compares ' +
+      "our estimate with the final NAV from AMFI. The results show here after a few days.</div>";
 
   renderProjection(value, invested);
   safe(() => renderCalc(value), "calcWrap");
@@ -1508,12 +1507,12 @@ function renderHitMiss() {
   const close = t => recent.filter(r => r.error_pct <= t).length / recent.length * 100;
 
   let html = '<div class="acc four" style="margin-top:22px">' +
-    stat("Direction right", hitRate(recent).toFixed(0) + "%", recent.filter(r => r.direction_hit).length + " of " + recent.length + " fund-days") +
-    stat("Last 10 sessions", hitRate(last10).toFixed(0) + "%", "recent form") +
-    stat("Within 0.10pp", close(0.10).toFixed(0) + "%", "of NAV moves called this closely") +
-    stat("Within 0.20pp", close(0.20).toFixed(0) + "%", "of NAV moves") + "</div>";
+    stat("Direction right", hitRate(recent).toFixed(0) + "%", recent.filter(r => r.direction_hit).length + " of " + recent.length + " guesses") +
+    stat("Last 10 days", hitRate(last10).toFixed(0) + "%", "direction right recently") +
+    stat("Very close (0.10 points)", close(0.10).toFixed(0) + "%", "of guesses were this close") +
+    stat("Close (0.20 points)", close(0.20).toFixed(0) + "%", "of guesses were this close") + "</div>";
 
-  html += '<div class="scroll" style="margin-top:26px"><table><thead><tr><th>Fund</th><th>Sessions</th><th>Hit rate</th><th>Avg error</th><th>Bias</th><th>Worst miss</th></tr></thead><tbody>' +
+  html += '<div class="scroll" style="margin-top:26px"><table><thead><tr><th>Fund</th><th>Days</th><th>Direction right</th><th>Avg diff.</th><th>Lean</th><th>Biggest diff.</th></tr></thead><tbody>' +
     CFG.funds.map(f => {
       const rs = recent.filter(r => r.fund_id === f.id);
       if (!rs.length) return "";
@@ -1522,15 +1521,15 @@ function renderHitMiss() {
         mean(rs.map(r => r.error_pct)).toFixed(2) + "pp</td><td>" + (bias >= 0 ? "+" : "−") + Math.abs(bias).toFixed(2) +
         "pp</td><td>" + Math.max(...rs.map(r => r.error_pct)).toFixed(2) + "pp</td></tr>";
     }).join("") + "</tbody></table></div>" +
-    '<p class="sub2" style="margin-top:8px">Bias = average of (predicted − actual). A positive number means the estimate ran slightly optimistic. It is shown, not corrected: with this few sessions it is not statistically distinguishable from noise.</p>';
+    '<p class="sub2" style="margin-top:8px">Lean = our guess minus the final price, on average. A plus number means we guessed a bit too high. We show it but do not correct it, because there are too few days to be sure it is not just chance.</p>';
 
-  html += '<h2 style="margin-top:34px">Hit &amp; miss by session <span>green = direction right, red = wrong, newest on the right</span></h2><div class="hgrid">' +
+  html += '<h2 style="margin-top:34px">Right or wrong, day by day <span>green = direction right, red = wrong, newest on the right</span></h2><div class="hgrid">' +
     CFG.funds.map(f => '<div class="hrow"><div>' + short(f.name) + '</div><div class="cells">' +
       dates.map(d => {
         const r = recent.find(x => x.date === d && x.fund_id === f.id);
         if (!r) return '<div class="c"></div>';
-        return '<div class="c ' + (r.direction_hit ? "hit" : "miss") + '" title="' + d + ": predicted " + pc(r.predicted_pct) +
-          ", actual " + pc(r.actual_pct) + ", off by " + r.error_pct.toFixed(2) + 'pp"></div>';
+        return '<div class="c ' + (r.direction_hit ? "hit" : "miss") + '" title="' + d + ": our guess " + pc(r.predicted_pct) +
+          ", real " + pc(r.actual_pct) + ", difference " + r.error_pct.toFixed(2) + ' points"></div>';
       }).join("") + "</div></div>").join("") + "</div>" +
     '<div class="hhead"><span>' + dates[0] + "</span><span>" + dates[dates.length - 1] + "</span></div>";
 
@@ -1539,7 +1538,7 @@ function renderHitMiss() {
     return { d, e: mean(rs.map(r => r.error_pct)), allHit: rs.every(r => r.direction_hit) };
   });
   const top = Math.max(...errs.map(x => x.e), 0.1), bw = 100 / errs.length, avg = mean(errs.map(x => x.e));
-  html += '<h2 style="margin-top:34px">Daily error <span>average miss across your funds, in percentage points — dashed line is the average</span></h2>' +
+  html += '<h2 style="margin-top:34px">Difference each day <span>average of your funds, in points. The dashed line is the average</span></h2>' +
     '<svg viewBox="0 0 100 40" preserveAspectRatio="none" style="width:100%;height:120px;display:block">' +
     errs.map((x, i) => {
       const h = x.e / top * 36;
@@ -1548,8 +1547,8 @@ function renderHitMiss() {
     }).join("") +
     '<line x1="0" x2="100" y1="' + (38 - avg / top * 36).toFixed(2) + '" y2="' + (38 - avg / top * 36).toFixed(2) +
     '" style="stroke:var(--grey)" stroke-width=".4" stroke-dasharray="1.5 1.5" vector-effect="non-scaling-stroke"/></svg>' +
-    '<p class="sub2" style="margin-top:8px">Bars are green when every fund\'s direction was right that day, red when any was wrong. Tallest bar: ' +
-    top.toFixed(2) + "pp. Average: " + avg.toFixed(2) + "pp.</p>";
+    '<p class="sub2" style="margin-top:8px">A bar is green when we got the direction right for every fund that day, red if any was wrong. Tallest bar: ' +
+    top.toFixed(2) + " points. Average: " + avg.toFixed(2) + " points.</p>";
   wrap.innerHTML = html;
 
   function stat(k, v, n) {
@@ -2289,7 +2288,7 @@ function renderMovers(m, label) {
   wrap.hidden = false;
   const mx = Math.max(1, ...[...(m.gainers || []), ...(m.laggards || [])].map(x => Math.abs(x.impact)).filter(Number.isFinite));   // one scale for both lists
   const rows = list => list.length ? list.map(x => '<li><span class="nm">' + esc(x.name) + '</span><span class="imp ' + (x.impact >= 0 ? "pos" : "neg") + '">' + signed(x.impact) + "</span>" +
-    '<span class="fd">' + (x.funds || []).map(f => esc(f.split(" ")[0])).join(" · ") + '</span><span class="dt"><b class="' + (x.move_pct >= 0 ? "pos" : "neg") + '">' + pc(x.move_pct) + "</b> move · exposure " + inr(x.exposure) + "</span>" +
+    '<span class="fd">' + (x.funds || []).map(f => esc(f.split(" ")[0])).join(" · ") + '</span><span class="dt"><b class="' + (x.move_pct >= 0 ? "pos" : "neg") + '">' + pc(x.move_pct) + "</b> price change · you have " + inr(x.exposure) + "</span>" +
     '<span class="bar"><i style="width:' + (Number.isFinite(x.impact) ? Math.min(100, Math.abs(x.impact) / mx * 100).toFixed(1) : 0) + '%"></i></span></li>').join("")
     : '<li><span class="none">None</span></li>';
   $("mvUp").innerHTML = rows(m.gainers || []);
@@ -2305,8 +2304,8 @@ function setupMoversPicker(latestMovers) {
     days.map(d => '<option value="' + d.date + '">' + d.date + " (final)</option>").join("");
   if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
   const show = () => {
-    if (sel.value === "latest") renderMovers(latestMovers, "Latest estimate — impact on your money");
-    else { const d = MOVERS.find(x => x.date === sel.value); renderMovers(d, d ? d.date + " session, final close" : ""); }
+    if (sel.value === "latest") renderMovers(latestMovers, "Latest estimate: effect on your money");
+    else { const d = MOVERS.find(x => x.date === sel.value); renderMovers(d, d ? d.date + ", final closing prices" : ""); }
   };
   sel.onchange = show;
   if (sel.options.length) show(); else renderMovers(null);
@@ -2331,9 +2330,9 @@ function renderCompare() {
   }).filter(Boolean);
   const beating = gaps.filter(g => g.d > 0).length;
   const head = gaps.length
-    ? "<b>" + beating + " of " + gaps.length + "</b> funds are ahead of their benchmark over the longest period we can measure" +
-      (beating < gaps.length ? "; the others are behind." : ".")
-    : "Benchmark comparison needs a little more history.";
+    ? "Over the longest time we can check, <b>" + beating + " of " + gaps.length + "</b> funds did better than their benchmark" +
+      (beating < gaps.length ? ". The others did worse." : ".")
+    : "We need a bit more history to compare.";
 
   const cards = ANALYTICS.funds.map(f => {
     const r = f.returns, k = f.risk, v = f.valuation, m = f.mine || {};
@@ -2348,7 +2347,7 @@ function renderCompare() {
 
     const x = f.xirr;
     const xrow = "<tr><td>XIRR<br><span class=\"sub2\">" + (x && x.pct != null
-        ? (x.source === "transactions" ? "since " + x.since.slice(0, 7) : x.source === "folios" ? "≈ from your Groww folios" : "as shown in the app") : "needs your dates") + "</span></td><td>" +
+        ? (x.source === "transactions" ? "since " + x.since.slice(0, 7) : x.source === "folios" ? "≈ from your Groww folios" : "as shown in the app") : "needs your investment dates") + "</span></td><td>" +
       (x && x.pct != null ? sg(x.pct) : "—") + "</td><td>" + (x && x.bench_pct != null ? sg(x.bench_pct) : "—") +
       '</td><td class="' + cls(x && x.bench_pct != null ? x.pct - x.bench_pct : null) + '">' +
       (x && x.pct != null && x.bench_pct != null ? sg(x.pct - x.bench_pct) : "—") + "</td></tr>";
@@ -2357,49 +2356,49 @@ function renderCompare() {
     if (k) {
       const b = k.beta;
       stats += stat("Beta", b.toFixed(2),
-        Math.abs(b - 1) <= 0.1 ? "moves in line with " + bn
-        : b < 1 ? "swings " + Math.round((1 - b) * 100) + "% less than " + bn
-                : "swings " + Math.round((b - 1) * 100) + "% more than " + bn);
+        Math.abs(b - 1) <= 0.1 ? "goes up and down about as much as " + bn
+        : b < 1 ? "goes up and down " + Math.round((1 - b) * 100) + "% less than " + bn
+                : "goes up and down " + Math.round((b - 1) * 100) + "% more than " + bn);
       const a = k.alpha_pct;
       stats += stat("Alpha", sg(a) + "/yr",
-        Math.abs(a) < 1 ? "about what its risk explains"
-        : a > 0 ? "earned " + a.toFixed(1) + "% a year more than its risk explains"
-                : "earned " + Math.abs(a).toFixed(1) + "% a year less than its risk explains");
-      stats += stat("Volatility", k.vol_pct.toFixed(0) + "% vs " + k.bench_vol_pct.toFixed(0) + "%", "how bumpy the ride has been");
-      stats += stat("Sharpe ratio", k.sharpe.toFixed(2), k.sharpe >= 1 ? "good return for the risk taken" : k.sharpe >= 0.5 ? "fair return for the risk taken" : "weak return for the risk taken");
-      stats += stat("Worst fall", sg(k.max_drawdown_pct, 0) + " vs " + sg(k.bench_max_drawdown_pct, 0), "deepest drop from a peak, past ~" + Math.round(k.window_days / 30) + " months");
+        Math.abs(a) < 1 ? "about what we expect for its risk"
+        : a > 0 ? "earned " + a.toFixed(1) + "% a year more than expected for its risk"
+                : "earned " + Math.abs(a).toFixed(1) + "% a year less than expected for its risk");
+      stats += stat("Volatility", k.vol_pct.toFixed(0) + "% vs " + k.bench_vol_pct.toFixed(0) + "%", "how much the price jumps around (fund vs benchmark)");
+      stats += stat("Sharpe ratio", k.sharpe.toFixed(2), k.sharpe >= 1 ? "good growth for the risk" : k.sharpe >= 0.5 ? "fair growth for the risk" : "low growth for the risk");
+      stats += stat("Worst fall", sg(k.max_drawdown_pct, 0) + " vs " + sg(k.bench_max_drawdown_pct, 0), "biggest fall from a top in the last ~" + Math.round(k.window_days / 30) + " months");
     }
     if (v && v.fund_pe != null) {
       const prem = v.bench_pe ? (v.fund_pe / v.bench_pe - 1) * 100 : null;
       const cmp = prem == null ? "" : Math.abs(prem) <= 10 ? "; about the same as the benchmark"
-        : prem > 0 ? "; ~" + Math.round(prem) + "% pricier than the benchmark" : "; ~" + Math.round(-prem) + "% cheaper than the benchmark";
+        : prem > 0 ? "; about " + Math.round(prem) + "% costlier than the benchmark" : "; about " + Math.round(-prem) + "% cheaper than the benchmark";
       stats += stat("P/E", v.fund_pe.toFixed(1) + "×" + (v.bench_pe ? " vs ~" + v.bench_pe.toFixed(1) + "×" : ""),
-        "price per ₹1 of yearly profit across all holdings" + cmp + " (benchmark P/E is an estimate)");
-      if (v.fund_pb != null) stats += stat("P/B", v.fund_pb.toFixed(1) + "×", "price relative to book value");
+        "what you pay for ₹1 of yearly company profit, for all its shares" + cmp + " (benchmark P/E is an estimate)");
+      if (v.fund_pb != null) stats += stat("P/B", v.fund_pb.toFixed(1) + "×", "price compared with what the companies own");
     }
 
     const note = f.history_days != null && f.history_days < 400
-      ? '<p class="sub2" style="margin-top:8px">Only ' + Math.round(f.history_days / 30) + ' months of history so far, so longer periods and the risk figures rest on less data.</p>' : "";
+      ? '<p class="sub2" style="margin-top:8px">This fund has only ' + Math.round(f.history_days / 30) + ' months of history, so the long periods and risk numbers use little data.</p>' : "";
     return '<div class="hcard"><h3><span>' + short(f.name) + '<br><span class="sub2">vs ' + bn + "</span></span></h3>" +
       '<p style="margin:0 0 12px">You: <b>' + (m.invested ? inr(m.invested) : "—") + "</b> → <b>" + (m.value ? inr(m.value) : "—") +
       '</b> <span class="' + cls(m.gain_pct) + '">' + sg(m.gain_pct) + "</span></p>" +
-      '<table><thead><tr><th>Return</th><th>Fund</th><th>Bench.</th><th>Gap</th></tr></thead><tbody>' +
+      '<table><thead><tr><th>Growth</th><th>Fund</th><th>Bench.</th><th>Gap</th></tr></thead><tbody>' +
       row("1 month", "1M") + row("3 months", "3M") + row("6 months", "6M") + row("1 year", "1Y") + xrow + "</tbody></table>" +
-      (stats ? "<dl>" + stats + "</dl>" : '<p class="sub2">Risk figures need more history.</p>') + note + "</div>";
+      (stats ? "<dl>" + stats + "</dl>" : '<p class="sub2">Risk numbers need more history.</p>') + note + "</div>";
   }).join("");
 
   const missing = ANALYTICS.funds.filter(f => !f.xirr || f.xirr.pct == null);
   const bad = ANALYTICS.funds.filter(f => f.xirr && f.xirr.status === "mismatch");
-  const xirrNote = !missing.length ? "" : '<p class="sub2" style="margin-top:12px"><b>XIRR</b> is the true yearly return on money invested at different dates, so it needs the dates. ' +
-    (bad.length ? "The transactions logged for " + bad.map(f => short(f.name)).join(", ") + " don't add up to the invested amount, so it is hidden rather than wrong. "
+  const xirrNote = !missing.length ? "" : '<p class="sub2" style="margin-top:12px"><b>XIRR</b> is your real yearly growth when you invest on different dates, so we need the dates. ' +
+    (bad.length ? "The investments saved for " + bad.map(f => short(f.name)).join(", ") + " do not add up to the money you put in, so we hide it instead of showing a wrong number. "
                 : "") +
-    "List your investments in <code>config/transactions.csv</code> (template: <code>transactions.example.csv</code>) or sync a Groww screenshot that shows XIRR. " +
-    "Guessing the dates from totals would give a made-up number, so none is shown.</p>";
+    "Add your investments to <code>config/transactions.csv</code> (example: <code>transactions.example.csv</code>) or add a Groww screenshot that shows XIRR. " +
+    "We do not guess the dates, because that would give a made-up number.</p>";
 
   $("compareBody").innerHTML = '<div class="hbanner"><span>' + head + "</span></div>" +
     '<div class="hcards">' + cards + "</div>" +
-    xirrNote + '<p class="sub2" style="margin-top:12px">Benchmarks are price-return proxies (index levels or ETFs), which leave out dividends — roughly 1% a year — so gaps and alpha look about that much better than against a total-return index. Alpha and beta use the last year of daily returns and a ' +
-    (ANALYTICS.risk_free_pct || 6.5) + '% risk-free rate. Fund P/E is the whole portfolio\'s price divided by its yearly profit (loss-makers count as negative profit, so a few extreme P/Es can\'t distort it). Sites that average each stock\'s P/E show different numbers; the benchmark P/E is estimated from index ETFs, not NSE\'s official figure. Past performance, not advice.</p>';
+    xirrNote + '<p class="sub2" style="margin-top:12px">Benchmark numbers come from index prices or ETFs. They do not include dividends (about 1% a year), so your funds look about 1% better than they really are against a benchmark with dividends. Alpha and beta use daily prices of the last year and assume a safe rate of ' +
+    (ANALYTICS.risk_free_pct || 6.5) + '%. The fund P/E is the price of all its shares divided by their total yearly profit (companies with losses count as minus). Other websites may calculate it differently. The benchmark P/E is our estimate from ETFs, not the official NSE number. This is about the past. It is not advice.</p>';
 }
 
 // Day-by-day predicted-vs-published breakdown behind the summary cards above.
@@ -2437,7 +2436,7 @@ function renderHistoryTable() {
       navCell(r.actual_pct, r.actual_nav) + "</td><td>" +
       plCell(r.predicted_pl_rupees) + "</td><td>" + plCell(r.actual_pl_rupees) + "</td><td>" +
       r.error_pct.toFixed(2) + "pp</td><td class=\"" + cls + "\">" +
-      (r.direction_hit ? "✅ correct" : "❌ wrong") + "</td></tr>";
+      (r.direction_hit ? "✅ right" : "❌ wrong") + "</td></tr>";
   }).join("");
 }
 
@@ -3338,18 +3337,18 @@ function renderHealth() {
   wrap.hidden = false;
   const chipCls = { good: "healthy", mixed: "watch", weak: "caution", "new": "new" }, by = FHEALTH.bench_yield_pp || 1;
   const p1 = v => num(v) ? pcs(v, 1) : "—";
-  $("healthNote").textContent = "each fund against its benchmark and its whole AMFI category" + (fs[0].as_of ? " · to " + dmon(fs[0].as_of) : "");
+  $("healthNote").textContent = "each fund compared with its benchmark and with all similar funds" + (fs[0].as_of ? " · up to " + dmon(fs[0].as_of) : "");
   $("healthBody").innerHTML = '<div class="cardsrow">' + fs.map(f => {
     const w = f.windows || {};
     const rows = ["1Y", "3Y", "5Y"].map(k => { const x = w[k] || {};
-      if (!num(x.fund)) return "<tr><td>" + k.replace("Y", " yr") + '</td><td colspan="4" class="sub2" style="text-align:left">not enough history</td></tr>';
+      if (!num(x.fund)) return "<tr><td>" + k.replace("Y", " yr") + '</td><td colspan="4" class="sub2" style="text-align:left">not enough history yet</td></tr>';
       const beat = num(x.bench) ? x.fund >= x.bench + by : null;
       return "<tr><td>" + k.replace("Y", " yr") + '</td><td class="' + (beat == null ? "" : beat ? "pos" : "neg") + '">' + p1(x.fund) + "</td><td>" + p1(x.bench) + "</td><td>" + p1(x.peer_median) + "</td><td>" + (num(x.rank) ? x.rank + " of " + x.of : "—") + "</td></tr>"; }).join("");
     const peers = (f.peers || []).map(p => "<tr><td>" + esc(p.name) + "</td><td>" + p1(p["1Y"]) + "</td><td>" + p1(p["3Y"]) + "</td><td>" + p1(p["5Y"]) + "</td></tr>").join("");
     return "<div><h3><span>" + esc(shortName(f.name)) + '</span><span class="chip ' + (chipCls[f.verdict] || "new") + '">' + esc(f.label || "") + "</span></h3>" +
-      "<p>" + esc(f.text || "") + '</p><table class="mini"><thead><tr><th>Over</th><th>Fund</th><th>Index</th><th>Category</th><th>Rank</th></tr></thead><tbody>' + rows + "</tbody></table>" +
-      '<p class="sub2" style="margin-top:8px">Yearly returns (3 and 5 yr annualised). "Index" is its benchmark; "Category" is the middle fund of its category.' + (num(f.beat_benchmark_pct) ? " Ahead of its benchmark in <b>" + f.beat_benchmark_pct + "%</b> of recent one-year periods." : "") + (num(f.category_size) ? " Category of " + f.category_size + " funds." : "") + (num(f.ter_pct) ? " Costs " + f.ter_pct + "% a year." : "") + "</p>" +
-      (peers ? '<details><summary>The category\'s best over ' + String(f.best_window || "3Y").replace("Y", " yr") + '</summary><table class="mini"><thead><tr><th>Fund</th><th>1 yr</th><th>3 yr</th><th>5 yr</th></tr></thead><tbody>' + peers + "</tbody></table></details>" : "") + "</div>"; }).join("") + "</div>";
+      "<p>" + esc(f.text || "") + '</p><table class="mini"><thead><tr><th>Time</th><th>Fund</th><th>Index</th><th>Similar funds</th><th>Rank</th></tr></thead><tbody>' + rows + "</tbody></table>" +
+      '<p class="sub2" style="margin-top:8px">Growth per year. "Index" is its benchmark. "Similar funds" is the middle fund of the same type.' + (num(f.beat_benchmark_pct) ? " It did better than its benchmark in <b>" + f.beat_benchmark_pct + "%</b> of recent 1-year periods." : "") + (num(f.category_size) ? " There are " + f.category_size + " funds of this type." : "") + (num(f.ter_pct) ? " Its yearly fee is " + f.ter_pct + "%." : "") + "</p>" +
+      (peers ? '<details><summary>The best funds of this type over ' + String(f.best_window || "3Y").replace("Y", " yr") + '</summary><table class="mini"><thead><tr><th>Fund</th><th>1 yr</th><th>3 yr</th><th>5 yr</th></tr></thead><tbody>' + peers + "</tbody></table></details>" : "") + "</div>"; }).join("") + "</div>";
 }
 
 // ---- 5. SIP tracker
@@ -4175,11 +4174,11 @@ function renderFundBench() {
   const wrap = $("fundBenchWrap"), fs = fundHistValid();
   if (!fs.length) { wrap.hidden = true; return; }
   wrap.hidden = false;
-  $("fundBenchNote").textContent = "the same money, invested on the same dates, in the benchmark";
+  $("fundBenchNote").textContent = "if you had invested the same money on the same dates";
   const last = a => a[a.length - 1];
-  $("fundBenchTable").innerHTML = '<table class="mini"><thead><tr><th>Fund</th><th>Put in</th><th>Worth now</th><th>Same money in its benchmark</th><th>Ahead or behind</th></tr></thead><tbody>' + fs.map(([id, f]) => {
+  $("fundBenchTable").innerHTML = '<table class="mini"><thead><tr><th>Fund</th><th>You put in</th><th>Value now</th><th>If in the benchmark</th><th>Difference</th></tr></thead><tbody>' + fs.map(([id, f]) => {
     const d = last(f.v) - last(f.b), p = last(f.b) > 0 ? d / last(f.b) * 100 : 0;
-    return "<tr><td>" + esc(shortName(f.name)) + '<div class="sub2">' + esc(f.benchmark || "") + "</div></td><td>" + cl(last(f.i)) + "</td><td>" + cl(last(f.v)) + "</td><td>" + cl(last(f.b)) + '</td><td class="' + (d >= 0 ? "pos" : "neg") + '">' + (d >= 0 ? "ahead " : "behind ") + cl(Math.abs(d)) + " (" + pcs(p, 1) + ")</td></tr>"; }).join("") + "</tbody></table>";
+    return "<tr><td>" + esc(shortName(f.name)) + '<div class="sub2">' + esc(f.benchmark || "") + "</div></td><td>" + cl(last(f.i)) + "</td><td>" + cl(last(f.v)) + "</td><td>" + cl(last(f.b)) + '</td><td class="' + (d >= 0 ? "pos" : "neg") + '">' + cl(Math.abs(d)) + (d >= 0 ? " more " : " less ") + "(" + pcs(p, 1) + ")</td></tr>"; }).join("") + "</tbody></table>";
   if (!fs.some(([id]) => id === FB.id)) FB.id = fs[0][0];
   $("fundBenchSeg").innerHTML = fs.map(([id, f]) => '<button role="tab" aria-selected="' + (id === FB.id) + '" data-id="' + esc(id) + '">' + esc(shortName(f.name)) + "</button>").join("");
   $("fundBenchSeg").querySelectorAll("button").forEach(b => b.onclick = () => { FB.id = b.dataset.id; renderFundBench(); });
@@ -4187,8 +4186,8 @@ function renderFundBench() {
   if (from < 0) { $("fundBenchChart").innerHTML = ""; return; }
   const dates = H.dates.slice(from), v = f.v.slice(from), i = f.i.slice(from), b = f.b.slice(from).map((x, k) => num(x) ? x : v[k]);
   const d = last(v) - last(b);
-  $("fundBenchLine").innerHTML = "Since your first purchase in " + esc(shortName(f.name)) + " (" + dmon(dates[0]) + " " + dates[0].slice(0, 4) + "), the same money in the <b>" + esc(f.benchmark || "benchmark") + "</b> would be worth <b>" + cl(last(b)) + "</b>. The fund is worth <b>" + cl(last(v)) + "</b>: <b class=\"" + (d >= 0 ? "pos" : "neg") + "\">" + (d >= 0 ? "ahead by " : "behind by ") + cl(Math.abs(d)) + "</b>.";
-  $("fundBenchLegend").innerHTML = '<span><i></i>The fund</span><span><i class="d"></i>Put in</span><span><i style="border-top-color:#3d5a80"></i>' + esc(f.benchmark || "Benchmark") + ", same money</span>";
+  $("fundBenchLine").innerHTML = "You first bought " + esc(shortName(f.name)) + " on " + dmon(dates[0]) + " " + dates[0].slice(0, 4) + ". The same money in the <b>" + esc(f.benchmark || "benchmark") + "</b> would be <b>" + cl(last(b)) + "</b> now. Your fund is <b>" + cl(last(v)) + "</b>: <b class=\"" + (d >= 0 ? "pos" : "neg") + "\">" + cl(Math.abs(d)) + (d >= 0 ? " more" : " less") + "</b>.";
+  $("fundBenchLegend").innerHTML = '<span><i></i>Your fund</span><span><i class="d"></i>Money you put in</span><span><i style="border-top-color:#3d5a80"></i>' + esc(f.benchmark || "Benchmark") + ", same money</span>";
   drawFundChart($("fundBenchChart"), dates, v, i, b, f.benchmark);
 }
 function drawFundChart(host, dates, v, iv, b, bname) {
@@ -4207,7 +4206,7 @@ function drawFundChart(host, dates, v, iv, b, bname) {
   const move = e => { const r = svg.getBoundingClientRect(), px = ((e.touches ? e.touches[0].clientX : e.clientX) - r.left) * (W / r.width); let bi = 0;
     dates.forEach((d, k) => { if (Math.abs(X(d) - px) < Math.abs(X(dates[bi]) - px)) bi = k; });
     const gx = X(dates[bi]); $("fguide").setAttribute("x1", gx); $("fguide").setAttribute("x2", gx); $("fguide").setAttribute("visibility", "visible"); tip.hidden = false;
-    tip.innerHTML = "<b>" + dates[bi].split("-").reverse().join("-") + "</b><br>fund " + cl(v[bi]) + '<br><span class="m">put in ' + cl(iv[bi]) + "<br>" + esc(bname || "benchmark") + " " + cl(b[bi]) + "<br>" + (v[bi] >= b[bi] ? "ahead by " : "behind by ") + cl(Math.abs(v[bi] - b[bi])) + "</span>";
+    tip.innerHTML = "<b>" + dates[bi].split("-").reverse().join("-") + "</b><br>fund " + cl(v[bi]) + '<br><span class="m">you put in ' + cl(iv[bi]) + "<br>" + esc(bname || "benchmark") + " " + cl(b[bi]) + "<br>fund has " + cl(Math.abs(v[bi] - b[bi])) + (v[bi] >= b[bi] ? " more" : " less") + "</span>";
     placeTip(tip, gx, Y(v[bi]), r.width / W, r.width, H - m.b, ser); };
   const hide = () => { tip.hidden = true; $("fguide").setAttribute("visibility", "hidden"); }, hit = $("fhit");
   hit.addEventListener("mousemove", move); hit.addEventListener("mouseleave", hide); hit.addEventListener("touchstart", move, { passive: true }); hit.addEventListener("touchmove", move, { passive: true }); hit.addEventListener("touchend", hide);

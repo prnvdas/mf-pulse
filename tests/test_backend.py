@@ -108,8 +108,8 @@ class Health(unittest.TestCase):
 
     def test_verdicts(self):
         self.assertEqual(health.verdict(self.w(5, 3, 4, 14, 12, 3), 5)[0], "good")
-        self.assertEqual(health.verdict(self.w(5, 3, 10, 14, 12, 12), 5)[1], "Beats its benchmark, mid-table")
-        self.assertEqual(health.verdict(self.w(5, 3, 18, 14, 12, 19), 5)[1], "Beats its benchmark, trails its category")
+        self.assertEqual(health.verdict(self.w(5, 3, 10, 14, 12, 12), 5)[1], "Better than benchmark, middle of its type")
+        self.assertEqual(health.verdict(self.w(5, 3, 18, 14, 12, 19), 5)[1], "Better than benchmark, behind similar funds")
         self.assertEqual(health.verdict(self.w(-2, 3, 18, 6, 12, 18), 5)[0], "weak")
         self.assertEqual(health.verdict(self.w(None, None, None), 0.5)[0], "new")
 

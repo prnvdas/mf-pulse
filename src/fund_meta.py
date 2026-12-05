@@ -66,15 +66,15 @@ def track_changes(old: dict | None, new: dict, today: str) -> dict:
             events.append({"date": today, "kind": "manager", "text": f"Lead fund manager changed: {prev['lead']} → {snap['lead']}."})
         elif pm and nm and pm != nm:
             left, joined = sorted(pm - nm), sorted(nm - pm)
-            events.append({"date": today, "kind": "manager", "text": "Manager team changed" + (f"; left: {', '.join(left)}" if left else "") + (f"; joined: {', '.join(joined)}" if joined else "") + "."})
+            events.append({"date": today, "kind": "manager", "text": "Fund managers changed" + (f"; left: {', '.join(left)}" if left else "") + (f"; new: {', '.join(joined)}" if joined else "") + "."})
         a, b = prev.get("expense_ratio"), snap["expense_ratio"]
         if isinstance(a, (int, float)) and isinstance(b, (int, float)) and abs(b - a) >= 0.02:
-            events.append({"date": today, "kind": "cost", "text": f"Expense ratio {'rose' if b > a else 'fell'}: {a:.2f}% → {b:.2f}%."})
+            events.append({"date": today, "kind": "cost", "text": f"Yearly fee went {'up' if b > a else 'down'}: {a:.2f}% → {b:.2f}%."})
     old_snap = next((h for h in reversed(hist) if (dt.date.fromisoformat(today) - dt.date.fromisoformat(h["date"])).days >= 28), None)
     if old_snap and isinstance(old_snap.get("aum_cr"), (int, float)) and isinstance(snap["aum_cr"], (int, float)) and old_snap["aum_cr"] > 0:
         ch = snap["aum_cr"] / old_snap["aum_cr"] - 1
         if abs(ch) >= 0.20 and not any(e["kind"] == "size" and (dt.date.fromisoformat(today) - dt.date.fromisoformat(e["date"])).days < 28 for e in events):
-            events.append({"date": today, "kind": "size", "text": f"Fund size {'grew' if ch > 0 else 'shrank'} {abs(ch) * 100:.0f}% in about a month: ₹{old_snap['aum_cr']:,.0f} cr → ₹{snap['aum_cr']:,.0f} cr."})
+            events.append({"date": today, "kind": "size", "text": f"Fund size went {'up' if ch > 0 else 'down'} {abs(ch) * 100:.0f}% in about a month: ₹{old_snap['aum_cr']:,.0f} cr → ₹{snap['aum_cr']:,.0f} cr."})
     if not hist or hist[-1].get("date") != today:
         hist.append(snap)
     new["history"], new["events"] = hist[-60:], events[-30:]

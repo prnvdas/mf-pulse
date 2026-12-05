@@ -31,32 +31,32 @@ const { chromium } = require('playwright'); let n=0,fail=0; const ok=(c,name,d)=
  {const {p,ctx,errs}=await page(); const none=await p.evaluate(()=>({a:document.getElementById('calLate').hidden,b:document.getElementById('scoreLate').hidden})); ok(none.a&&none.b,'no late-NAV note when every fund has the same NAV day',JSON.stringify(none)); ok(!errs.length,'no-note errs',errs[0]); await ctx.close();}
  {const {p,ctx,errs}=await page({config:j=>{const d=j.funds.map(f=>f.last_nav_date).filter(Boolean).sort()[0];const m=j.funds.find(f=>f.id==='mirae-large-midcap');m.last_nav_date='01-Jan-2026';return j;}}); await p.waitForTimeout(300);
   const r=await p.evaluate(()=>({cal:document.getElementById('calLate').hidden?'':document.getElementById('calLate').innerText,score:document.getElementById('scoreLate').hidden?'':document.getElementById('scoreLate').innerText}));
-  ok(/Mirae Asset Large & Midcap has not published its NAV for \d+ \w{3} yet, so that day is not counted until it does\./.test(r.cal)&&r.cal===r.score,'a late fund is named in Day by day and in Estimate vs actual',JSON.stringify(r)); ok(!errs.length,'late-NAV errs',errs[0]); await ctx.close();}
+  ok(/Mirae Asset Large & Midcap has not given its final price \(NAV\) for \d+ \w{3} yet\. That day is counted only after it does\./.test(r.cal)&&r.cal===r.score,'a late fund is named in Day by day and in Estimate vs actual',JSON.stringify(r)); ok(!errs.length,'late-NAV errs',errs[0]); await ctx.close();}
  {const {p,ctx,errs}=await page({config:j=>{j.funds.forEach((f,i)=>{if(i)f.last_nav_date=['x',null,5,{}][i]||'01-Jan-2020';});return j;}}); await p.waitForTimeout(300);
   ok(!errs.length&&!/NaN|undefined|\[object/.test(await p.$eval('#calLate',e=>e.innerText)),'junk NAV dates never break the note',errs[0]); await ctx.close();}
  // Day by day: pointing at a day opens an info popup (change that day, worth, put in, each fund); amounts follow Hide amounts
  {const {p,ctx,errs}=await page(); const cell=p.locator('#calGrid .d[data-d]').nth(3); await cell.scrollIntoViewIfNeeded(); await cell.hover(); await p.waitForTimeout(150);
   const r=await p.evaluate(()=>{const t=document.getElementById('calTip'),s=document.getElementById('calWrap').getBoundingClientRect(),b=t.getBoundingClientRect();return {txt:t.hidden?'':t.innerText,inside:b.left>=s.left-1&&b.right<=s.right+1,notitle:![...document.querySelectorAll('#calGrid .d[data-d]')].some(e=>e.hasAttribute('title')),sel:document.querySelectorAll('#calGrid .d.sel').length};});
-  ok(/That day\s+[+−]₹/.test(r.txt)&&/Worth\s+₹/.test(r.txt)&&/put in ₹/.test(r.txt)&&/gain so far [+−]₹/.test(r.txt)&&/Axis Small Cap/.test(r.txt)&&/Mirae/.test(r.txt)&&/JioBlackRock/.test(r.txt),'day popup shows the change, worth, put in and each fund',r.txt.slice(0,260));
+  ok(/This day\s+[+−]₹/.test(r.txt)&&/Value\s+₹/.test(r.txt)&&/you put in ₹/.test(r.txt)&&/profit so far [+−]₹/.test(r.txt)&&/Axis Small Cap/.test(r.txt)&&/Mirae/.test(r.txt)&&/JioBlackRock/.test(r.txt),'day popup shows the change, worth, put in and each fund',r.txt.slice(0,260));
   ok(r.inside&&r.notitle&&r.sel===1,'day popup stays inside the section, replaces the browser title, marks the day',JSON.stringify(r));
   await p.mouse.move(5,5); await p.waitForTimeout(150); ok(await p.$eval('#calTip',e=>e.hidden),'popup closes when the pointer leaves');
   await cell.focus(); await p.waitForTimeout(150); ok(await p.$eval('#calTip',e=>!e.hidden),'keyboard focus opens it'); await p.keyboard.press('Escape'); ok(await p.$eval('#calTip',e=>e.hidden),'Escape closes it');
   await p.click('#hideAmt'); await p.waitForLoadState('networkidle'); await p.waitForTimeout(500); await p.locator('#calGrid .d[data-d]').nth(3).hover(); await p.waitForTimeout(150);
   const hid=await p.$eval('#calTip',e=>e.hidden?'(hidden)':e.innerText); ok(!/₹\s?\d/.test(hid)&&/₹ ••••/.test(hid),'popup hides amounts when Hide amounts is on',hid.slice(0,200)); ok(!errs.length,'day popup errs',errs[0]); await ctx.close();}
  {const {p,ctx,errs}=await page({fund_history:j=>({})}); const cell=p.locator('#calGrid .d[data-d]').nth(3); await cell.scrollIntoViewIfNeeded(); await cell.hover(); await p.waitForTimeout(150);
-  const t=await p.$eval('#calTip',e=>e.hidden?'':e.innerText); ok(/Worth\s+₹/.test(t)&&!/Axis Small Cap/.test(t)&&!/NaN|undefined/.test(t),'day popup still works without the fund history',t.slice(0,160)); ok(!errs.length,'popup without fund history errs',errs[0]); await ctx.close();}
+  const t=await p.$eval('#calTip',e=>e.hidden?'':e.innerText); ok(/Value\s+₹/.test(t)&&!/Axis Small Cap/.test(t)&&!/NaN|undefined/.test(t),'day popup still works without the fund history',t.slice(0,160)); ok(!errs.length,'popup without fund history errs',errs[0]); await ctx.close();}
  {const {p,ctx,errs}=await page(); await p.setViewportSize({width:390,height:800}); await p.waitForTimeout(300); const cells=p.locator('#calGrid .d[data-d]'); const n=await cells.count(); const bad=[];
   for (const k of [0,Math.floor(n/2),n-1]) { await cells.nth(k).scrollIntoViewIfNeeded(); await cells.nth(k).click(); await p.waitForTimeout(120);
     const r=await p.evaluate(()=>{const t=document.getElementById('calTip'),s=document.getElementById('calWrap').getBoundingClientRect(),b=t.getBoundingClientRect();return {shown:!t.hidden,inside:b.left>=s.left-1&&b.right<=s.right+1,doc:document.documentElement.scrollWidth<=innerWidth+1};}); if(!(r.shown&&r.inside&&r.doc)) bad.push([k,r]); }
   ok(!bad.length,'tapping a day on a 390px phone opens a popup inside the section for the first, middle and last day',JSON.stringify(bad)); await p.mouse.click(5,5); await p.waitForTimeout(150); ok(await p.$eval('#calTip',e=>e.hidden),'tapping elsewhere closes it'); ok(!errs.length,'phone popup errs',errs[0]); await ctx.close();}
  // Day by day: the summary line prints what the whole portfolio was worth for the month shown, and the popup the month so far up to that day
  {const {p,ctx,errs}=await page(); await p.locator('#calSum').scrollIntoViewIfNeeded();
-  const r=await p.evaluate(()=>{const hp=histPoints(),ym=CAL.ym,inM=hp.filter(q=>q.d.startsWith(ym)),i0=hp.findIndex(q=>q.d.startsWith(ym)),end=inM[inM.length-1],open=hp[i0-1];return {txt:document.getElementById('calSum').innerText.replace(/\s+/g,' '),wantEnd:'Worth '+cl(end.v)+' on '+dmon(end.d),wantOpen:cl(open.v)+' when the month began',ym};});
+  const r=await p.evaluate(()=>{const hp=histPoints(),ym=CAL.ym,inM=hp.filter(q=>q.d.startsWith(ym)),i0=hp.findIndex(q=>q.d.startsWith(ym)),end=inM[inM.length-1],open=hp[i0-1];return {txt:document.getElementById('calSum').innerText.replace(/\s+/g,' '),wantEnd:'Value '+cl(end.v)+' on '+dmon(end.d),wantOpen:cl(open.v)+' at the start of the month',ym};});
   ok(r.txt.startsWith(r.wantEnd)&&r.txt.includes(r.wantOpen)&&/This month/.test(r.txt),'summary prints the month-end worth and the opening worth',JSON.stringify(r));
   await p.click('#calPrev'); await p.waitForTimeout(150);
-  const r2=await p.evaluate(()=>({ym:CAL.ym,txt:document.getElementById('calSum').innerText.replace(/\s+/g,' ')})); ok(r2.ym!==r.ym&&/^Worth ₹/.test(r2.txt)&&r2.txt.split(' on ')[0]!==r.txt.split(' on ')[0],'another month prints its own worth',JSON.stringify(r2));
+  const r2=await p.evaluate(()=>({ym:CAL.ym,txt:document.getElementById('calSum').innerText.replace(/\s+/g,' ')})); ok(r2.ym!==r.ym&&/^Value ₹/.test(r2.txt)&&r2.txt.split(' on ')[0]!==r.txt.split(' on ')[0],'another month prints its own worth',JSON.stringify(r2));
   const cell=p.locator('#calGrid .d[data-d]').nth(2); await cell.hover(); await p.waitForTimeout(150);
-  const w=await p.evaluate(()=>{const c=document.querySelectorAll('#calGrid .d[data-d]')[2],iso=c.dataset.d,g=dayGains(),m=Object.keys(g).filter(d=>d.slice(0,7)===iso.slice(0,7)&&d<=iso).reduce((t,d)=>t+g[d],0);return {tip:document.getElementById('calTip').innerText.replace(/\s+/g,' '),want:'Month so far '+sgc(m)};});
+  const w=await p.evaluate(()=>{const c=document.querySelectorAll('#calGrid .d[data-d]')[2],iso=c.dataset.d,g=dayGains(),m=Object.keys(g).filter(d=>d.slice(0,7)===iso.slice(0,7)&&d<=iso).reduce((t,d)=>t+g[d],0);return {tip:document.getElementById('calTip').innerText.replace(/\s+/g,' '),want:'This month so far '+sgc(m)};});
   ok(w.tip.includes(w.want),'popup prints the month so far up to that day',JSON.stringify(w)); ok(!errs.length,'month worth errs',errs[0]); await ctx.close();}
  // readable text: the grey, green and amber used for small text keep a 4.5:1 contrast against the page in both themes
  {const {p,ctx}=await page(); const r=await p.evaluate(()=>{const lum=h=>{h=h.replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const c=h.match(/../g).map(x=>parseInt(x,16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2];},cr=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((m,n)=>n-m);return (x+.05)/(y+.05);},out={};
@@ -124,9 +124,9 @@ const { chromium } = require('playwright'); let n=0,fail=0; const ok=(c,name,d)=
  for (const [f,fn] of [['mood',j=>{j.mood={value:'x',zone:5};return j;}],['mood',j=>{j.mood=null;return j;}],['outlook',j=>{j.call={colour:'green',p_call:'?'};return j;}],['news',j=>{j.why={flows:{fii:null,dii:'a'}};return j;}]]) {const {p,ctx,errs}=await page({[f]:fn});
   ok(!errs.length&&!/NaN|undefined|\[object/.test(await p.$eval('#hChips',e=>e.innerText)),'chips hostile '+f,errs[0]); await ctx.close();}
  // estimate-vs-actual card: was the miss inside the advertised range?
- for (const [bands,re,label,act] of [[[5362,4993,180],/inside that range/,'inside',11000],[[500,400,50],/outside it/,'outside',13500]]) {const {p,ctx,errs}=await page({history:j=>{const d=j.reduce((m,r)=>r.date>m?r.date:m,'');let k=0;j.forEach(r=>{if(r.date===d){r.band_rupees=bands[k++%3];r.predicted_pl_rupees=10000;r.actual_pl_rupees=act;}});return j;}});
-  const t=await p.$eval('#scoreWrap',e=>e.innerText); ok(re.test(t)&&/within about/.test(t),'score card range check: '+label,t.slice(-300)); ok(!errs.length,'score errs',errs[0]); await ctx.close();}
- {const {p,ctx}=await page({history:j=>{j.forEach(r=>{delete r.band_rupees;});return j;}}); ok(!/within about/.test(await p.$eval('#scoreWrap',e=>e.innerText)),'no range sentence when the band was not recorded'); await ctx.close();}
+ for (const [bands,re,label,act] of [[[5362,4993,180],/it was inside/,'inside',11000],[[500,400,50],/it was outside/,'outside',13500]]) {const {p,ctx,errs}=await page({history:j=>{const d=j.reduce((m,r)=>r.date>m?r.date:m,'');let k=0;j.forEach(r=>{if(r.date===d){r.band_rupees=bands[k++%3];r.predicted_pl_rupees=10000;r.actual_pl_rupees=act;}});return j;}});
+  const t=await p.$eval('#scoreWrap',e=>e.innerText); ok(re.test(t)&&/to be within/.test(t),'score card range check: '+label,t.slice(-300)); ok(!errs.length,'score errs',errs[0]); await ctx.close();}
+ {const {p,ctx}=await page({history:j=>{j.forEach(r=>{delete r.band_rupees;});return j;}}); ok(!/to be within/.test(await p.$eval('#scoreWrap',e=>e.innerText)),'no range sentence when the band was not recorded'); await ctx.close();}
  // a tab running an old copy of the page is told a newer one exists
  {const ctx=await b.newContext({viewport:{width:1200,height:900}});const p=await ctx.newPage();let n=0,altered=false;
   await p.clock.install({time:new Date('2026-10-12T08:30:00Z')});
@@ -137,11 +137,11 @@ const { chromium } = require('playwright'); let n=0,fail=0; const ok=(c,name,d)=
   ok(await p.$eval('#newVer',e=>/newer version/.test(e.textContent)&&!!e.querySelector('button')),'notice appears when the published page changed'); await ctx.close();}
  // comparison with an index, falls and recoveries, fund overlap, the recap
  {const {p,ctx,errs}=await page(); const g=async id=>p.$eval('#'+id,e=>e.hidden?'':e.innerText);
-  let t=await g('moneyVs'); ok(/same money/.test(t)&&/(ahead|behind) by/.test(t)&&/Nifty 50/.test(t),'index comparison sentence',t);
+  let t=await g('moneyVs'); ok(/same money/.test(t)&&/you have ₹[\s\S]{0,30}?(more|less)/.test(t)&&/Nifty 50/.test(t),'index comparison sentence',t);
   ok(await p.$$eval('#moneyCmp button',a=>a.length)===3,'comparison picker has none / Nifty 50 / Nifty 500');
   await p.click('#moneyCmp button[data-c="m"]'); ok(/Nifty 500/.test(await g('moneyVs')),'switch to Nifty 500'); await p.click('#moneyCmp button[data-c=""]'); ok((await g('moneyVs'))==='','no comparison hides the sentence');
-  t=await g('ddWrap'); ok(/your biggest falls/i.test(t)&&/below its highest level|at its best/i.test(t)&&/back to the old level|still below/i.test(t)&&!/NaN|undefined/.test(t),'falls and recoveries section',t.slice(0,240));
-  t=await g('overlapWrap'); ok(/different stocks/.test(t)&&/ten biggest stocks/i.test(t)&&/stocks in common/i.test(t),'fund overlap section',t.slice(0,200));
+  t=await g('ddWrap'); ok(/your biggest falls/i.test(t)&&/below its highest value|at the top|at its highest value/i.test(t)&&/came back to the old value|still below/i.test(t)&&!/NaN|undefined/.test(t),'falls and recoveries section',t.slice(0,240));
+  t=await g('overlapWrap'); ok(/different shares/.test(t)&&/10 biggest shares/i.test(t)&&/same shares/i.test(t),'fund overlap section',t.slice(0,200));
   t=await g('recapWrap'); ok(/your portfolio moved/i.test(t)&&/each fund/i.test(t),'recap card',t.slice(0,200));
   ok(!errs.length&&!/NaN|undefined|\[object/.test(await p.evaluate(()=>document.body.innerText)),'new sections clean',errs[0]); await ctx.close();}
  // hostile data for the new sections
@@ -252,7 +252,7 @@ const { chromium } = require('playwright'); let n=0,fail=0; const ok=(c,name,d)=
  // a graded day with a wrong-way fund must not make the phone page wider than the screen (this failed on GitHub with real data)
  {const {p,ctx,errs}=await page({history:j=>{const d=j.map(x=>x.date).sort().pop();j.forEach(x=>{if(x.date===d)x.direction_hit=false;});return j;}});
   await p.setViewportSize({width:360,height:800}); await p.waitForTimeout(300);
-  const w=await p.evaluate(()=>({sw:document.documentElement.scrollWidth,iw:innerWidth,wrong:document.getElementById('scoreBody').innerText.includes('wrong way'),tbl:Math.round(document.querySelector('#scoreBody table').getBoundingClientRect().right)}));
+  const w=await p.evaluate(()=>({sw:document.documentElement.scrollWidth,iw:innerWidth,wrong:document.getElementById('scoreBody').innerText.includes('wrong direction'),tbl:Math.round(document.querySelector('#scoreBody table').getBoundingClientRect().right)}));
   ok(w.wrong&&w.sw<=w.iw+2,'wrong-way rows fit a 360px phone',JSON.stringify(w)); ok(!errs.length,'wrong-way errs',errs[0]); await ctx.close();}
  // the GIFT-narrowed range is used only once it has proven itself live; the live record sits next to the backtest claim
  {const {p,ctx,errs}=await page({outlook:j=>{j.record=Object.assign(j.record||{},{calls_all:{sessions:14,hit_pct:64}});j.call=Object.assign(j.call||{},{colour:'green',tier:'good',p_call:67,hit_pct:73});return j;}});
@@ -311,7 +311,7 @@ const { chromium } = require('playwright'); let n=0,fail=0; const ok=(c,name,d)=
   ok(w.stl===0||w.stl>=0,'short-term loss is netted without error',String(w.stl)); ok(w.singles===1,'only funds big enough to cover the amount are compared alone',String(w.singles));
   ok(!errs.length,'planner maths errs',errs[0]); await ctx.close();}
  {const {p,ctx,errs}=await page(); const g=async id=>p.$eval('#'+id,e=>e.hidden?'':e.innerText);
-  let t=await g('rollWrap'); ok(/of all 12-month stretches/i.test(t)&&/typical/i.test(t)&&/worst/i.test(t)&&/best/i.test(t)&&!/NaN|undefined/.test(t),'rolling returns section',t.slice(0,200)); await p.click('#rollSeg button:nth-child(2)'); ok(/3-year/.test(await g('rollLine')),'horizon tabs switch');
+  let t=await g('rollWrap'); ok(/of all 12-month periods/i.test(t)&&/usual/i.test(t)&&/worst/i.test(t)&&/best/i.test(t)&&!/NaN|undefined/.test(t),'rolling returns section',t.slice(0,200)); await p.click('#rollSeg button:nth-child(2)'); ok(/3-year/.test(await g('rollLine')),'horizon tabs switch');
   await p.fill('#wdAmt','500000');await p.waitForTimeout(500);t=await g('withdrawBody'); ok(/lowest tax/i.test(t)&&/sell from/i.test(t)&&/sell from only one fund/i.test(t),'withdrawal plan appears',t.slice(0,200));
   for (const v of ['abc','0','-5','99999999999','']) {await p.fill('#wdAmt',v);await p.waitForTimeout(250);ok(!/NaN|undefined|\[object/.test(await g('withdrawBody')),'amount '+JSON.stringify(v)+' handled');}
   await p.fill('#wdAmt','500000'); await p.click('#wdChips button:nth-child(1)'); ok((await p.$eval('#wdAmt',e=>e.value))==='100000','preset chips fill the amount');
@@ -323,7 +323,7 @@ const { chromium } = require('playwright'); let n=0,fail=0; const ok=(c,name,d)=
  {const {p,ctx,errs}=await page();
   const r=await p.evaluate(()=>({kpi:document.getElementById('projKpis').innerText,real:document.getElementById('projReal').innerText,head:document.querySelector('#projWrap thead').textContent,cells:document.querySelector('#projTable tr:last-child').children.length,
     vals:[...document.querySelectorAll('#projTable tr:last-child td')].slice(2,4).map(td=>+td.textContent.replace(/[^0-9]/g,''))}));
-  ok((r.kpi.match(/in today's money/g)||[]).length===4&&/12% a year is a real return of about 5\.7% a year/.test(r.real)&&/In today's money/.test(r.head)&&r.cells===6,'projection: today\'s money in every tile and the table, and the real return',JSON.stringify(r).slice(0,300));
+  ok((r.kpi.match(/in today's money/g)||[]).length===4&&/12% growth is really only about 5\.7% a year/.test(r.real)&&/In today's money/.test(r.head)&&r.cells===6,'projection: today\'s money in every tile and the table, and the real return',JSON.stringify(r).slice(0,300));
   ok(r.vals[1]>0&&r.vals[1]<r.vals[0]/3,'projection: 25 years of 6% inflation shrinks the last year-end value to under a third',JSON.stringify(r.vals));
   ok(!errs.length,'projection errors',errs[0]); await ctx.close();}
  // calculators: the maths (Groww's worked SIP example; EPF worked by hand), then the page
@@ -390,7 +390,7 @@ const { chromium } = require('playwright'); let n=0,fail=0; const ok=(c,name,d)=
   const pl=await p.evaluate(()=>({epf:+document.querySelector('#calcIn input[data-k="npsEpf"]').value,want:Math.round(epfCalc(CALC.v).bal),wd:+document.querySelector('#calcIn input[data-k="npsWd"]').value}));
   ok(pl.epf===pl.want&&pl.epf>0&&pl.wd===300000&&/6% more every year/.test(t)&&/goes up 6% once a year/.test(t)&&/After 60: spend the cash first/.test(t)&&/You take ₹3 L a month/.test(t)&&/ of EPF/.test(t)&&/Monthly pension from/.test(t),'NPS after 60: EPF from the EPF tab, Rs 3 lakh a month from settings',JSON.stringify(pl)+' '+t.slice(t.indexOf('After 60'),t.indexOf('After 60')+300));
   const two=await p.evaluate(()=>{const v=CALC.v,r=npsCalc(v);return {need:Math.round(v.npsWd*Math.pow(1+v.inf/100,r.yrs)),real:Math.round(v.npsWd/Math.pow(1+v.inf/100,r.yrs)),txt:document.getElementById('calcOut').innerText};});
-  ok(/To spend like ₹3 L a month today, at 60 you need/.test(two.txt)&&/₹3 L a month at 60, in today's money/.test(two.txt)&&/real return of about 5\.7% a year/.test(two.txt)&&/real return of about 4\.7% a year/.test(two.txt),'NPS: the same money at two dates, and returns after inflation',two.txt.slice(two.txt.indexOf('To spend'),two.txt.indexOf('To spend')+120));
+  ok(/To spend like ₹3 L a month today, at 60 you need/.test(two.txt)&&/₹3 L a month at 60, in today's money/.test(two.txt)&&/really only about 5\.7% a year/.test(two.txt)&&/really only about 4\.7% a year/.test(two.txt),'NPS: the same money at two dates, and returns after inflation',two.txt.slice(two.txt.indexOf('To spend'),two.txt.indexOf('To spend')+120));
   ok(Math.abs(await p.evaluate(()=>realPct(12,6))-5.660377)<1e-5,'a real return: 12% with 6% inflation is 5.66%');
   ok(nv.bal===1000000&&nv.eq===75&&nv.age===ageNow&&/At age 60 \(/.test(t)&&/Pension a month/.test(t)&&/HDFC Pension Fund gives about 11% a year/.test(t),'NPS tab: balance, mix and age come from settings',JSON.stringify(nv)+' '+t.slice(0,300));
   await p.locator('#calcIn input[data-k="npsRetire"]').fill('30'); await p.waitForTimeout(150); ok(/must be higher than your age/.test(await g()),'NPS: retirement before your age is explained');

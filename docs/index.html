@@ -1644,59 +1644,64 @@ function renderWhy() {
     const pub = D.funds.map(f => (Array.isArray(HIST) ? HIST : []).find(r => isObj(r) && r.date === w.date && r.fund_id === f.id && num(r.actual_pct)));
     const published = pub.every(Boolean) && D.funds.every(f => num(f.value));
     const imp = published ? D.funds.reduce((s, f, i) => s + f.value * pub[i].actual_pct / 100, 0) : T.impact, mine = imp / T.value * 100, m = nf.pct, pd = imp >= 0 ? 1 : -1;
-    const niftyDid = "the Nifty " + (m >= 0 ? "rose " : "fell ") + sgn(m, 2), r = Math.abs(mine / (m || 1));
-    const verdict = Math.abs(m) < 0.05 ? "The Nifty hardly moved (" + sgn(m, 2) + "), so the day was about what you own."
-      : Math.abs(mine) < 0.005 ? "It hardly moved, while " + niftyDid + "."
-      : mine * m < 0 ? "<b>It did not follow the market:</b> " + niftyDid + " and your portfolio went the other way."
-      : r > 1.25 ? "<b>It followed the market, and moved more:</b> " + niftyDid + ", you moved " + r.toFixed(1) + " times as much."
-      : r < 0.75 ? "<b>It went the same way as the market, but by less:</b> " + niftyDid + "."
-      : "<b>It moved in line with the market:</b> " + niftyDid + ".";
+    const up = v => v >= 0 ? "went up " : "went down ", pct = v => Math.abs(v).toFixed(2) + "%", r = Math.abs(mine / (m || 1));   // short, plain sentences: not everyone reads market English
+    const niftyDid = "the Nifty " + up(m) + pct(m);
+    const verdict = Math.abs(m) < 0.05 ? "The Nifty almost did not move (" + sgn(m, 2) + "). So your result came from the shares your funds own."
+      : Math.abs(mine) < 0.005 ? "Your money almost did not move, but " + niftyDid + "."
+      : mine * m < 0 ? "<b>Your money did not follow the market:</b> " + niftyDid + ", but your money " + (mine >= 0 ? "went up." : "went down.")
+      : r > 1.25 ? "<b>Same direction as the market, but bigger:</b> " + niftyDid + ". Your money moved " + r.toFixed(1) + " times as much."
+      : r < 0.75 ? "<b>Same direction as the market, but smaller:</b> " + niftyDid + ". Your money moved less."
+      : "<b>Your money moved about the same as the market:</b> " + niftyDid + ".";
     const why = [], amt = x => inr(Math.abs(x)), whole = x => '<span style="white-space:nowrap">' + signed(x) + "</span>", names = { "^NSEMDCP50": "Nifty Midcap 50", "^CRSLDX": "Nifty 500" };   // whole: an amount never splits across lines
     if (num(T.market_rs)) {
+      // each fund is compared with its own group of shares: what that group alone would have done, then how the fund did against it
       const mk = T.market_rs, sel = imp - mk;
       const bm = D.funds.map(f => { const b = isObj(f.benchmark) ? f.benchmark : {}, n = b.name || names[b.ticker]; return n && num(b.move_pct) ? esc(n) + " " + sgn(b.move_pct, 2) : ""; }).filter(Boolean), list = bm.length ? " (" + join(bm) + ")" : "";
-      const markets = "The markets your funds actually follow " + (mk >= 0 ? "added " : "took ") + amt(mk) + list + ".", funds = "your funds did " + amt(sel) + (sel >= 0 ? " better" : " worse") + " than them";
-      if (mk * pd > 0) why.push("<b>Your funds' markets:</b> " + markets + (sel * pd > 0 ? " On top of that, " + funds + "." : " " + funds.charAt(0).toUpperCase() + funds.slice(1) + ", which cancelled " + (Math.abs(sel) > Math.abs(mk) / 2 ? "most" : "some") + " of it."));
-      else if (sel * pd > 0) why.push("<b>Your funds themselves:</b> they did " + amt(sel) + (sel >= 0 ? " better" : " worse") + " than the markets they follow, which outweighed what those markets did: they " + (mk >= 0 ? "added " : "took ") + amt(mk) + list + ".");
+      const gl = v => v >= 0 ? "gained " : "lost ", same = mk * sel > 0;
+      const then = (same ? "Your funds did even " + (sel >= 0 ? "better: you gained " : "worse: you lost ") + amt(sel) + " more."
+        : "Your funds did " + (sel >= 0 ? "better than that: this saved you " : "worse than that: this took away ") + amt(sel) + ".");
+      why.push("<b>Compared with similar shares.</b> Each fund has its own group of shares to compare with" + list + ".<br>If your funds had moved just like those groups: you would have " + gl(mk) + amt(mk) + ".<br>" + then + "<br><b>Final result: you " + gl(imp) + amt(imp) + ".</b>");
     }
     const secs = (Array.isArray(T.sectors) ? T.sectors : []).filter(x => isObj(x) && typeof x.sector === "string" && num(x.impact) && x.impact * pd > 0).sort((a, b) => (b.impact - a.impact) * pd).slice(0, 2);
-    if (secs.length) why.push("<b>Sectors that " + (pd > 0 ? "lifted you" : "pulled you down") + ":</b> " + join(secs.map(x => esc(x.sector) + " (" + whole(x.impact) + ")")) + ".");
+    if (secs.length) why.push("<b>Types of business that " + (pd > 0 ? "made you the most money" : "lost you the most money") + ":</b> " + join(secs.map(x => esc(x.sector) + " (" + whole(x.impact) + ")")) + ".");
     const stocks = {};
     D.funds.forEach(f => (Array.isArray(pd > 0 ? f.helped : f.hurt) ? (pd > 0 ? f.helped : f.hurt) : []).forEach(x => { if (isObj(x) && typeof x.name === "string" && num(x.impact) && num(x.move_pct) && x.impact * pd > 0) { const s = stocks[x.name] || (stocks[x.name] = { name: x.name, move: x.move_pct, impact: 0 }); s.impact += x.impact; } }));
     const top = Object.values(stocks).sort((a, b) => (b.impact - a.impact) * pd).slice(0, 2);
-    if (top.length) why.push("<b>Stocks that " + (pd > 0 ? "helped most" : "hurt most") + ":</b> " + join(top.map(x => esc(x.name) + " (" + sgn(x.move) + ", " + whole(x.impact) + ")")) + ".");
+    if (top.length) why.push("<b>Shares that " + (pd > 0 ? "made you the most money" : "lost you the most money") + ":</b> " + join(top.map(x => esc(x.name) + " (" + sgn(x.move) + ", " + whole(x.impact) + ")")) + ".");
     const colour = Math.abs(mine) < 0.005 ? "flat" : (Math.abs(mine) < 0.1 ? "only just " : "") + (pd > 0 ? "green" : "red");
     return '<p class="whyh" style="margin-top:22px">Your portfolio: <span class="' + (pd > 0 ? "pos" : "neg") + '">' + colour + "</span> (" + signed(imp) + ", " + sgn(mine, 2) + ")</p>" +
       '<p class="whyp" style="margin:6px 0 0;max-width:76ch">' + verdict + "</p>" +
       (why.length ? '<ol class="why3">' + why.map((t, i) => '<li><span class="n">' + (i + 1) + "</span><span>" + t + "</span></li>").join("") + "</ol>" : "") +
-      '<p class="sub2" style="margin:0 0 18px">' + (published ? "Red or green is from your funds' published NAVs; the reasons are worked out from share prices." : "Estimated from share prices: not all of your funds' NAVs for this day are in yet.") + "</p>";
+      '<p class="sub2" style="margin:0 0 18px">' + (published ? "Red or green comes from your funds' final prices (NAV). The reasons are calculated from share prices." : "This is an estimate from share prices. Some of your funds have not published their price (NAV) for this day yet.") + "</p>";
   })();
   // up top: the three clearest reasons, one line each, built only from the day's own figures: what moved the same way as the market
   const top3 = (() => {
     const dir = w.direction === "up" ? 1 : w.direction === "down" ? -1 : 0; if (!dir) return "";
-    const join = a => a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a[0], did = v => (v >= 0 ? "bought " : "sold "), out = [];
+    const join = a => a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a[0], did = v => (v >= 0 ? "bought " : "sold "), out = [], way = v => v >= 0 ? "up " : "down ";
     const sec = S.filter(x => x.pct * dir >= 0.3).sort((a, b) => (b.pct - a.pct) * dir).slice(0, 3);
-    if (sec.length) out.push("<b>Sectors:</b> " + join(sec.map(x => esc(x.name) + " (" + sgn(x.pct) + ")")) + (dir > 0 ? " led the rise." : " dragged it down."));
-    if (num(F.fii) && F.fii * dir > 0) out.push("<b>Money:</b> foreign investors " + did(F.fii) + cr(F.fii) + (num(F.dii) ? "; Indian institutions " + did(F.dii) + cr(F.dii) : "") + ".");
-    else if (num(F.dii) && F.dii * dir > 0) out.push("<b>Money:</b> Indian institutions " + did(F.dii) + cr(F.dii) + (!num(F.fii) ? "" : (Math.abs(F.dii) > Math.abs(F.fii) ? ", more than the " + cr(F.fii) + " foreign investors " : ", while foreign investors ") + (Math.abs(F.dii) > Math.abs(F.fii) ? did(F.fii).trim() : did(F.fii) + cr(F.fii))) + ".");
+    if (sec.length) out.push("<b>Types of business:</b> " + join(sec.map(x => esc(x.name) + " (" + sgn(x.pct) + ")")) + (dir > 0 ? " went up the most." : " went down the most."));
+    const big = (who, v) => who + " " + did(v) + cr(v) + " of shares.";
+    if (num(F.fii) && F.fii * dir > 0) out.push("<b>Big money:</b> " + big("Foreign investors", F.fii) + (num(F.dii) ? " " + big("Big Indian investors", F.dii) : ""));
+    else if (num(F.dii) && F.dii * dir > 0) out.push("<b>Big money:</b> " + big("Big Indian investors", F.dii) + (num(F.fii) ? " " + big("Foreign investors", F.fii) : ""));
     // global cues: [which way helps India, the smallest move worth naming, the sentence]
-    const CUE = { "USD/INR": [-1, 0.3, m => "<b>Rupee:</b> it " + (m.pct < 0 ? "strengthened " : "weakened ") + Math.abs(m.pct).toFixed(1) + "% against the dollar."],
-      "Brent crude": [-1, 1, m => "<b>Oil:</b> Brent crude " + (m.pct < 0 ? "got cheaper (" : "got costlier (") + sgn(m.pct) + "); India imports most of its oil."],
-      "S&P 500 (overnight)": [1, 0.5, m => "<b>US markets:</b> the S&P 500 moved " + sgn(m.pct) + " overnight."], "Nikkei 225": [1, 0.7, m => "<b>Asia:</b> Japan's Nikkei moved " + sgn(m.pct) + "."],
-      "Hang Seng": [1, 0.7, m => "<b>Asia:</b> Hong Kong's Hang Seng moved " + sgn(m.pct) + "."], "US 10-yr yield": [-1, 1, m => "<b>US rates:</b> the 10-year yield moved " + sgn(m.pct) + (m.pct > 0 ? ", which pulls money away from India." : ", which helps money flow to India.")] };
+    const size = v => Math.abs(v).toFixed(1) + "%";
+    const CUE = { "USD/INR": [-1, 0.3, m => "<b>Rupee:</b> it became " + (m.pct < 0 ? "stronger" : "weaker") + " against the dollar (" + size(m.pct) + ")."],
+      "Brent crude": [-1, 1, m => "<b>Oil:</b> it became " + (m.pct < 0 ? "cheaper" : "costlier") + " (" + size(m.pct) + "). This is " + (m.pct < 0 ? "good" : "bad") + " for India, which buys most of its oil from other countries."],
+      "S&P 500 (overnight)": [1, 0.5, m => "<b>US market:</b> it went " + way(m.pct) + size(m.pct) + " the night before."], "Nikkei 225": [1, 0.7, m => "<b>Japan's market:</b> it went " + way(m.pct) + size(m.pct) + "."],
+      "Hang Seng": [1, 0.7, m => "<b>Hong Kong's market:</b> it went " + way(m.pct) + size(m.pct) + "."], "US 10-yr yield": [-1, 1, m => "<b>US interest rate:</b> it went " + way(m.pct) + (m.pct > 0 ? "(this can take money away from India)." : "(this can bring money to India).")] };
     (w.macro || []).filter(m => m && CUE[m.name] && num(m.pct) && m.pct * CUE[m.name][0] * dir >= CUE[m.name][1])
       .sort((a, b) => Math.abs(b.pct) / CUE[b.name][1] - Math.abs(a.pct) / CUE[a.name][1]).forEach(m => out.push(CUE[m.name][2](m)));
-    if (w.breadth && num(w.breadth.up) && num(w.breadth.down) && (w.breadth.up - w.breadth.down) * dir > 0) out.push("<b>Breadth:</b> " + (dir > 0 ? w.breadth.up : w.breadth.down) + " of " + (w.breadth.up + w.breadth.down) + " Nifty 50 stocks " + (dir > 0 ? "rose." : "fell."));
+    if (w.breadth && num(w.breadth.up) && num(w.breadth.down) && (w.breadth.up - w.breadth.down) * dir > 0) out.push("<b>Most big shares:</b> " + (dir > 0 ? w.breadth.up : w.breadth.down) + " of " + (w.breadth.up + w.breadth.down) + " Nifty 50 shares went " + (dir > 0 ? "up." : "down."));
     const small = (w.broad || []).filter(x => x && /Midcap|Smallcap/.test(x.name) && num(x.pct) && x.pct * dir >= 0.3);
-    if (small.length) out.push("<b>Smaller companies:</b> " + join(small.map(x => esc(x.name) + " (" + sgn(x.pct) + ")")) + (dir > 0 ? " joined the rise." : " fell too."));
+    if (small.length) out.push("<b>Smaller companies:</b> " + join(small.map(x => esc(x.name) + " (" + sgn(x.pct) + ")")) + (dir > 0 ? " also went up." : " also went down."));
     if (!out.length) return "";
     const n = Math.min(3, out.length), nf = (w.broad || []).find(x => x && x.name === "Nifty 50" && num(x.pct));
     const score = h => (/\bwhy\b|reasons?/i.test(h.title) ? 2 : 0) + (/\b(after|amid|as)\b/i.test(h.title) ? 1 : 0);
     const press = H.filter(h => h && typeof h.title === "string" && score(h) > 0).sort((a, b) => score(b) - score(a)).slice(0, 2);
-    return '<p class="whyh">' + (nf ? "Nifty " + sgn(nf.pct, 2) + ": " : "") + (n > 1 ? "top " + n + " reasons" : "the clearest reason") + " it " + (dir > 0 ? "rose" : "fell") + "</p>" +
+    return '<p class="whyh">' + (nf ? "Nifty " + sgn(nf.pct, 2) + ": " : "") + (n > 1 ? n + " main reasons" : "the main reason") + " it went " + (dir > 0 ? "up" : "down") + "</p>" +
       '<ol class="why3 mkt">' + out.slice(0, 3).map((t, i) => '<li><span class="n">' + (i + 1) + "</span><span>" + t + "</span></li>").join("") + "</ol>" +
-      '<p class="sub2" style="margin:0 0 ' + (press.length ? 14 : 18) + 'px">From the day\'s figures: what moved the same way as the market. That is not proof of cause.</p>' + yours +
-      (press.length ? '<div class="trk" style="margin:0 0 4px">What the press says</div><ul class="hl" style="margin:0 0 20px">' + press.map(h => "<li>" + news(h) + "</li>").join("") + "</ul>" : "");
+      '<p class="sub2" style="margin:0 0 ' + (press.length ? 14 : 18) + 'px">These things moved in the same direction as the market that day. We cannot say for sure that they caused it.</p>' + yours +
+      (press.length ? '<div class="trk" style="margin:0 0 4px">News headlines</div><ul class="hl" style="margin:0 0 20px">' + press.map(h => "<li>" + news(h) + "</li>").join("") + "</ul>" : "");
   })();
   const ok = w.sources_ok || {}, missing = Object.keys(ok).filter(k => !ok[k] && !/fallback/.test(k));
   $("whyBody").innerHTML = (top3 || '<p class="whylead">' + esc(w.summary) + "</p>" + yours) +

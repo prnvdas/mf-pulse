@@ -789,7 +789,7 @@
     </details>
   </section>
   <section id="calcWrap" hidden>
-    <h2>Calculators <span id="calcNote">try your own numbers</span></h2>
+    <h2>Calculators <span id="calcNote">put in your own numbers</span></h2>
     <div class="seg" id="calcSeg" role="tablist" aria-label="Calculator"></div>
     <p class="sub2" id="calcWhat" style="margin:0 0 14px"></p>
     <div class="calcf" id="calcIn"></div>
@@ -3421,21 +3421,21 @@ function renderSectors() {
 // portfolio and follow it until you type over them; every rate is an assumption you can change, and each result is also shown in
 // today's money (after inflation).
 const CALC = { tab: "sip", v: null, touched: {} }, CALC_AUTO = ["start", "sip", "corpus", "wd", "npsBal", "infAmt", "bkCorpus"];
-const CALC_TABS = { sip: ["SIP", "Invest every month on top of what you already have."], swp: ["SWP", "Take money out every month and leave the rest invested."], epf: ["EPF", "Your provident fund by the time you retire."], nps: ["NPS", "Your National Pension System account by the time you retire, and the pension it could buy."],
-  infl: ["Inflation", "What an amount today will cost in future, and what a future amount is worth today."],
-  bucket: ["3 buckets", "Split the money into safety, stability and growth buckets: live off the first and refill it once a year."] };
-const CALC_INF = ["inf", "Inflation a year", "%", "your guess; the RBI aims for 4%"];
+const CALC_TABS = { sip: ["SIP", "Invest every month, added to the money you already have."], swp: ["SWP", "Take out some money every month. The rest stays invested."], epf: ["EPF", "How big your provident fund could be when you retire."], nps: ["NPS", "How big your NPS (pension account) could be when you retire, and the monthly pension it could give."],
+  infl: ["Inflation", "How prices rise: what things cost later, and what money later is worth today."],
+  bucket: ["3 buckets", "Split your money into 3 buckets: safe, steady and growing. Take money from the first bucket and fill it again once a year."] };
+const CALC_INF = ["inf", "Price rise a year (inflation)", "%", "a guess; the RBI wants 4%"];
 const CALC_F = {
-  sip: [["start", "Starting amount", "₹", "your portfolio today"], ["sip", "Monthly SIP", "₹", "your SIPs today"], ["stepPct", "SIP step-up a year", "%", "0 = no step-up"], ["stepAmt", "Or step up by an amount", "₹", "added to the monthly SIP each year"], ["ret", "Expected return a year", "%"], ["yrs", "Years", "yr"], CALC_INF],
-  swp: [["corpus", "Total investment", "₹", "your portfolio today"], ["wd", "Withdrawal a month", "₹", "4% a year of your portfolio"], ["wdRise", "Withdrawal rise a year", "%", "0 keeps it the same every year"], ["swpRet", "Expected return a year", "%"], ["swpYrs", "Years", "yr"], CALC_INF],
-  epf: [["sal", "Monthly salary (basic + DA)", "₹"], ["age", "Your age", "yr"], ["retire", "Retire at", "yr"], ["own", "Your contribution", "%"], ["rise", "Salary rise a year", "%"], ["epfRate", "EPF interest a year", "%", "the rate set for 2025-26"], ["bal", "EPF balance today", "₹"], CALC_INF],
-  nps: [["npsBal", "NPS balance today", "₹", "your NPS, from settings"], ["npsSip", "Monthly contribution", "₹"], ["npsStepPct", "Contribution step-up a year", "%", "0 = no step-up"], ["npsStepAmt", "Or step up by an amount", "₹", "added to the monthly contribution each year"], ["npsAge", "Your age", "yr"], ["npsRetire", "Retire at", "yr"], ["npsEq", "Equity (E) share", "%", "the rest in corporate bonds (C)"],
-    ["npsEqRet", "Equity return a year", "%"], ["npsCRet", "Corporate bond return a year", "%"], ["npsAnn", "Used to buy a pension", "%", "at least 20% since Dec 2025"], ["npsAnnRate", "Annuity rate a year", "%"],
-    ["npsEpf", "EPF added at retirement", "₹", "from the EPF tab"], ["npsWd", "Withdrawal a month after retiring", "₹", "in the first year"], ["npsWdRise", "Withdrawal rise a year", "%", "to keep up with inflation"], ["npsSwpRet", "Return after retiring", "%", "on the cash kept invested"], CALC_INF],
-  infl: [["infAmt", "Amount", "₹", "your planned monthly withdrawal, from settings"], ["infYrs", "Years from now", "yr", "until you turn 60"], CALC_INF],
-  bucket: [["bkCorpus", "Total corpus", "₹", "your figure, from settings"], ["bkWd", "Withdrawal a month", "₹", "in the first year"], ["bkRise", "Withdrawal rise a year", "%", "to keep up with inflation"],
-    ["bk1Yrs", "Bucket 1 holds", "yr", "years of withdrawals"], ["bk1Ret", "Bucket 1 return a year", "%", "liquid or arbitrage funds"], ["bk2Yrs", "Bucket 2 holds", "yr", "the years after that"],
-    ["bk2Ret", "Bucket 2 return a year", "%", "short-term debt or conservative hybrid"], ["bk3Ret", "Bucket 3 return a year", "%", "equity funds"], CALC_INF]
+  sip: [["start", "Money you start with", "₹", "your funds today"], ["sip", "Monthly SIP", "₹", "your SIPs today"], ["stepPct", "Raise SIP every year by", "%", "0 = no raise"], ["stepAmt", "Or raise it by an amount", "₹", "added to the monthly SIP each year"], ["ret", "Expected growth a year", "%"], ["yrs", "Years", "yr"], CALC_INF],
+  swp: [["corpus", "Total money invested", "₹", "your funds today"], ["wd", "Money taken out a month", "₹", "4% a year of your money"], ["wdRise", "Take more every year by", "%", "0 = same amount every year"], ["swpRet", "Expected growth a year", "%"], ["swpYrs", "Years", "yr"], CALC_INF],
+  epf: [["sal", "Monthly salary (basic + DA)", "₹"], ["age", "Your age", "yr"], ["retire", "Retire at", "yr"], ["own", "You put in", "%"], ["rise", "Salary raise a year", "%"], ["epfRate", "EPF interest a year", "%", "the rate for 2025-26"], ["bal", "EPF money today", "₹"], CALC_INF],
+  nps: [["npsBal", "NPS money today", "₹", "your NPS, from settings"], ["npsSip", "You add every month", "₹"], ["npsStepPct", "Raise it every year by", "%", "0 = no raise"], ["npsStepAmt", "Or raise it by an amount", "₹", "added to the monthly amount each year"], ["npsAge", "Your age", "yr"], ["npsRetire", "Retire at", "yr"], ["npsEq", "Part in shares (E)", "%", "the rest in company bonds (C)"],
+    ["npsEqRet", "Growth of shares a year", "%"], ["npsCRet", "Growth of bonds a year", "%"], ["npsAnn", "Part used to buy a pension", "%", "at least 20% since Dec 2025"], ["npsAnnRate", "Pension rate a year", "%"],
+    ["npsEpf", "EPF money added when you retire", "₹", "from the EPF tab"], ["npsWd", "Money taken out a month after retiring", "₹", "in the first year"], ["npsWdRise", "Take more every year by", "%", "to match rising prices"], ["npsSwpRet", "Growth after retiring", "%", "on the cash that stays invested"], CALC_INF],
+  infl: [["infAmt", "Amount", "₹", "your planned monthly spending, from settings"], ["infYrs", "Years from now", "yr", "until you are 60"], CALC_INF],
+  bucket: [["bkCorpus", "Total money", "₹", "your number, from settings"], ["bkWd", "Money taken out a month", "₹", "in the first year"], ["bkRise", "Take more every year by", "%", "to match rising prices"],
+    ["bk1Yrs", "Bucket 1 holds", "yr", "years of spending"], ["bk1Ret", "Bucket 1 growth a year", "%", "liquid or arbitrage funds"], ["bk2Yrs", "Bucket 2 holds", "yr", "the years after that"],
+    ["bk2Ret", "Bucket 2 growth a year", "%", "short-term debt or conservative hybrid funds"], ["bk3Ret", "Bucket 3 growth a year", "%", "share (equity) funds"], CALC_INF]
 };
 function calcDefaults(value) {
   const nps = (CFG.profile || {}).nps || {}, born = /^(\d{4})-(\d{2})$/.exec(nps.born || ""), now = new Date();
@@ -3571,11 +3571,11 @@ function calcSchedule(months, cols, ageAt, from = 0, title = "Year by year, mont
       ms.map((m, k) => '<div class="cs-r cs-m">' + row(mon(y * 12 + k + 1), m) + "</div>").join("") + "</details>";
   }
   return '<details class="csched"><summary>' + title + '</summary><div class="cs-r cs-h"><span></span>' + cols.map(c => "<span>" + c[0] + "</span>").join("") + "</div>" + html +
-    '<p class="sub2" style="margin-top:8px">Tap a year to see its months. ' + [["sum", " for that year or month"], ["last", " at its end"]].map(([k, t]) => { const n = cols.filter(c => c[1] === k).map(c => c[0]);
+    '<p class="sub2" style="margin-top:8px">Tap a year to see each month. ' + [["sum", " for that year or month"], ["last", " at the end of it"]].map(([k, t]) => { const n = cols.filter(c => c[1] === k).map(c => c[0]);
       return n.length ? n.join(" and ") + (n.length > 1 ? " are" : " is") + t : ""; }).filter(Boolean).join("; ") + ".</p></details>";
 }
 function calcResult() {
-  const stepNote = (pct, amt, last, what) => pct || amt ? "Each year the monthly " + what + " goes up" + (pct ? " " + pct + "%" : "") + (pct && amt ? " and then" : "") + (amt ? " by " + cl(amt) : "") + ", reaching " + cl(last) + " a month in the last year. " : "";
+  const stepNote = (pct, amt, last, what) => pct || amt ? "Every year the monthly " + what + " goes up" + (pct ? " by " + pct + "%" : "") + (pct && amt ? " and then" : "") + (amt ? " by " + cl(amt) : "") + ". In the last year it is " + cl(last) + " a month. " : "";
   const v = CALC.v, yr = y => y + " year" + (y === 1 ? "" : "s");
   const tile = (k, val, n) => "<div><div class=\"k\">" + k + '</div><div class="v">' + val + "</div>" + (n ? '<div class="n">' + n + "</div>" : "") + "</div>";
   const bar = parts => { parts = parts.filter(p => p[1] > 0); const t = parts.reduce((s, p) => s + p[1], 0) || 1;
@@ -3585,91 +3585,91 @@ function calcResult() {
   let html;
   if (CALC.tab === "sip") {
     const r = sipCalc(v);
-    html = '<p class="scoreline" style="margin-top:0">In <b>' + yr(v.yrs) + "</b> this could grow to <b>" + cl(r.total) + "</b>. At " + v.inf + "% inflation, that buys what <b>" + cl(r.real) + "</b> buys today.</p>" +
-      '<div class="kgrid">' + tile("Invested amount", cl(r.put), "starting amount plus SIPs" + (v.stepPct || v.stepAmt ? ", stepped up" : "")) + tile("Est. returns", cl(r.gain)) + tile("Total value", cl(r.total)) + tile("In today's money", cl(r.real), "after " + v.inf + "% inflation a year") + "</div>" +
-      realP(v.ret, v.inf, "") + bar([["Invested", r.put, "#a7aaad"], ["Est. returns", r.gain, "#86bc25"]]) +
-      '<p class="sub2" style="margin-top:12px">Same maths as Groww\'s SIP calculator: each SIP goes in at the start of the month and grows at the monthly rate that adds up to the yearly return you set. ' + stepNote(v.stepPct, v.stepAmt, r.lastSip, "SIP") + 'Real markets go up and down, so this is an extrapolation at one steady rate, not a prediction. Tax and fund costs are not included.</p>' +
+    html = '<p class="scoreline" style="margin-top:0">In <b>' + yr(v.yrs) + "</b> your money could become <b>" + cl(r.total) + "</b>. If prices rise " + v.inf + "% a year, that can buy what <b>" + cl(r.real) + "</b> buys today.</p>" +
+      '<div class="kgrid">' + tile("Money you put in", cl(r.put), "start money plus SIPs" + (v.stepPct || v.stepAmt ? ", with yearly raise" : "")) + tile("Expected profit", cl(r.gain)) + tile("Total value", cl(r.total)) + tile("In today's money", cl(r.real), "if prices rise " + v.inf + "% a year") + "</div>" +
+      realP(v.ret, v.inf, "") + bar([["Put in", r.put, "#a7aaad"], ["Expected profit", r.gain, "#86bc25"]]) +
+      '<p class="sub2" style="margin-top:12px">Calculated like Groww\'s SIP calculator: each SIP goes in at the start of the month and grows by a monthly rate that equals your yearly growth. ' + stepNote(v.stepPct, v.stepAmt, r.lastSip, "SIP") + 'Real markets go up and down. This uses one steady rate, so it is not a prediction. Tax and fund fees are not counted.</p>' +
       calcSchedule(r.months, [["Put in", "last"], ["Value", "last"], ["In today's money", "last"]]);
   } else if (CALC.tab === "swp") {
     const r = swpCalc({ ...v, rise: v.wdRise }), last = v.wd * Math.pow(1 + v.wdRise / 100, Math.max(0, Math.ceil(v.swpYrs) - 1)), real = deflate(last, v.inf, v.swpYrs);
     html = '<p class="scoreline" style="margin-top:0">' + (r.empty
-      ? "At " + cl(v.wd) + " a month the money <b>runs out after " + (r.empty >= 12 ? yr(Math.floor(r.empty / 12)) + (r.empty % 12 ? " " + (r.empty % 12) + " month" + (r.empty % 12 === 1 ? "" : "s") : "") : r.empty + " month" + (r.empty === 1 ? "" : "s")) + "</b>, having paid out <b>" + cl(r.out) + "</b>."
-      : "Taking <b>" + cl(v.wd) + "</b> a month" + (v.wdRise ? ", rising " + v.wdRise + "% a year," : "") + " for <b>" + yr(v.swpYrs) + "</b> pays out <b>" + cl(r.out) + "</b> and leaves <b>" + cl(r.final) + "</b> invested.") +
-      " By year " + v.swpYrs + ", " + cl(last) + " a month buys what <b>" + cl(real) + "</b> does today (at " + v.inf + "% inflation).</p>" +
-      '<div class="kgrid">' + tile("Total investment", cl(v.corpus)) + tile("Total withdrawal", cl(r.out)) + tile("Final value", cl(r.final)) + tile("Final value in today's money", cl(r.real), "after " + v.inf + "% inflation a year") + "</div>" +
-      '<div class="kgrid" style="grid-template-columns:1fr 1fr;margin-top:12px">' + tile("Year " + Math.ceil(v.swpYrs) + "'s monthly withdrawal in today's money", cl(real), cl(last) + " then") +
-        tile("To spend like " + cl(v.wd) + " a month today, year " + Math.ceil(v.swpYrs) + " needs", cl(v.wd * Math.pow(1 + v.inf / 100, v.swpYrs)), "a month, at " + v.inf + "% inflation") + "</div>" + realP(v.swpRet, v.inf, "") +
+      ? "If you take " + cl(v.wd) + " a month, the money <b>finishes after " + (r.empty >= 12 ? yr(Math.floor(r.empty / 12)) + (r.empty % 12 ? " " + (r.empty % 12) + " month" + (r.empty % 12 === 1 ? "" : "s") : "") : r.empty + " month" + (r.empty === 1 ? "" : "s")) + "</b>. In that time you get <b>" + cl(r.out) + "</b>."
+      : "If you take <b>" + cl(v.wd) + "</b> a month" + (v.wdRise ? ", " + v.wdRise + "% more every year," : "") + " for <b>" + yr(v.swpYrs) + "</b>, you get <b>" + cl(r.out) + "</b> and <b>" + cl(r.final) + "</b> is still invested.") +
+      " In year " + v.swpYrs + ", " + cl(last) + " a month buys what <b>" + cl(real) + "</b> buys today (prices rising " + v.inf + "% a year).</p>" +
+      '<div class="kgrid">' + tile("Money invested", cl(v.corpus)) + tile("Money you take out", cl(r.out)) + tile("Money left", cl(r.final)) + tile("Money left, in today's money", cl(r.real), "if prices rise " + v.inf + "% a year") + "</div>" +
+      '<div class="kgrid" style="grid-template-columns:1fr 1fr;margin-top:12px">' + tile("Monthly amount in year " + Math.ceil(v.swpYrs) + ", in today's money", cl(real), cl(last) + " at that time") +
+        tile("To spend like " + cl(v.wd) + " a month today, in year " + Math.ceil(v.swpYrs) + " you need", cl(v.wd * Math.pow(1 + v.inf / 100, v.swpYrs)), "a month, if prices rise " + v.inf + "% a year") + "</div>" + realP(v.swpRet, v.inf, "") +
       bar([["Taken out", r.out, "#a7aaad"], ["Left at the end", r.final, "#86bc25"]]) +
-      '<p class="sub2" style="margin-top:12px">Each month the withdrawal comes out first, then the rest earns the monthly rate that adds up to the yearly return you set. Groww divides the yearly rate by 12 instead, so its final value comes out slightly higher. '+ (v.wdRise ? "The withdrawal goes up " + v.wdRise + "% once a year. " : "The withdrawal stays the same every year. ") + 'Tax on what you take out is not included.</p>' +
-      calcSchedule(r.months, [["Taken out", "sum"], ["Returns", "sum"], ["Left", "last"]]);
+      '<p class="sub2" style="margin-top:12px">Each month you take the money first, then the rest grows by a monthly rate that equals your yearly growth. Groww divides the yearly rate by 12, so its result is a bit higher. '+ (v.wdRise ? "The amount you take goes up " + v.wdRise + "% once a year. " : "The amount you take stays the same every year. ") + 'Tax on the money you take out is not counted.</p>' +
+      calcSchedule(r.months, [["Taken out", "sum"], ["Growth", "sum"], ["Left", "last"]]);
   } else if (CALC.tab === "infl") {
     const r = inflCalc(v), y0 = new Date().getFullYear(), then = y0 + r.n, age = v.npsAge;
-    html = !(r.n > 0) ? '<p class="note">Set at least one year.</p>'
-      : '<p class="scoreline" style="margin-top:0">At ' + v.inf + "% inflation, what " + cl(v.infAmt) + " buys today will cost about <b>" + cl(r.future) + "</b> in " + yr(r.n) + " (" + then + "). The other way round, " + cl(v.infAmt) + " in " + then + " buys what <b>" + cl(r.today) + "</b> does today.</p>" +
-      '<div class="kgrid">' + tile("Today", cl(v.infAmt)) + tile("Costs in " + then, cl(r.future), "the same things, " + yr(r.n) + " on") + tile(cl(v.infAmt) + " in " + then + " is worth", cl(r.today), "in today's money") +
-        tile("Prices go up", r.factor.toFixed(2) + "×", "+" + Math.round((r.factor - 1) * 100) + "% in all") + "</div>" +
-      '<p class="sub2" style="margin-top:12px">Each year prices are assumed to rise by the same ' + v.inf + "%" + (v.inf > 0 ? ", so they double about every " + Math.round(Math.log(2) / Math.log(1 + v.inf / 100)) + " years" : "") +
-        ". The RBI aims for 4% within a 2-6% band; what you spend on (school fees, health care) can rise faster or slower than the average. The rate is a guess you can change.</p>" +
-      '<details class="csched"><summary>Year by year</summary><table class="mini"><thead><tr><th>Year</th><th>Costs then</th><th>Worth today</th></tr></thead><tbody>' +
+    html = !(r.n > 0) ? '<p class="note">Enter at least 1 year.</p>'
+      : '<p class="scoreline" style="margin-top:0">If prices rise ' + v.inf + "% a year, things that cost " + cl(v.infAmt) + " today will cost about <b>" + cl(r.future) + "</b> after " + yr(r.n) + " (" + then + "). And " + cl(v.infAmt) + " in " + then + " can only buy what <b>" + cl(r.today) + "</b> buys today.</p>" +
+      '<div class="kgrid">' + tile("Today", cl(v.infAmt)) + tile("Same things in " + then, cl(r.future), "after " + yr(r.n)) + tile(cl(v.infAmt) + " in " + then + " is like", cl(r.today), "today") +
+        tile("Prices become", r.factor.toFixed(2) + " times", "+" + Math.round((r.factor - 1) * 100) + "% in total") + "</div>" +
+      '<p class="sub2" style="margin-top:12px">We assume prices rise the same ' + v.inf + "% every year" + (v.inf > 0 ? ", so they double about every " + Math.round(Math.log(2) / Math.log(1 + v.inf / 100)) + " years" : "") +
+        ". The RBI wants about 4% (between 2% and 6%). Some things you pay for, like school fees or health care, can rise faster or slower. You can change this number.</p>" +
+      '<details class="csched"><summary>Year by year</summary><table class="mini"><thead><tr><th>Year</th><th>Cost then</th><th>Value today</th></tr></thead><tbody>' +
         r.rows.map(([k, a, b]) => "<tr><td>" + (y0 + k) + (age ? ' <span class="sub2">age ' + (age + k) + "</span>" : "") + "</td><td>" + cl(a) + "</td><td>" + cl(b) + "</td></tr>").join("") + "</tbody></table></details>";
   } else if (CALC.tab === "bucket") {
     const r = bucketCalc(v), age = v.npsAge, y0 = new Date().getFullYear(), m = r.empty, most = m ? bucketMax(v) : 0, rate = v.bkCorpus > 0 ? v.bkWd * 12 / v.bkCorpus * 100 : 0, dur = m >= 12 ? yr(Math.floor(m / 12)) + (m % 12 ? " " + (m % 12) + " month" + (m % 12 === 1 ? "" : "s") : "") : m + " month" + (m === 1 ? "" : "s");
-    html = '<p class="scoreline" style="margin-top:0">' + cl(v.bkCorpus) + " in three buckets pays <b>" + cl(v.bkWd) + " a month</b>" + (v.bkRise ? ", rising " + v.bkRise + "% a year," : "") +
-        (m ? " for <b>" + dur + "</b>, until about age " + Math.floor(age + m / 12) + ", paying out " + cl(r.out) + " in all." : " and still has <b>" + cl(r.end) + "</b> left at 100.") +
-        " The first year's withdrawals are " + rate.toFixed(1) + "% of the corpus." + (m ? " To last until 100 with these buckets and returns, start at about <b>" + cl(most) + " a month</b>." : "") + "</p>" +
-      (r.start[2] <= 0 ? '<p class="note">Buckets 1 and 2 take the whole corpus, so nothing is left in equity to grow. The withdrawal is too large for this corpus, or the first two buckets hold too many years.</p>' : "") +
-      '<div class="kgrid">' + tile("Bucket 1: safety", cl(r.start[0]), v.bk1Yrs + " years of withdrawals, in liquid or arbitrage funds") + tile("Bucket 2: stability", cl(r.start[1]), "the next " + v.bk2Yrs + " years, in short-term debt or conservative hybrid funds") +
-        tile("Bucket 3: growth", cl(r.start[2]), "the rest, in equity funds") + tile(cl(v.bkWd) + " a month lasts", m ? dur : "past 100", m ? "to about age " + Math.floor(age + m / 12) : "") + "</div>" +
+    html = '<p class="scoreline" style="margin-top:0">With ' + cl(v.bkCorpus) + " split into 3 buckets, you can take <b>" + cl(v.bkWd) + " a month</b>" + (v.bkRise ? ", " + v.bkRise + "% more every year," : "") +
+        (m ? " for <b>" + dur + "</b>, until about age " + Math.floor(age + m / 12) + ". In total you get " + cl(r.out) + "." : " and still have <b>" + cl(r.end) + "</b> left at age 100.") +
+        " In the first year you take out " + rate.toFixed(1) + "% of your money." + (m ? " To make it last until age 100, start with about <b>" + cl(most) + " a month</b>." : "") + "</p>" +
+      (r.start[2] <= 0 ? '<p class="note">Buckets 1 and 2 need all your money, so nothing is left in shares to grow. You take out too much for this amount, or buckets 1 and 2 hold too many years.</p>' : "") +
+      '<div class="kgrid">' + tile("Bucket 1: safe", cl(r.start[0]), v.bk1Yrs + " years of spending, in liquid or arbitrage funds") + tile("Bucket 2: steady", cl(r.start[1]), "the next " + v.bk2Yrs + " years, in short-term debt or conservative hybrid funds") +
+        tile("Bucket 3: growing", cl(r.start[2]), "the rest, in share (equity) funds") + tile(cl(v.bkWd) + " a month lasts", m ? dur : "past 100", m ? "to about age " + Math.floor(age + m / 12) : "") + "</div>" +
       bar([["Bucket 1", r.start[0], "#a7aaad"], ["Bucket 2", r.start[1], "#5f8a15"], ["Bucket 3", r.start[2], "#86bc25"]]) +
-      '<div class="note" style="margin-top:14px"><b>How to run it</b><ol style="margin:8px 0 0 18px;line-height:1.6">' +
-        "<li>Every month, take " + cl(v.bkWd) + " from bucket 1 (an SWP from the liquid or arbitrage fund)" + (v.bkRise ? ", raising it " + v.bkRise + "% each year" : "") + ".</li>" +
-        "<li>Once a year, top bucket 1 back up to " + v.bk1Yrs + " years of withdrawals with money from bucket 2.</li>" +
-        "<li>Then top bucket 2 back up to the next " + v.bk2Yrs + " years with money from bucket 3 (equity). The table below gives each year's amounts.</li>" +
-        "<li>In a year when equity has fallen, skip step 3 and let bucket 2 carry you; catch up once equity recovers. Not having to sell equity in a crash is the point of the buckets.</li></ol></div>" +
-      '<p class="sub2" style="margin-top:12px">Each bucket is assumed to earn its own steady return, so every year here is a good year for equity and step 4 never comes up; real markets will make you use it. ' +
-        "The returns are guesses you can change. Tax on what you move and withdraw is not included.</p>" +
-      '<details class="csched"><summary>Year by year: what to move</summary><div class="scroll"><table class="mini"><thead><tr><th>Year</th><th>Withdrawal a month</th><th>Move 2 → 1</th><th>Move 3 → 2</th><th>Bucket 1</th><th>Bucket 2</th><th>Bucket 3</th></tr></thead><tbody>' +
+      '<div class="note" style="margin-top:14px"><b>How to do it</b><ol style="margin:8px 0 0 18px;line-height:1.6">' +
+        "<li>Every month, take " + cl(v.bkWd) + " from bucket 1 (set up an SWP from the liquid or arbitrage fund)" + (v.bkRise ? ", and take " + v.bkRise + "% more each year" : "") + ".</li>" +
+        "<li>Once a year, fill bucket 1 again to " + v.bk1Yrs + " years of spending, using money from bucket 2.</li>" +
+        "<li>Then fill bucket 2 again to the next " + v.bk2Yrs + " years, using money from bucket 3 (shares). The table below shows how much each year.</li>" +
+        "<li>If shares have fallen that year, skip step 3 and live from bucket 2. Fill it later when shares come back. The point of 3 buckets is that you do not have to sell shares when prices crash.</li></ol></div>" +
+      '<p class="sub2" style="margin-top:12px">We assume each bucket grows at the same rate every year. So here shares never fall and step 4 is never needed. In real life you will need it. ' +
+        "The growth numbers are guesses you can change. Tax is not counted.</p>" +
+      '<details class="csched"><summary>Year by year: how much to move</summary><div class="scroll"><table class="mini"><thead><tr><th>Year</th><th>Take a month</th><th>Move 2 → 1</th><th>Move 3 → 2</th><th>Bucket 1</th><th>Bucket 2</th><th>Bucket 3</th></tr></thead><tbody>' +
         r.rows.map(q => "<tr><td>" + (y0 + q.y) + ' <span class="sub2">age ' + (age + q.y) + "</span></td><td>" + cl(q.wd) + "</td><td>" + (q.to1 ? cl(q.to1) : "—") + "</td><td>" + (q.to2 ? cl(q.to2) : "—") + "</td><td>" + cl(q.b1) + "</td><td>" + cl(q.b2) + "</td><td>" + cl(q.b3) + "</td></tr>").join("") +
-        '</tbody></table></div><p class="sub2" style="margin-top:8px">The moves happen at the start of each year; the buckets are what is left at its end.</p></details>';
+        '</tbody></table></div><p class="sub2" style="margin-top:8px">You move money at the start of each year. The buckets show what is left at the end of the year.</p></details>';
   } else if (CALC.tab === "nps") {
     const r = npsCalc(v), fund = ((CFG.profile || {}).nps || {}).fund, pc = x => +x.toFixed(2);
-    html = !(r.yrs > 0) ? '<p class="note">Set a retirement age above your age.</p>'
-      : '<p class="scoreline" style="margin-top:0">By <b>' + v.npsRetire + "</b> (" + yr(r.yrs) + " from now) your NPS could grow to <b>" + cl(r.total) + "</b>. You could take <b>" + cl(r.lump) + "</b> as cash and use " + cl(r.ann) +
-        " to buy a pension of about <b>" + cl(r.pension) + " a month</b>. At " + v.inf + "% inflation, that pension buys what <b>" + cl(r.pensionReal) + "</b> buys today.</p>" +
-      '<div class="kgrid">' + tile("Amount invested", cl(r.put), "balance today plus contributions") + tile("At retirement", cl(r.total), cl(r.real) + " in today's money") +
-        tile("Cash you can take", cl(r.lump), pc(100 - v.npsAnn) + "% of the pot") + tile("Pension a month", cl(r.pension), "from " + pc(v.npsAnn) + "% of the pot at " + pc(v.npsAnnRate) + "% a year") + "</div>" +
-      realP(pc(r.rate), v.inf, " (your blended NPS return)") + bar([["Balance today", v.npsBal, "#6b7075"], ["Contributions", r.put - v.npsBal, "#a7aaad"], ["Est. returns", r.gain, "#86bc25"]]) +
-      '<p class="sub2" style="margin-top:12px">Same maths as ICICI Bank\'s NPS calculator: each contribution goes in at the start of the month, and the yearly return is split evenly over the 12 months. ' + stepNote(v.npsStepPct, v.npsStepAmt, r.lastSip, "contribution") +
-      pc(v.npsEq) + "% equity (E) and " + pc(100 - v.npsEq) + "% corporate bonds (C)" + (fund ? " with " + esc(fund) : "") + " gives a blended " + pc(r.rate) + "% a year, assumed to hold until you retire. PFRDA has recently changed how much equity is allowed after 50, so check your own scheme's rule. " +
-      "Since December 2025, when most savers leave NPS at 60 at least 20% of the pot must buy a pension (an annuity) and the rest can be taken as cash; smaller pots have their own rules. The pension shown is a fixed amount that does not rise with inflation. " +
-      "Real markets go up and down, so this is an extrapolation at one steady rate, not a prediction. Tax and fund costs are not included.</p>" +
-      calcSchedule(r.months, [["Put in", "sum"], ["Returns", "sum"], ["Value", "last"]], v.npsAge);
+    html = !(r.yrs > 0) ? '<p class="note">Retirement age must be higher than your age.</p>'
+      : '<p class="scoreline" style="margin-top:0">At age <b>' + v.npsRetire + "</b> (after " + yr(r.yrs) + ") your NPS could become <b>" + cl(r.total) + "</b>. You could take <b>" + cl(r.lump) + "</b> as cash. With " + cl(r.ann) +
+        " you buy a pension of about <b>" + cl(r.pension) + " a month</b>. If prices rise " + v.inf + "% a year, that pension can buy what <b>" + cl(r.pensionReal) + "</b> buys today.</p>" +
+      '<div class="kgrid">' + tile("Money you put in", cl(r.put), "today's money in NPS plus what you add") + tile("When you retire", cl(r.total), cl(r.real) + " in today's money") +
+        tile("Cash you can take", cl(r.lump), pc(100 - v.npsAnn) + "% of the total") + tile("Pension a month", cl(r.pension), "from " + pc(v.npsAnn) + "% of the total at " + pc(v.npsAnnRate) + "% a year") + "</div>" +
+      realP(pc(r.rate), v.inf, " (your NPS mix)") + bar([["NPS today", v.npsBal, "#6b7075"], ["You add", r.put - v.npsBal, "#a7aaad"], ["Expected profit", r.gain, "#86bc25"]]) +
+      '<p class="sub2" style="margin-top:12px">Calculated like ICICI Bank\'s NPS calculator: the money you add goes in at the start of each month, and the yearly growth is split over 12 months. ' + stepNote(v.npsStepPct, v.npsStepAmt, r.lastSip, "amount you add") +
+      pc(v.npsEq) + "% in shares (E) and " + pc(100 - v.npsEq) + "% in company bonds (C)" + (fund ? " with " + esc(fund) : "") + " gives about " + pc(r.rate) + "% a year. We assume this until you retire. The NPS rules for shares after age 50 changed recently, so please check your own plan. " +
+      "Since December 2025, most people who leave NPS at 60 must use at least 20% of the total to buy a pension (annuity). They can take the rest as cash. Small amounts have other rules. The pension stays the same every month. It does not rise with prices. " +
+      "Real markets go up and down. This uses one steady rate, so it is not a prediction. Tax and fees are not counted.</p>" +
+      calcSchedule(r.months, [["Put in", "sum"], ["Growth", "sum"], ["Value", "last"]], v.npsAge);
     if (r.yrs > 0) {
       const a = npsPlan(v, r), at = m => Math.floor(v.npsRetire + m / 12), dur = m => (m >= 12 ? yr(Math.floor(m / 12)) : "") + (m % 12 ? (m >= 12 ? " " : "") + (m % 12) + " month" + (m % 12 === 1 ? "" : "s") : "");
       const runs = a.swp.empty, late = !runs || at(runs) >= 85;
-      html += '<h3 style="margin:26px 0 10px">After ' + v.npsRetire + ": live off the cash, buy the pension later</h3>" +
-        '<p class="scoreline" style="margin-top:0">' + cl(r.lump) + " of cash" + (v.npsEpf > 0 ? " plus " + cl(v.npsEpf) + " of EPF" : "") + " kept invested at " + pc(v.npsSwpRet) + "% a year pays <b>" + cl(v.npsWd) + " a month</b>" + (v.npsWdRise ? ", rising " + pc(v.npsWdRise) + "% a year," : "") + " " +
-        (!runs ? "and still has <b>" + cl(a.swp.final) + "</b> left at 100." : "for <b>" + dur(runs) + "</b>, until about age " + at(runs) + ".") + " Meanwhile the " + cl(r.ann) + " pension share stays in NPS at " + pc(r.rate) + "% a year" +
-        (late ? "; NPS lets you put off buying the pension only until 85, so it is bought then" : "") + ": at " + at(a.buy) + " it has grown to <b>" + cl(a.annPot) + "</b> and buys a pension of about <b>" + cl(a.pension) + " a month</b> for life, which buys what " + cl(a.pensionReal) + " does today.</p>" +
+      html += '<h3 style="margin:26px 0 10px">After ' + v.npsRetire + ": spend the cash first, buy the pension later</h3>" +
+        '<p class="scoreline" style="margin-top:0">' + cl(r.lump) + " of NPS cash" + (v.npsEpf > 0 ? " plus " + cl(v.npsEpf) + " of EPF" : "") + " stays invested and grows " + pc(v.npsSwpRet) + "% a year. You take <b>" + cl(v.npsWd) + " a month</b>" + (v.npsWdRise ? ", " + pc(v.npsWdRise) + "% more every year," : "") + " " +
+        (!runs ? "and you still have <b>" + cl(a.swp.final) + "</b> at age 100." : "and it lasts <b>" + dur(runs) + "</b>, until about age " + at(runs) + ".") + " In that time the " + cl(r.ann) + " pension part stays in NPS and grows " + pc(r.rate) + "% a year" +
+        (late ? " (NPS only lets you wait until age 85 to buy the pension)" : "") + ". At age " + at(a.buy) + " it is <b>" + cl(a.annPot) + "</b> and gives a pension of about <b>" + cl(a.pension) + " a month</b> for life. That can buy what " + cl(a.pensionReal) + " buys today.</p>" +
         '<div class="kgrid">' + tile("Invested at " + v.npsRetire, cl(a.pot), "NPS cash" + (v.npsEpf > 0 ? " + EPF" : "")) + tile(cl(v.npsWd) + " a month lasts", runs ? dur(runs) : "past 100", runs ? "to about age " + at(runs) : "") +
-          tile("Pension pot at " + at(a.buy), cl(a.annPot), "from " + cl(r.ann) + " at " + v.npsRetire) + tile("Pension a month from " + at(a.buy), cl(a.pension), cl(a.pensionReal) + " in today's money") + "</div>" +
-        '<div class="kgrid" style="grid-template-columns:1fr 1fr;margin-top:12px">' + tile(cl(v.npsWd) + " a month at " + v.npsRetire + ", in today's money", cl(a.wdReal), "a month: what it would buy now, at " + v.inf + "% inflation") +
-          tile("To spend like " + cl(v.npsWd) + " a month today, at " + v.npsRetire + " you need", cl(v.npsWd * Math.pow(1 + v.inf / 100, r.yrs)), "a month, after " + yr(r.yrs) + " of " + v.inf + "% inflation; type it in the withdrawal box to plan on it") + "</div>" +
+          tile("Pension money at " + at(a.buy), cl(a.annPot), "was " + cl(r.ann) + " at " + v.npsRetire) + tile("Monthly pension from " + at(a.buy), cl(a.pension), cl(a.pensionReal) + " in today's money") + "</div>" +
+        '<div class="kgrid" style="grid-template-columns:1fr 1fr;margin-top:12px">' + tile(cl(v.npsWd) + " a month at " + v.npsRetire + ", in today's money", cl(a.wdReal), "a month: what it could buy today, if prices rise " + v.inf + "% a year") +
+          tile("To spend like " + cl(v.npsWd) + " a month today, at " + v.npsRetire + " you need", cl(v.npsWd * Math.pow(1 + v.inf / 100, r.yrs)), "a month, after " + yr(r.yrs) + " of " + v.inf + "% price rise. Type this in the box above to plan with it") + "</div>" +
         realP(pc(v.npsSwpRet), v.inf, " after retiring") +
-        (v.npsWdRise ? '<p class="sub2" style="margin-top:12px">The withdrawal starts at ' + cl(v.npsWd) + " a month and goes up " + pc(v.npsWdRise) + "% once a year, reaching " + cl(a.lastWd) + " a month in " + (runs ? "its last year" : "the year you turn 100") + ". "
-          : '<p class="sub2" style="margin-top:12px">The withdrawal stays the same every month, so it buys less as prices rise. ') +
-        "Each month the withdrawal comes out first, then the rest earns the monthly rate that adds up to the yearly return you set, as on the SWP tab. The pension share is assumed to keep your equity/bond mix and its return until the pension is bought; " +
-        "under PFRDA's December 2025 rules, as reported, that can wait until 85. Annuity rates change and are usually higher when you buy older; " + pc(v.npsAnnRate) + "% is used here. The EPF amount is the EPF tab's balance at retirement unless you type your own; fill in your EPF details there. Tax on withdrawals is not included.</p>" +
-        calcSchedule(a.swp.months, [["Taken out", "sum"], ["Returns", "sum"], ["Left", "last"]], v.npsRetire, r.yrs * 12, "After " + v.npsRetire + ", year by year");
+        (v.npsWdRise ? '<p class="sub2" style="margin-top:12px">You start by taking ' + cl(v.npsWd) + " a month. It goes up " + pc(v.npsWdRise) + "% once a year, and is " + cl(a.lastWd) + " a month in " + (runs ? "the last year" : "the year you are 100") + ". "
+          : '<p class="sub2" style="margin-top:12px">You take the same amount every month, so it buys less as prices rise. ') +
+        "Each month you take the money first, then the rest grows, like on the SWP tab. We assume the pension part keeps the same mix and growth until you buy the pension. " +
+        "As reported, the December 2025 rules let you wait until age 85. Pension rates change, and are usually higher when you are older. We use " + pc(v.npsAnnRate) + "%. The EPF amount comes from the EPF tab unless you type your own, so add your EPF details there. Tax is not counted.</p>" +
+        calcSchedule(a.swp.months, [["Taken out", "sum"], ["Growth", "sum"], ["Left", "last"]], v.npsRetire, r.yrs * 12, "After " + v.npsRetire + ", year by year");
     }
   } else {
     const r = epfCalc(v);
-    html = !(r.yrs > 0) ? '<p class="note">Set a retirement age above your age.</p>'
-      : '<p class="scoreline" style="margin-top:0">You will have about <b>' + cl(r.bal) + "</b> by the time you retire at " + v.retire + " (" + yr(r.yrs) + " from now). At " + v.inf + "% inflation, that buys what <b>" + cl(r.real) + "</b> buys today.</p>" +
-      '<div class="kgrid">' + tile("Your contributions", cl(r.own)) + tile("Employer's contributions", cl(r.er), "to EPF; the pension share is left out") + tile("Interest earned", cl(r.intr)) + tile("At retirement", cl(r.bal), cl(r.real) + " in today's money") + "</div>" +
-      realP(v.epfRate, v.inf, " of EPF interest") + bar([["Balance today", v.bal, "#6b7075"], ["You", r.own, "#a7aaad"], ["Employer", r.er, "#5f8a15"], ["Interest", r.intr, "#86bc25"]]) +
-      '<p class="sub2" style="margin-top:12px">Assumes your employer pays 12% of your full salary. Of that, 8.33% of up to ₹15,000 (at most ₹1,250 a month) goes to the pension scheme (EPS), not to EPF. Interest is worked out on each month\'s balance and added once a year, as EPFO does. 8.25% is the rate set for 2025-26; later years\' rates are not known yet.</p>' +
-      calcSchedule(r.months, [["Paid in", "sum"], ["Interest", "sum"], ["Balance", "last"]], v.age);
+    html = !(r.yrs > 0) ? '<p class="note">Retirement age must be higher than your age.</p>'
+      : '<p class="scoreline" style="margin-top:0">When you retire at ' + v.retire + " (after " + yr(r.yrs) + ") you will have about <b>" + cl(r.bal) + "</b>. If prices rise " + v.inf + "% a year, that can buy what <b>" + cl(r.real) + "</b> buys today.</p>" +
+      '<div class="kgrid">' + tile("You put in", cl(r.own)) + tile("Your company puts in", cl(r.er), "into EPF; the pension part is not counted") + tile("Interest you earn", cl(r.intr)) + tile("When you retire", cl(r.bal), cl(r.real) + " in today's money") + "</div>" +
+      realP(v.epfRate, v.inf, " of EPF interest") + bar([["EPF today", v.bal, "#6b7075"], ["You", r.own, "#a7aaad"], ["Company", r.er, "#5f8a15"], ["Interest", r.intr, "#86bc25"]]) +
+      '<p class="sub2" style="margin-top:12px">We assume your company pays 12% of your full salary. From that, 8.33% of up to ₹15,000 (at most ₹1,250 a month) goes to the pension scheme (EPS), not to EPF. Interest is calculated every month and added once a year, like EPFO does. 8.25% is the rate for 2025-26. Rates for later years are not known yet.</p>' +
+      calcSchedule(r.months, [["Paid in", "sum"], ["Interest", "sum"], ["Total", "last"]], v.age);
   }
   const o = $("calcOut"), was = [...o.querySelectorAll("details.csched")].map(d => [d.open, [...d.querySelectorAll("details.cy[open]")].map(x => x.dataset.y)]);
   o.innerHTML = html;

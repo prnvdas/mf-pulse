@@ -29,13 +29,13 @@ UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, 
 ARCHIVE = "https://archives.nseindia.com/content/indices/ind_close_all_{d}.csv"
 # canonical name -> (label for people, kind, names it has had in NSE's files over the years)
 INDICES = {
-    "Nifty 50": ("Large caps (Nifty 50)", ["nifty 50", "s&p cnx nifty"]),
-    "Nifty Next 50": ("Large caps, next 50", ["nifty next 50", "cnx nifty junior"]),
-    "Nifty LargeMidcap 250": ("Large + midcaps (Nifty LargeMidcap 250)", ["nifty largemidcap 250"]),
-    "Nifty Midcap 100": ("Midcaps (Nifty Midcap 100)", ["nifty midcap 100", "cnx midcap"]),
-    "Nifty Midcap 150": ("Midcaps (Nifty Midcap 150)", ["nifty midcap 150"]),
-    "Nifty Smallcap 100": ("Small caps (Nifty Smallcap 100)", ["nifty smallcap 100", "cnx smallcap"]),
-    "Nifty Smallcap 250": ("Small caps (Nifty Smallcap 250)", ["nifty smallcap 250"]),
+    "Nifty 50": ("Big companies (Nifty 50)", ["nifty 50", "s&p cnx nifty"]),
+    "Nifty Next 50": ("Big companies, next 50", ["nifty next 50", "cnx nifty junior"]),
+    "Nifty LargeMidcap 250": ("Big + medium companies (Nifty LargeMidcap 250)", ["nifty largemidcap 250"]),
+    "Nifty Midcap 100": ("Medium companies (Nifty Midcap 100)", ["nifty midcap 100", "cnx midcap"]),
+    "Nifty Midcap 150": ("Medium companies (Nifty Midcap 150)", ["nifty midcap 150"]),
+    "Nifty Smallcap 100": ("Small companies (Nifty Smallcap 100)", ["nifty smallcap 100", "cnx smallcap"]),
+    "Nifty Smallcap 250": ("Small companies (Nifty Smallcap 250)", ["nifty smallcap 250"]),
     "Nifty 500": ("Whole market (Nifty 500)", ["nifty 500", "cnx 500"]),
 }
 ALIAS = {a: c for c, (_, al) in INDICES.items() for a in al}
@@ -181,7 +181,7 @@ def valuation_backtest(hist: dict) -> dict | None:
                         "worst_1y": round(min(r12), 1), "best_1y": round(max(r12), 1), "worst_3y": round(min(r36), 1),
                         "positive_1y_pct": round(100 * sum(1 for v in r12 if v > 0) / len(r12))})
     return {"index": "Nifty 50", "from": dates[0][:7], "to": dates[-1][:7], "buckets": out,
-            "note": "Price returns only (no dividends). Windows overlap and cover just one market cycle, so read this as a tendency, not a rule."} if out else None
+            "note": "Only price changes are counted (no dividends). The periods overlap and cover only one full up-and-down cycle, so this shows a habit of the market, not a rule."} if out else None
 
 
 # ------------------------------------------------------------------------------------- mood

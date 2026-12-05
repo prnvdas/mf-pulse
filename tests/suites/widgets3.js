@@ -113,7 +113,7 @@ const { chromium } = require('playwright'); let n=0,fail=0; const ok=(c,name,d)=
   ok(/live/i.test(await p.$eval('#eyebrow',x=>x.textContent))&&(await p.$eval('#pnl',x=>x.textContent))!=='—','a fresh estimate shows normally'); ok(/%/.test(await p.$eval('#orbPct',x=>x.textContent))&&/(up|down) today/i.test(await p.$eval('#orbWord',x=>x.textContent)),'live day: the dial shows the estimate'); ok(await p.$$eval('#orbFunds .fb',x=>x.length)>=2&&await p.$$eval('#dialBox svg line',x=>x.length)>=1,'live day: fund bars and a dial needle'); await ctx.close();}
  // valuation back-test: plain English up front, the technical table folded away
  {const {p,ctx,errs}=await page(); const t=await p.$eval('#valBody',e=>e.innerText);
-  ok(/bottom line/i.test(t)&&/a typical next year/i.test(t)&&/the worst next year/i.test(t),'backtest plain summary',t.slice(-500)); ok(await p.$eval('#valBody details',e=>!e.open),'full numbers folded away');
+  ok(/in short:/i.test(t)&&/a usual next year/i.test(t)&&/the worst next year/i.test(t),'backtest plain summary',t.slice(-500)); ok(await p.$eval('#valBody details',e=>!e.open),'full numbers folded away');
   ok(!errs.length&&!/NaN|undefined|\[object/.test(t),'backtest clean',errs[0]); await ctx.close();}
  for (const fn of [j=>{j.valuation_backtest={buckets:[{bucket:'x'},null]};return j;},j=>{j.valuation_backtest={buckets:[]};return j;},j=>{j.valuation_backtest={buckets:[{bucket:'Cheapest third',median_1y:null,worst_1y:'a'}],note:5};return j;}]) {const {p,ctx,errs}=await page({mood:fn});
   ok(!errs.length&&!/NaN|undefined|\[object/.test(await p.evaluate(()=>document.body.innerText)),'backtest hostile data',errs[0]); await ctx.close();}
@@ -159,11 +159,11 @@ const { chromium } = require('playwright'); let n=0,fail=0; const ok=(c,name,d)=
   ok(/lead fund manager changed/i.test(await p.$eval('#changesBody',e=>e.innerText))&&/something changed/i.test(await p.$eval('#changesBody',e=>e.innerText)),'a recent change is shown and flagged'); ok(!errs.length,'changes errs',errs[0]); await ctx.close();}
  // bull or bear? section: reads the trend file, says what it is, and survives broken data
  {const {p,ctx,errs}=await page(); const t=await p.$eval('#trendWrap',e=>e.hidden?'':e.innerText);
-  ok(/bull or bear/i.test(t)&&/tentative view/i.test(t)&&/\d of 9/.test(t)&&/what a year can look like/i.test(t)&&/not so far/i.test(t)&&/typical bull run/i.test(t)&&/typical bear market/i.test(t)&&/not a forecast/i.test(t)&&/what would turn it bullish/i.test(t),'trend dashboard reads',t.slice(0,240));
+  ok(/bull or bear/i.test(t)&&/our view \(not certain\)/i.test(t)&&/\d of 9/.test(t)&&/next year could look like/i.test(t)&&/so far, no/i.test(t)&&/usual bull run/i.test(t)&&/usual bear market/i.test(t)&&/not a prediction/i.test(t)&&/make it look good again/i.test(t),'trend dashboard reads',t.slice(0,240));
   ok(await p.$$eval('#trendBody svg path',a=>a.length)>=1&&await p.$$eval('#trendBody .trtiles>div',a=>a.length)>=3,'trend chart and case tiles draw');
-  ok(/are company profits growing/i.test(t)&&/\+5\.1%/.test(t)&&/slower than usual: 62% of the months since 2016/.test(t)&&/not really/i.test(t),'earnings card reads',t.slice(-500));
+  ok(/are company profits growing/i.test(t)&&/\+5\.1%/.test(t)&&/slower than usual: 62% of months since 2016/.test(t)&&/not really/i.test(t),'earnings card reads',t.slice(-500));
   ok(/Nifty 50<\/b>: \+15\.3% vs \+7\.5%/.test(await p.$eval('#trendBody',e=>e.innerHTML))&&/about 8 to 13 separate years/.test(await p.$eval('#trendBody',e=>e.innerHTML)),'earnings evidence is folded in');
-  ok(/Axis Small Cap[\s\S]*Nifty Smallcap 250[\s\S]*−4\.8%[\s\S]*Nifty LargeMidcap 250[\s\S]*Nifty 500/.test(t)&&/same: not really/i.test(t),'earnings of each fund\'s benchmark',t.slice(-900));
+  ok(/Axis Small Cap[\s\S]*Nifty Smallcap 250[\s\S]*−4\.8%[\s\S]*Nifty LargeMidcap 250[\s\S]*Nifty 500/.test(t)&&/same for all \d groups: not really/i.test(t),'earnings of each fund\'s benchmark',t.slice(-900));
   ok(/200-day average/.test(t)&&/\(\d\d,\d{3}\)/.test(t),'trend names the level to watch'); ok(!errs.length&&!/NaN|undefined|\[object/.test(t),'trend clean',errs[0]); await (await p.$('#trendWrap')).screenshot({path:'trend.png'}); await ctx.close();}
  // a data file that never arrives (a stalled phone connection) must not hold the page up; the copy from the last visit is used instead
  {const ctx=await b.newContext({viewport:{width:390,height:800}});const errs=[];

@@ -20,7 +20,7 @@
   "valuation": [
     {
       "index": "Nifty 50",
-      "label": "Large caps (Nifty 50)",
+      "label": "Big companies (Nifty 50)",
       "pe": 20.9,
       "pb": 3.15,
       "div_yield": 1.33,
@@ -39,7 +39,7 @@
     },
     {
       "index": "Nifty LargeMidcap 250",
-      "label": "Large + midcaps (Nifty LargeMidcap 250)",
+      "label": "Big + medium companies (Nifty LargeMidcap 250)",
       "pe": 23.4,
       "pb": 3.54,
       "div_yield": 1.13,
@@ -60,7 +60,7 @@
     },
     {
       "index": "Nifty Midcap 150",
-      "label": "Midcaps (Nifty Midcap 150)",
+      "label": "Medium companies (Nifty Midcap 150)",
       "pe": 28.2,
       "pb": 3.98,
       "div_yield": 0.92,
@@ -79,7 +79,7 @@
     },
     {
       "index": "Nifty Smallcap 250",
-      "label": "Small caps (Nifty Smallcap 250)",
+      "label": "Small companies (Nifty Smallcap 250)",
       "pe": 32.6,
       "pb": 3.48,
       "div_yield": 0.74,
@@ -157,7 +157,7 @@
         "positive_1y_pct": 75
       }
     ],
-    "note": "Price returns only (no dividends). Windows overlap and cover just one market cycle, so read this as a tendency, not a rule."
+    "note": "Only price changes are counted (no dividends). The periods overlap and cover only one full up-and-down cycle, so this shows a habit of the market, not a rule."
   },
   "note": "Valuation is relative to each index's own history since 2012; the mood index is Tickertape's."
 }

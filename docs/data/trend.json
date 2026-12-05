@@ -21,43 +21,43 @@
     },
     {
       "k": "cross",
-      "label": "50-day average above the 200-day",
+      "label": "50-day average above the 200-day average",
       "state": "bear",
       "value": "no"
     },
     {
       "k": "rising200",
-      "label": "200-day average rising",
+      "label": "200-day average going up",
       "state": "bear",
       "value": "-0.1% in a month"
     },
     {
       "k": "mom12",
-      "label": "Higher than a year ago",
+      "label": "Higher than one year ago",
       "state": "bear",
       "value": "-1.2%"
     },
     {
       "k": "mom3",
-      "label": "Higher than three months ago",
+      "label": "Higher than 3 months ago",
       "state": "bull",
       "value": "+6.5%"
     },
     {
       "k": "rsi",
-      "label": "Momentum (RSI) above 50",
+      "label": "Recent buying strength (RSI) above 50",
       "state": "bull",
       "value": "61"
     },
     {
       "k": "macd",
-      "label": "MACD above its signal line",
+      "label": "Short-term price push (MACD) is up",
       "state": "bear",
       "value": "no"
     },
     {
       "k": "high",
-      "label": "Within 10% of the 52-week high",
+      "label": "Within 10% of the highest price in 1 year",
       "state": "bull",
       "value": "-2.6%"
     },
@@ -220,26 +220,26 @@
   ],
   "view": {
     "label": "Undecided",
-    "text": "The signals disagree, so there is no clear bull or bear market yet. A direction is confirmed when the price moves clearly above or below its 200-day average."
+    "text": "The signs do not agree, so we cannot say if it is going up or down. It becomes clearer when the price moves well above or below its 200-day average."
   },
   "signposts": [
     {
-      "text": "Price back above its 200-day average",
+      "text": "Price goes back above its 200-day average",
       "level": 24005,
       "done": true
     },
     {
-      "text": "50-day average moves above the 200-day",
+      "text": "50-day average goes above the 200-day average",
       "level": null,
       "done": false
     },
     {
-      "text": "Higher than a year ago",
+      "text": "Higher than one year ago",
       "level": 25960,
       "done": false
     },
     {
-      "text": "Back within 10% of the 52-week high",
+      "text": "Back to within 10% of the highest price in 1 year",
       "level": 23696,
       "done": true
     }

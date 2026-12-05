@@ -695,11 +695,11 @@
     <div id="advBody"></div>
   </section>
   <section id="valWrap" hidden>
-    <h2>Market mood and valuation <span id="valNote"></span></h2>
+    <h2>Market mood: are shares cheap or costly? <span id="valNote"></span></h2>
     <div id="valBody"></div>
   </section>
   <section id="trendWrap" hidden>
-    <h2>Bull or bear? <span id="trendNote"></span></h2>
+    <h2>Bull or bear: is the market going up or down? <span id="trendNote"></span></h2>
     <div id="trendBody"></div>
   </section>
   <section id="amfiWrap" hidden>
@@ -1987,38 +1987,38 @@ function renderValuation() {
       '<div class="zl"><span style="width:30%">Extreme fear</span><span style="width:20%">Fear</span><span style="width:20%">Greed</span><span style="width:30%;text-align:right">Extreme greed</span></div></div>' +
       '<div class="mtrend"><span>Today <b>' + Math.round(M.value) + " · " + esc(M.zone) + "</b></span>" + (M.day_ago != null ? "<span>Yesterday <b>" + Math.round(M.day_ago) + "</b></span>" : "") + (M.week_ago != null ? "<span>Last week <b>" + Math.round(M.week_ago) + "</b></span>" : "") +
       (M.month_ago != null ? "<span>Last month <b>" + Math.round(M.month_ago) + "</b></span>" : "") + (M.year_ago != null ? "<span>Last year <b>" + Math.round(M.year_ago) + "</b></span>" : "") + "</div>" +
-      '<p class="rr-v" style="margin-top:10px">The Market Mood Index measures how nervous or confident investors are, from 0 (extreme fear) to 100 (extreme greed). ' +
-      (M.nifty && M.long_avg ? "The Nifty is at " + M.nifty.toLocaleString("en-IN") + ", " + Math.abs(M.vs_long_avg_pct).toFixed(1) + "% " + (M.vs_long_avg_pct < 0 ? "below" : "above") + " its longer-term average" + (M.vix ? ", and the India VIX (the market's fear gauge) is " + M.vix : "") + ". " : "") +
-      "A common rule of thumb is to be a little braver when others are fearful and a little more careful when others are greedy. It is a tendency, not a prediction.</p>";
+      '<p class="rr-v" style="margin-top:10px">The Market Mood Index shows how scared or confident investors are, from 0 (very scared) to 100 (very greedy). ' +
+      (M.nifty && M.long_avg ? "The Nifty is at " + M.nifty.toLocaleString("en-IN") + ", " + Math.abs(M.vs_long_avg_pct).toFixed(1) + "% " + (M.vs_long_avg_pct < 0 ? "below" : "above") + " its long-term average" + (M.vix ? ". The India VIX (a number for market fear) is " + M.vix : "") + ". " : "") +
+      "A simple rule: be a bit braver when others are scared, and a bit more careful when others are greedy. This often works, but not always.</p>";
   }
   if (V.length) {
     const cls = vd => vd === "Cheap" ? "cheap" : vd === "Below average" ? "below" : vd === "Fair" ? "fair" : vd === "Above average" ? "above" : "exp";
-    h += '<div class="rr-sub">Is each part of the market cheap or expensive? (compared with its own past)</div><div class="scroll"><table><thead><tr><th>Part of the market</th><th>P/E now</th><th>Typical (10 yrs)</th><th>Where it sits in its own range</th><th>Verdict</th></tr></thead><tbody>' +
+    h += '<div class="rr-sub">Is each part of the market cheap or costly? (compared with its own past)</div><div class="scroll"><table><thead><tr><th>Part of the market</th><th>P/E now</th><th>Usual (10 years)</th><th>Compared with its past</th><th>Result</th></tr></thead><tbody>' +
       V.map(r => "<tr" + ((r.mine || []).length ? ' class="mine"' : "") + "><td>" + esc(r.label) + ((r.mine || []).length ? '<br><span class="sub2">your fund: ' + esc(r.mine.map(n => n.replace(" Direct Growth", "").replace(" Fund", "")).join(", ")) + "</span>" : "") + "</td><td><b>" + r.pe + "</b></td><td>" + r.median_pe + " <span class=\"sub2\">(" + (r.premium_pct >= 0 ? "+" : "−") + Math.abs(r.premium_pct) + "%)</span></td>" +
-        '<td style="text-align:left"><span class="pbar" title="cheapest on the left, dearest on the right"><i style="left:' + r.score_pct + '%"></i></span> <span class="sub2">cheaper than ' + (100 - r.score_pct) + "% of the past</span></td>" +
+        '<td style="text-align:left"><span class="pbar" title="cheapest on the left, costliest on the right"><i style="left:' + r.score_pct + '%"></i></span> <span class="sub2">cheaper than ' + (100 - r.score_pct) + "% of past months</span></td>" +
         '<td><span class="vchip ' + cls(r.verdict) + '">' + esc(r.verdict) + "</span></td></tr>").join("") + "</tbody></table></div>" +
-      '<p class="sub2" style="margin:8px 0 0">P/E is the price you pay for each ₹1 of company profit. "Where it sits" ranks today against the last 5 and 10 years of the same index (history from NSE, one reading a month). Highlighted rows are the benchmarks of your funds.</p>';
+      '<p class="sub2" style="margin:8px 0 0">P/E is the price you pay for each ₹1 of company profit. "Compared with its past" looks at the last 5 and 10 years of the same index (numbers from NSE, one per month). Highlighted rows are the groups your funds are compared with.</p>';
   }
   if (B && (B.buckets || []).length) {
     // plain version: what you would typically have got in the next year, and how bad the worst year was, by how the market looked
     const find = k => B.buckets.find(x => x && String(x.bucket).indexOf(k) === 0), cheap = find("Cheap"), mid = find("Middle"), dear = find("Dear");
-    const label = { Cheap: "Cheap", Middle: "In the middle", Dear: "Expensive" };
+    const label = { Cheap: "Cheap", Middle: "In the middle", Dear: "Costly" };
     const row = (k, b) => b && num(b.median_1y) && num(b.worst_1y) ? "<tr><td>" + label[k] + '</td><td class="' + (b.median_1y >= 0 ? "pos" : "neg") + '">' + pcs(b.median_1y, 0) + '</td><td class="' + (b.worst_1y >= 0 ? "pos" : "neg") + '">' + pcs(b.worst_1y, 0) + "</td></tr>" : "";
     const rows = row("Cheap", cheap) + row("Middle", mid) + row("Dear", dear);
     let bottom = "";
     if (cheap && dear && num(cheap.median_1y) && num(dear.median_1y) && num(cheap.worst_1y) && num(dear.worst_1y)) {
       const same = Math.abs(cheap.median_1y - dear.median_1y) < 2.5;
-      bottom = "<b>Bottom line:</b> " + (same ? "it made almost no difference to the typical return (" + pcs(cheap.median_1y, 0) + " after cheap times, " + pcs(dear.median_1y, 0) + " after expensive ones)"
-        : "the typical return was " + pcs(cheap.median_1y, 0) + " after cheap times and " + pcs(dear.median_1y, 0) + " after expensive ones") +
-        (dear.worst_1y < cheap.worst_1y - 5 ? ", but the worst year was much worse after expensive times (" + pcs(dear.worst_1y, 0) + " against " + pcs(cheap.worst_1y, 0) + "). So treat \"expensive\" as a sign a fall could hurt more, not as a signal to stay out." : ". So don't use cheap or expensive to time your investing.");
+      bottom = "<b>In short:</b> " + (same ? "the usual return was almost the same (" + pcs(cheap.median_1y, 0) + " after cheap times, " + pcs(dear.median_1y, 0) + " after costly times)"
+        : "the usual return was " + pcs(cheap.median_1y, 0) + " after cheap times and " + pcs(dear.median_1y, 0) + " after costly times") +
+        (dear.worst_1y < cheap.worst_1y - 5 ? ". But the worst year was much worse after costly times (" + pcs(dear.worst_1y, 0) + " against " + pcs(cheap.worst_1y, 0) + "). So \"costly\" means a fall could hurt more. It does not mean you should stop investing." : ". So do not use cheap or costly to choose when to invest.");
     }
-    if (rows) h += '<div class="rr-sub">Does buying when the market is cheap really pay? A look back at the Nifty 50</div>' +
-      '<p class="rr-v" style="margin-top:0">If you had put money in when the Nifty 50 looked cheap, ordinary or expensive compared with its own history, here is what the next 12 months turned out to be:</p>' +
-      '<table class="mini"><thead><tr><th>When it looked</th><th>A typical next year</th><th>The worst next year</th></tr></thead><tbody>' + rows + "</tbody></table>" +
+    if (rows) h += '<div class="rr-sub">Is it really better to buy when shares are cheap? A look at the Nifty 50 in the past</div>' +
+      '<p class="rr-v" style="margin-top:0">If you had invested when the Nifty 50 looked cheap, normal or costly compared with its past, this is what happened in the next 12 months:</p>' +
+      '<table class="mini"><thead><tr><th>When it looked</th><th>A usual next year</th><th>The worst next year</th></tr></thead><tbody>' + rows + "</tbody></table>" +
       (bottom ? '<p class="rr-v" style="margin-top:12px">' + bottom + "</p>" : "") +
-      '<details><summary>The full numbers</summary><div class="scroll"><table><thead><tr><th>When the Nifty 50 looked…</th><th>Months</th><th>Median next 1 year</th><th>Median next 3 years (a year)</th><th>Worst next 1 year</th><th>Ended positive</th></tr></thead><tbody>' +
-      B.buckets.map(b => "<tr><td>" + esc(String(b.bucket).replace("Cheapest third", "cheap against its own past").replace("Dearest third", "dear against its own past").replace("Middle third", "in the middle")) + "</td><td>" + esc(b.months) + "</td><td>" + pcs(b.median_1y) + "</td><td>" + pcs(b.median_3y) + '</td><td class="' + (b.worst_1y < 0 ? "neg" : "") + '">' + pcs(b.worst_1y) + "</td><td>" + esc(b.positive_1y_pct) + "%</td></tr>").join("") + "</tbody></table></div>" +
-      '<p class="sub2" style="margin:8px 0 0">' + esc(B.note) + " It covers only one market cycle, so read it as a tendency, not a rule.</p></details>";
+      '<details><summary>All the numbers</summary><div class="scroll"><table><thead><tr><th>When the Nifty 50 looked…</th><th>Months</th><th>Usual next 1 year</th><th>Usual next 3 years (per year)</th><th>Worst next 1 year</th><th>Years with profit</th></tr></thead><tbody>' +
+      B.buckets.map(b => "<tr><td>" + esc(String(b.bucket).replace("Cheapest third", "cheap compared with its past").replace("Dearest third", "costly compared with its past").replace("Middle third", "in the middle")) + "</td><td>" + esc(b.months) + "</td><td>" + pcs(b.median_1y) + "</td><td>" + pcs(b.median_3y) + '</td><td class="' + (b.worst_1y < 0 ? "neg" : "") + '">' + pcs(b.worst_1y) + "</td><td>" + esc(b.positive_1y_pct) + "%</td></tr>").join("") + "</tbody></table></div>" +
+      '<p class="sub2" style="margin:8px 0 0">' + esc(B.note) + "</p></details>";
   }
   $("valBody").innerHTML = h;
 }
@@ -2027,26 +2027,26 @@ function renderAdvisor() {
   const A = ADVISOR, wrap = $("advWrap");
   if (!A || !A.headline) { wrap.hidden = true; return; }
   wrap.hidden = false;
-  $("advNote").textContent = "a quick read of today's market data";
+  $("advNote").textContent = "a short answer from today's market numbers";
   const arr = x => Array.isArray(x) ? x : [];
   const li = a => '<ul class="advlist">' + arr(a).map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
   const sc = A.score || {}, sg1 = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1);
   const quick = arr(A.quick).length ? A.quick : arr(A.do_today).slice(0, 3);
 
   // at a glance: the verdict, a few signal chips, three short lines
-  let h = '<div class="advbox ' + esc(A.stance_key) + '"><div class="st">My read today</div><div class="hl2" style="margin-bottom:0">' + esc(A.stance) + "</div></div>" +
+  let h = '<div class="advbox ' + esc(A.stance_key) + '"><div class="st">Our view today</div><div class="hl2" style="margin-bottom:0">' + esc(A.stance) + "</div></div>" +
     '<div class="chips2">' + arr(A.chips).filter(c => c && typeof c === "object").map(c => '<span class="chip3 ' + (c.effect === "+" ? "p" : c.effect === "-" ? "m" : "e") + '"><span>' + (c.effect === "+" ? "▲" : c.effect === "-" ? "▼" : "●") + "</span> " + esc(c.label) + ": <b>" + esc(c.value) + "</b></span>").join("") + "</div>" +
     li(quick);
 
   // everything else, on demand
-  let more = '<div class="sc" style="margin-bottom:6px">How I got there: market mood ' + sg1(sc.mood || 0) + " · valuation of what you hold " + sg1(sc.valuation || 0) + " · trend " + sg1(sc.trend || 0) + " = " + sg1(sc.total || 0) + " (above +1 leans to buying, below −1 leans to caution)</div>";
+  let more = '<div class="sc" style="margin-bottom:6px">How we got this: market mood ' + sg1(sc.mood || 0) + " · how cheap your funds are " + sg1(sc.valuation || 0) + " · direction " + sg1(sc.trend || 0) + " = " + sg1(sc.total || 0) + " (above +1 means buying looks good, below −1 means be careful)</div>";
   more += '<div class="rr-sub">What to do, in full</div>' + li(A.do_today);
-  more += '<div class="rr-sub">Why</div>' + arr(A.reasons).filter(r => r && typeof r === "object").map(r => '<div class="reason"><div class="rt">' + esc(r.title) + '<span class="rv ' + (r.effect === "+" ? "p" : r.effect === "-" ? "m" : "e") + '">' + (r.effect === "+" ? "▲ favours investing · " : r.effect === "-" ? "▼ argues for caution · " : "") + esc(r.value) + "</span></div><div>" + esc(r.text) + "</div></div>").join("");
+  more += '<div class="rr-sub">Why</div>' + arr(A.reasons).filter(r => r && typeof r === "object").map(r => '<div class="reason"><div class="rt">' + esc(r.title) + '<span class="rv ' + (r.effect === "+" ? "p" : r.effect === "-" ? "m" : "e") + '">' + (r.effect === "+" ? "▲ good for investing · " : r.effect === "-" ? "▼ be careful · " : "") + esc(r.value) + "</span></div><div>" + esc(r.text) + "</div></div>").join("");
   if (arr(A.if_you_sell).length) more += '<div class="rr-sub">If you are thinking of selling</div>' + li(A.if_you_sell);
-  if (arr(A.watch).length) more += '<div class="rr-sub">What would change my view</div>' + li(A.watch);
+  if (arr(A.watch).length) more += '<div class="rr-sub">What would change our view</div>' + li(A.watch);
   if (A.evidence) more += '<div class="hv" style="margin-top:18px">' + esc(A.evidence) + "</div>";
-  h += '<details class="advmore"><summary>Show the full reasoning</summary>' + more + "</details>" +
-    '<p class="sub2" style="margin:12px 0 0">' + esc(A.disclaimer || "Educational analysis of public data, not personal investment advice.") + "</p>";
+  h += '<details class="advmore"><summary>Show all the reasons</summary>' + more + "</details>" +
+    '<p class="sub2" style="margin:12px 0 0">' + esc(A.disclaimer || "General information from public data. Not personal investment advice.") + "</p>";
   $("advBody").innerHTML = h;
 }
 
@@ -4061,46 +4061,46 @@ function renderTrend() {
   const tone = { strong: "c-green", up: "c-green", mixed: "", down: "c-amber", weak: "c-red", bear: "c-red" }[code] || "";
   const pos = { bear: 0, weak: 0, down: 1, mixed: 2, up: 3, strong: 4 }[code], since = esc(String(H.since || "").slice(0, 4));
   const kpi = (k, v, n, cls) => '<div><div class="k">' + k + '</div><div class="v ' + (cls || "") + '">' + v + '</div><div class="n">' + n + "</div></div>";
-  const kpis = '<div class="kgrid">' + kpi("Nifty vs its 52-week high", sg(dd, 1), dd <= -20 ? "a bear market" : dd <= -10 ? "a correction" : "close to the high", dd < -10 ? "c-red" : "") +
-    kpi("Signals pointing up", bulls + " of " + of, "trend and momentum checks", bulls * 2 >= of ? "c-green" : "c-red") +
-    kpi("A typical bull run", num(B.median_gain_pct) ? sg(B.median_gain_pct) : "—", num(B.median_months) ? "over about " + B.median_months + " months · " + B.n + " since " + since : "", "c-green") +
-    kpi("A typical bear market", num(R.median_fall_pct) ? sg(R.median_fall_pct) : "—", num(R.median_months) ? "over about " + R.median_months + " months · " + R.n + " since " + since : "", "c-red") + "</div>";
+  const kpis = '<div class="kgrid">' + kpi("Nifty vs its highest in 1 year", sg(dd, 1), dd <= -20 ? "a bear market (big fall)" : dd <= -10 ? "a medium fall" : "close to the top", dd < -10 ? "c-red" : "") +
+    kpi("Signs pointing up", bulls + " of " + of, "checks of price direction", bulls * 2 >= of ? "c-green" : "c-red") +
+    kpi("A usual bull run (long rise)", num(B.median_gain_pct) ? sg(B.median_gain_pct) : "—", num(B.median_months) ? "in about " + B.median_months + " months · " + B.n + " times since " + since : "", "c-green") +
+    kpi("A usual bear market (big fall)", num(R.median_fall_pct) ? sg(R.median_fall_pct) : "—", num(R.median_months) ? "in about " + R.median_months + " months · " + R.n + " times since " + since : "", "c-red") + "</div>";
   const labels = ["Bear", "Down", "Mixed", "Up", "Strong"];
-  const verdict = '<div class="trcard"><div class="trk">Tentative view</div><div class="trbig ' + tone + '">' + esc(String(V.label || T.regime.label || "")) + "</div>" +
+  const verdict = '<div class="trcard"><div class="trk">Our view (not certain)</div><div class="trbig ' + tone + '">' + esc(String(V.label || T.regime.label || "")) + "</div>" +
     (pos != null ? '<div class="trmeter"><i style="left:' + (pos * 20 + 10) + '%"></i></div><div class="trlab">' + labels.map(x => "<span>" + x + "</span>").join("") + "</div>" : "") +
     "<p>" + esc(String(V.text || "")) + "</p>" +
-    (E ? '<p class="trnote">Do these signals tell what the next year brings? <b>Not so far.</b> Since ' + esc(String(E.since).slice(0, 4)) + ", the Nifty's typical next 12 months were " + sg(E.up.median) + " after clearly bullish readings and " + sg(E.down.median) + " after clearly weak ones. Read this as a description of the trend, not a forecast.</p>" : "") +
-    (Array.isArray(T.signposts) && T.signposts.length ? '<div class="trk" style="margin-top:16px">What would turn it bullish</div><ul class="trsp">' + T.signposts.filter(x => isObj(x) && typeof x.text === "string").map(x =>
+    (E ? '<p class="trnote">Can these signs tell what next year brings? <b>So far, no.</b> Since ' + esc(String(E.since).slice(0, 4)) + ", after clearly good signs the Nifty usually changed " + sg(E.up.median) + " in the next 12 months, and after clearly weak signs " + sg(E.down.median) + ". So this only describes today. It does not predict.</p>" : "") +
+    (Array.isArray(T.signposts) && T.signposts.length ? '<div class="trk" style="margin-top:16px">What would make it look good again</div><ul class="trsp">' + T.signposts.filter(x => isObj(x) && typeof x.text === "string").map(x =>
       '<li class="' + (x.done ? "done" : "") + '"><b>' + (x.done ? "✓" : "○") + "</b><span>" + esc(x.text) + (num(x.level) ? " <em>(" + pts(x.level) + ")</em>" : "") + "</span></li>").join("") + "</ul>" : "") + "</div>";
-  const fan = '<div class="trcard"><div class="trk">What a year can look like from here</div>' + trendChart(T, S, P) +
-    (S ? '<div class="trtiles"><div class="hi"><small>Good year (1 in 10)</small><b>' + pts(S.level_p90 || T.level * (1 + S.p90 / 100)) + "</b><span>" + sg(S.p90) + "</span></div>" +
+  const fan = '<div class="trcard"><div class="trk">What the next year could look like</div>' + trendChart(T, S, P) +
+    (S ? '<div class="trtiles"><div class="hi"><small>A good year (1 in 10)</small><b>' + pts(S.level_p90 || T.level * (1 + S.p90 / 100)) + "</b><span>" + sg(S.p90) + "</span></div>" +
       '<div class="mid"><small>Middle year</small><b>' + pts(T.level * (1 + S.p50 / 100)) + "</b><span>" + sg(S.p50) + "</span></div>" +
-      '<div class="lo"><small>Bad year (1 in 10)</small><b>' + pts(S.level_p10 || T.level * (1 + S.p10 / 100)) + "</b><span>" + sg(S.p10) + "</span></div>" +
-      (P ? '<div class="pace"><small>Last 3 years\' pace</small><b>' + pts(P.level_12m) + "</b><span>" + sg(P.annual_pct, 1) + "</span></div>" : "") + "</div>" +
-      '<p class="sub2">Every 12-month stretch since ' + esc(String(S.since).slice(0, 4)) + " (2008 crash included), applied to today's level: " + S.up_pct + "% ended higher and the worst fell " + sg(S.worst) + ". That period suited Indian shares, so a weaker year is possible. A range from history, not a forecast.</p>"
-      : (P ? '<p class="scoreline">If the last ' + P.years + " years' pace simply continued, the Nifty would be near <b>" + pts(P.level_12m) + "</b> in a year (" + sg(P.annual_pct, 1) + ").</p>" : "")) + "</div>";
+      '<div class="lo"><small>A bad year (1 in 10)</small><b>' + pts(S.level_p10 || T.level * (1 + S.p10 / 100)) + "</b><span>" + sg(S.p10) + "</span></div>" +
+      (P ? '<div class="pace"><small>Same speed as last 3 years</small><b>' + pts(P.level_12m) + "</b><span>" + sg(P.annual_pct, 1) + "</span></div>" : "") + "</div>" +
+      '<p class="sub2">We took every 12-month period since ' + esc(String(S.since).slice(0, 4)) + " (including the 2008 crash) and applied it to today: " + S.up_pct + "% ended higher, and the worst one fell " + sg(S.worst) + ". Those years were good for Indian shares, so next year could be weaker. This is a range from the past, not a prediction.</p>"
+      : (P ? '<p class="scoreline">If the Nifty keeps growing at the same speed as the last ' + P.years + " years, it would be near <b>" + pts(P.level_12m) + "</b> in a year (" + sg(P.annual_pct, 1) + ").</p>" : "")) + "</div>";
   const okE = e => isObj(e) && ["growth_pct", "median_pct", "slower_than_pct", "months"].every(k => num(e[k])) && [e.low, e.high].every(x => isObj(x) && num(x.median) && num(x.months)) && /^\d{4}-\d{2}$/.test(String(e.since));
   const Q = okE(T.earnings) ? T.earnings : null, QF = (Array.isArray(T.earnings_funds) ? T.earnings_funds : []).filter(e => okE(e) && typeof e.fund === "string" && typeof e.index === "string");
   let earn = "";
   if (Q) {
     const slow = Q.growth_pct < Q.median_pct, gap = e => e.high.median - e.low.median, yr = esc(Q.since.slice(0, 4));
-    const ans = e => gap(e) >= 3 ? "A little." : gap(e) <= -3 ? "Not really." : "Not clearly.";
+    const ans = e => gap(e) >= 3 ? "A little." : gap(e) <= -3 ? "Not really." : "It is not clear.";
     const evid = (name, e) => "<b>" + esc(name) + "</b>: " + sg(e.low.median, 1) + " vs " + sg(e.high.median, 1) + ' <span class="sub2">(' + e.low.months + " and " + e.high.months + " months, since " + esc(e.since.slice(0, 4)) + ")</span>";
     const ms = [Q.months].concat(QF.map(e => e.months)), lo = Math.round(Math.min(...ms) / 12), hi = Math.round(Math.max(...ms) / 12);
     const same = QF.length > 1 && QF.every(e => ans(e) === ans(QF[0]));
     earn = '<div class="trcard" style="margin-top:16px"><div class="trk">Are company profits growing?</div><div class="trbig ' + (slow ? "c-amber" : "c-green") + '">' + sg(Q.growth_pct, 1) + "</div>" +
-      "<p>Profits of the Nifty 50 companies over the last 12 months, " + (slow ? "slower than usual: " + (100 - Q.slower_than_pct) + "% of the months since " + yr + " were faster." : "faster than usual: " + Q.slower_than_pct + "% of the months since " + yr + " were slower.") +
-      (QF.length ? "" : " Does it point to a bull run? <b>" + ans(Q) + "</b>") + "</p>" +
-      (QF.length ? '<table style="margin-top:12px"><thead><tr><th>Your fund follows</th><th>Profits, 12 months</th><th>Usual</th></tr></thead><tbody>' +
+      "<p>This is how much the profits of the Nifty 50 companies grew in the last 12 months. It is " + (slow ? "slower than usual: " + (100 - Q.slower_than_pct) + "% of months since " + yr + " were faster." : "faster than usual: " + Q.slower_than_pct + "% of months since " + yr + " were slower.") +
+      (QF.length ? "" : " Does this mean a long rise is coming? <b>" + ans(Q) + "</b>") + "</p>" +
+      (QF.length ? '<table style="margin-top:12px"><thead><tr><th>Your fund is compared with</th><th>Profit growth, 12 months</th><th>Usual</th></tr></thead><tbody>' +
         QF.map(e => "<tr><td>" + esc(shortName(e.fund)) + '<br><span class="sub2">' + esc(e.index) + '</span></td><td class="' + (e.growth_pct < e.median_pct ? "c-amber" : "c-green") + '"><b>' + sg(e.growth_pct, 1) + "</b></td><td>" + sg(e.median_pct, 1) + "</td></tr>").join("") + "</tbody></table>" +
-        "<p>Do these profits point to a bull run? " + (same ? "For all " + QF.length + " of these indices the answer was the same: <b>" + ans(QF[0]).toLowerCase() + "</b>" : "The past is mixed across them: <b>no single answer</b>") + "</p>" : "") +
-      '<details><summary>What the past shows</summary><p class="trnote">The index\'s typical next 12 months after the slowest-growth third of months, versus after the fastest third:<br>' +
-      [evid("Nifty 50", Q)].concat(QF.map(e => evid(e.index, e))).join("<br>") + "<br>The stretches overlap, so each is only about " + (lo === hi ? lo : lo + " to " + hi) + " separate years of evidence. " +
-      "Profits are the last 12 months' reported profits, worked out from NSE's index P/E, and change as results come in. Since March 2021 NSE counts subsidiaries' profits too (before, only each company's own), so the 12 months that compare across that switch are left out, as are a few impossible readings in NSE's file. Read this as how companies are doing, not a forecast.</p></details></div>";
+        "<p>Do these profits mean a long rise is coming? " + (same ? "In the past, the answer was the same for all " + QF.length + " groups: <b>" + ans(QF[0]).toLowerCase() + "</b>" : "In the past it was different for each group: <b>no single answer</b>") + "</p>" : "") +
+      '<details><summary>What happened in the past</summary><p class="trnote">How much each index usually changed in the next 12 months: first after the months with the slowest profit growth, then after the fastest:<br>' +
+      [evid("Nifty 50", Q)].concat(QF.map(e => evid(e.index, e))).join("<br>") + "<br>These periods overlap, so each is only about " + (lo === hi ? lo : lo + " to " + hi) + " separate years of data. " +
+      "Profits are what companies reported for the last 12 months, calculated from NSE's index P/E. They change when new results come. Since March 2021 NSE also counts the profits of a company's child companies (before, only its own), so we leave out the 12 months that mix the old and new way, and a few wrong numbers in NSE's file. This shows how companies are doing. It does not predict.</p></details></div>";
   }
-  $("trendNote").textContent = "Nifty 50 · " + dmon(T.as_of) + " · an extrapolation of the past, not a forecast";
+  $("trendNote").textContent = "Nifty 50 · " + dmon(T.as_of) + " · based on the past, not a prediction";
   $("trendBody").innerHTML = kpis + '<div class="trdash">' + verdict + fan + "</div>" + earn +
-    '<details><summary>The ' + of + ' signals behind this</summary><div class="chips2">' + sigs.map(x => '<span class="chip3"><i class="dotc ' + ({ bull: "g", bear: "xf" }[x.state] || "") + '"></i>' + esc(x.label) + " <b>" + esc(String(x.value == null ? "" : x.value)) + "</b></span>").join("") + "</div></details>";
+    '<details><summary>The ' + of + ' signs behind this</summary><div class="chips2">' + sigs.map(x => '<span class="chip3"><i class="dotc ' + ({ bull: "g", bear: "xf" }[x.state] || "") + '"></i>' + esc(x.label) + " <b>" + esc(String(x.value == null ? "" : x.value)) + "</b></span>").join("") + "</div></details>";
 }
 
 // The picture: the last three years of the Nifty, then a cone to twelve months ahead (good / middle / bad year from history) and the pace line's end point

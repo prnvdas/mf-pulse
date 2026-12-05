@@ -233,24 +233,24 @@ def tentative_view(code: str, dd: float, hist: dict) -> dict:
     """What the trend looks like right now, in plain words. A description, not a forecast: the page says so next to the evidence."""
     bear_m = (hist.get("bear") or {}).get("median_months")
     if code == "bear":
-        return {"label": "Bear market", "text": "Prices are 20% or more below their high." + (f" Past bear markets took about {bear_m} months from top to bottom." if bear_m else "")}
+        return {"label": "Bear market", "text": "Prices are 20% or more below their top." + (f" Past bear markets took about {bear_m} months to go from top to bottom." if bear_m else "")}
     if code == "strong":
-        return {"label": "Strong uptrend", "text": "The market is rising and almost every signal agrees: bull-run conditions. Falls of 10% along the way are normal, even in a bull run."}
+        return {"label": "Strong uptrend", "text": "The market is going up and almost every sign agrees. It looks like a long rise. Even then, falls of 10% on the way are normal."}
     if code == "up":
-        return {"label": "Healthy uptrend", "text": "More signals point up than down: conditions look like a bull run, though a pullback can come at any time."}
+        return {"label": "Healthy uptrend", "text": "More signs point up than down. It looks like a rise, but prices can fall at any time."}
     if code == "mixed":
-        return {"label": "Undecided", "text": "The signals disagree, so there is no clear bull or bear market yet. A direction is confirmed when the price moves clearly above or below its 200-day average."}
-    return {"label": "Weak, but not a bear market" if dd > -0.20 else "Weak", "text": "Prices are below their long-term average and more signals point down than up. A bear market needs a fall of 20% from the high; this is smaller than that."}
+        return {"label": "Undecided", "text": "The signs do not agree, so we cannot say if it is going up or down. It becomes clearer when the price moves well above or below its 200-day average."}
+    return {"label": "Weak, but not a bear market" if dd > -0.20 else "Weak", "text": "Prices are below their long-term average, and more signs point down than up. A bear market means a fall of 20% from the top. This fall is smaller."}
 
 
 def signposts(last: pd.Series) -> list[dict]:
     """What would turn the picture bullish, as plain ticks."""
     hi = float(last["c"] / (1 + last["dd"]))
     return [
-        {"text": "Price back above its 200-day average", "level": round(float(last["ma200"])), "done": bool(last["c"] > last["ma200"])},
-        {"text": "50-day average moves above the 200-day", "level": None, "done": bool(last["ma50"] > last["ma200"])},
-        {"text": "Higher than a year ago", "level": round(float(last["c"] / (1 + last["r12"]))) if pd.notna(last["r12"]) else None, "done": bool(last["r12"] > 0)},
-        {"text": "Back within 10% of the 52-week high", "level": round(hi * 0.9), "done": bool(last["dd"] >= -0.10)},
+        {"text": "Price goes back above its 200-day average", "level": round(float(last["ma200"])), "done": bool(last["c"] > last["ma200"])},
+        {"text": "50-day average goes above the 200-day average", "level": None, "done": bool(last["ma50"] > last["ma200"])},
+        {"text": "Higher than one year ago", "level": round(float(last["c"] / (1 + last["r12"]))) if pd.notna(last["r12"]) else None, "done": bool(last["r12"] > 0)},
+        {"text": "Back to within 10% of the highest price in 1 year", "level": round(hi * 0.9), "done": bool(last["dd"] >= -0.10)},
     ]
 
 
@@ -276,13 +276,13 @@ def build(nifty: pd.Series, n500: pd.Series | None, valuation: dict | None = Non
     sig = lambda k, lab, val: {"k": k, "label": lab, "state": {1: "bull", -1: "bear", 0: "neutral"}[int(last["s_" + k])], "value": val}
     signals = [
         sig("above200", "Price above its 200-day average", f"{pct(last['c'] / last['ma200'] - 1):+.1f}%"),
-        sig("cross", "50-day average above the 200-day", "yes" if last["ma50"] > last["ma200"] else "no"),
-        sig("rising200", "200-day average rising", f"{pct(last['slope']):+.1f}% in a month"),
-        sig("mom12", "Higher than a year ago", f"{pct(last['r12']):+.1f}%"),
-        sig("mom3", "Higher than three months ago", f"{pct(last['r3']):+.1f}%"),
-        sig("rsi", "Momentum (RSI) above 50", f"{last['rsi']:.0f}"),
-        sig("macd", "MACD above its signal line", "yes" if last["macd"] > 0 else "no"),
-        sig("high", "Within 10% of the 52-week high", f"{pct(last['dd']):+.1f}%"),
+        sig("cross", "50-day average above the 200-day average", "yes" if last["ma50"] > last["ma200"] else "no"),
+        sig("rising200", "200-day average going up", f"{pct(last['slope']):+.1f}% in a month"),
+        sig("mom12", "Higher than one year ago", f"{pct(last['r12']):+.1f}%"),
+        sig("mom3", "Higher than 3 months ago", f"{pct(last['r3']):+.1f}%"),
+        sig("rsi", "Recent buying strength (RSI) above 50", f"{last['rsi']:.0f}"),
+        sig("macd", "Short-term price push (MACD) is up", "yes" if last["macd"] > 0 else "no"),
+        sig("high", "Within 10% of the highest price in 1 year", f"{pct(last['dd']):+.1f}%"),
     ]
     if n5_above is not None:
         signals.append({"k": "n500", "label": "Nifty 500 above its 200-day average", "state": "bull" if n5_above else "bear", "value": "yes" if n5_above else "no"})

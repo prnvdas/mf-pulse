@@ -71,52 +71,52 @@ def main() -> None:
 
     total = m_score + v_score + t_score
     if total >= 2.5:
-        key, stance = "buy", "A good time to invest more, in stages"
+        key, stance = "buy", "A good time to invest more, a little at a time"
     elif total >= 1.0:
-        key, stance = "lean_buy", "Lean towards investing more, in stages"
+        key, stance = "lean_buy", "You can invest a bit more, a little at a time"
     elif total > -1.0:
-        key, stance = "hold", "Hold and keep your SIPs running"
+        key, stance = "hold", "Do not sell. Keep your SIPs going"
     elif total > -2.5:
-        key, stance = "hold_no_add", "Hold; skip lump sums for now"
+        key, stance = "hold_no_add", "Do not sell. Do not add big one-time amounts now"
     else:
-        key, stance = "trim", "Be cautious: consider booking some profit in stages"
+        key, stance = "trim", "Be careful: you could take some profit, a little at a time"
     headline = {
-        "buy": "Don't sell. Keep your SIPs going and, if you have spare cash, invest it in three or four instalments over the next couple of months.",
-        "lean_buy": "Don't sell. Keep your SIPs going and, if you have spare cash, invest it in three or four instalments rather than all at once.",
-        "hold": "Nothing to do today. Keep your SIPs running and leave your holdings alone.",
-        "hold_no_add": "Keep your SIPs running, but don't add lump sums right now.",
-        "trim": "Markets look stretched. Keep your SIPs, avoid lump sums, and consider booking some profit in stages if you need money in the next few years.",
+        "buy": "Do not sell. Keep your SIPs going. If you have extra money, invest it in 3 or 4 parts over the next 2 months.",
+        "lean_buy": "Do not sell. Keep your SIPs going. If you have extra money, invest it in 3 or 4 parts, not all at once.",
+        "hold": "You do not need to do anything today. Keep your SIPs going and do not sell.",
+        "hold_no_add": "Keep your SIPs going, but do not add a big one-time amount now.",
+        "trim": "Shares look costly. Keep your SIPs, do not add big amounts, and if you need money in the next few years, you could take some profit in parts.",
     }[key]
 
     # ---- reasons, each with its number
     reasons = []
     if mv is not None:
-        extra = f" It was {mood['month_ago']:.0f} a month ago and {mood['year_ago']:.0f} a year ago." if mood.get("month_ago") is not None and mood.get("year_ago") is not None else ""
+        extra = f" One month ago it was {mood['month_ago']:.0f}. One year ago it was {mood['year_ago']:.0f}." if mood.get("month_ago") is not None and mood.get("year_ago") is not None else ""
         reasons.append({"key": "mood", "title": "Market mood", "value": f"{mv:.0f} · {mood['zone']}", "effect": "+" if m_score > 0 else "-" if m_score < 0 else "=",
-                        "text": f"The Market Mood Index ({mood['source'].split(' (')[0]}) reads {mv:.0f} of 100: {mood['zone'].lower()}.{extra} Investors often get most nervous near market lows and most confident near highs, so fear is usually the better time to invest and greed the time to be careful. That is a tendency, not a promise."})
+                        "text": f"The Market Mood Index ({mood['source'].split(' (')[0]}) is {mv:.0f} out of 100: {mood['zone'].lower()}.{extra} People are often most scared when prices are low, and most confident when prices are high. So fear is usually a better time to invest, and greed is a time to be careful. This often happens, but not always."})
     for f, r, v in sorted(fund_rows, key=lambda x: -x[2]):
         reasons.append({"key": "val_" + f["id"], "title": f"{r['label'].split(' (')[0]} · your {f['name'].split(' Fund')[0].replace(' Direct Growth', '')}",
                         "value": f"P/E {r['pe']} · {r['verdict'].lower()}", "effect": "+" if r["score_pct"] < 35 else "-" if r["score_pct"] > 65 else "=",
-                        "text": f"Its benchmark trades at a P/E of {r['pe']}, against a typical {r['median_pe']} over the last ten years ({'a discount' if r['premium_pct'] < 0 else 'a premium'} of {abs(r['premium_pct']):.0f}%). Only {r['pct_10y']}% of the last ten years were cheaper, and {r['pct_5y']}% of the last five. Verdict: {r['verdict'].lower()}."})
+                        "text": f"The group of shares this fund is compared with has a P/E of {r['pe']} now. In the last 10 years it was usually {r['median_pe']}. So it is {abs(r['premium_pct']):.0f}% {'cheaper' if r['premium_pct'] < 0 else 'costlier'} than usual. It was cheaper than today only {r['pct_10y']}% of the time in the last 10 years, and {r['pct_5y']}% of the time in the last 5 years. Result: {r['verdict'].lower()}."})
     if vs_long is not None:
-        reasons.append({"key": "trend", "title": "Trend", "value": f"Nifty {vs_long:+.1f}% vs its long average", "effect": "-" if t_score < 0 else "+" if t_score > 0 else "=",
-                        "text": f"The Nifty ({mood.get('nifty'):,.0f}) is {abs(vs_long):.1f}% {'below' if vs_long < 0 else 'above'} its longer-term average ({mood.get('long_avg'):,})"
-                                + (f" and {abs(vs_short):.1f}% {'below' if vs_short < 0 else 'above'} its shorter-term one" if vs_short is not None else "")
-                                + (". Prices are still falling, so cheap can get cheaper: this is why new money should go in over weeks, not on one day." if t_score < 0 else ".")})
+        reasons.append({"key": "trend", "title": "Direction", "value": f"Nifty {vs_long:+.1f}% vs its long average", "effect": "-" if t_score < 0 else "+" if t_score > 0 else "=",
+                        "text": f"The Nifty ({mood.get('nifty'):,.0f}) is {abs(vs_long):.1f}% {'below' if vs_long < 0 else 'above'} its long-term average ({mood.get('long_avg'):,})"
+                                + (f" and {abs(vs_short):.1f}% {'below' if vs_short < 0 else 'above'} its short-term average" if vs_short is not None else "")
+                                + (". Prices are still falling, so they can get even cheaper. That is why new money should go in slowly over some weeks, not in one day." if t_score < 0 else ".")})
     if flows.get("fii") is not None or flows.get("dii") is not None:
         fii, dii = flows.get("fii"), flows.get("dii")
-        bits = [f"foreign investors {'sold' if fii < 0 else 'bought'} {lakh(abs(fii) * 1e7)}" if fii is not None else None, f"domestic funds {'sold' if dii < 0 else 'bought'} {lakh(abs(dii) * 1e7)}" if dii is not None else None]
+        bits = [f"foreign investors {'sold' if fii < 0 else 'bought'} {lakh(abs(fii) * 1e7)}" if fii is not None else None, f"big Indian investors {'sold' if dii < 0 else 'bought'} {lakh(abs(dii) * 1e7)}" if dii is not None else None]
         reasons.append({"key": "flows", "title": "Who is buying and selling", "value": " · ".join(b for b in bits if b), "effect": "=",
-                        "text": "On the last session " + " while ".join(b for b in bits if b) + ". Heavy foreign selling is a big part of why the market is under pressure; domestic buyers have been absorbing it. This explains the mood, it does not tell you what happens next."})
+                        "text": "On the last market day, " + " and ".join(b for b in bits if b) + ". When foreign investors sell a lot, prices often feel pressure, and Indian investors may buy those shares. This helps explain the mood. It does not tell you what happens next."})
     dd = (risk.get("risk") or {}).get("current_drawdown_pct")
     if dd is not None:
         worst = (risk.get("risk") or {}).get("max_drawdown_pct")
-        reasons.append({"key": "you", "title": "Your portfolio", "value": f"{dd:+.1f}% from its peak", "effect": "=",
-                        "text": f"Your mix is {abs(dd):.1f}% below its most recent peak. That is an ordinary dip: this same mix has fallen as much as {abs(worst):.0f}% before and recovered. Selling after a fall is how a temporary dip becomes a permanent loss."})
+        reasons.append({"key": "you", "title": "Your money", "value": f"{dd:+.1f}% from its top", "effect": "=",
+                        "text": f"Your mix of funds is {abs(dd):.1f}% below its recent top. This is a normal small fall. The same mix fell as much as {abs(worst):.0f}% before and then came back. If you sell after a fall, a short-term fall becomes a real loss."})
     call = outlook.get("call") or {}
     if call:
-        reasons.append({"key": "tomorrow", "title": "Tomorrow", "value": f"{call['colour'].upper()} · {call['p_call']:.0f}% ({call['tier']})", "effect": "=",
-                        "text": "The short-term call for the next session is a coin-flip with a small tilt. It is useful context for a day trader and irrelevant for a long-term investor: don't buy or sell on it."})
+        reasons.append({"key": "tomorrow", "title": "Next market day", "value": f"{call['colour'].upper()} · {call['p_call']:.0f}% chance", "effect": "=",
+                        "text": "The guess for the next market day is only a chance, not much better than a coin toss. It may help a person who trades daily. It does not matter if you invest for many years. Do not buy or sell because of it."})
 
     # ---- where new money looks best (cheapest first among the categories your funds map to)
     where = sorted([{"label": r["label"], "fund": [m.split(" Fund")[0].replace(" Direct Growth", "") for m in r.get("mine") or []], "pe": r["pe"], "verdict": r["verdict"], "score_pct": r["score_pct"]}
@@ -126,34 +126,35 @@ def main() -> None:
     if len(mine_where) >= 2:
         a, z = mine_where[0], mine_where[-1]
         if z["score_pct"] - a["score_pct"] >= 25:
-            tilt = (f"Of the parts of the market your funds track, {a['label'].split(' (')[0].lower()} looks cheapest ({a['verdict'].lower()}) and {z['label'].split(' (')[0].lower()} the dearest ({z['verdict'].lower()}). "
-                    f"If you add extra money, tilting it towards {', '.join(a['fund'])} rather than {', '.join(z['fund'])} follows that. Your regular SIPs can stay as they are.")
+            tilt = (f"Of the share groups your funds invest in, {a['label'].split(' (')[0].lower()} look cheapest ({a['verdict'].lower()}) and {z['label'].split(' (')[0].lower()} look costliest ({z['verdict'].lower()}). "
+                    f"So if you add extra money, put it more into {', '.join(a['fund'])} than into {', '.join(z['fund'])}. You can keep your regular SIPs as they are.")
 
     sell = []
     plan = (tax.get("harvest") or {}).get("plan") or []
     sa = tax.get("sell_all") or {}
     if tax:
-        sell.append(f"If you sold everything today you would pay about {lakh(sa.get('tax', 0))} in tax, which is a strong reason not to sell on a market view.")
-    sell.append("Only sell money you will need within about three years; money for later goals is better left invested through the dip.")
+        sell.append(f"If you sell everything today, you would pay about {lakh(sa.get('tax', 0))} in tax. This is a good reason not to sell just because of a market guess.")
+    sell.append("Only sell money that you need in the next 3 years or so. Money for later goals is better left invested, even when prices fall.")
     if plan:
         p = plan[0]
-        sell.append(f"If you do need cash, sell from the older folio first (e.g. {p['fund'].split(' Fund')[0].replace(' Direct Growth', '')} folio {p.get('folio') or ''}): its gains are long-term, and the first {lakh((tax.get('rates') or {}).get('ltcg_exempt_inr', 125000))} of long-term gain each year is tax-free. The newer folios may still be short-term (taxed at 20%).")
-    sell.append("If you must raise a large sum, sell in two or three parts over a few weeks instead of in one go.")
+        which = p['fund'].split(' Fund')[0].replace(' Direct Growth', '') + (f" folio {p['folio']}" if p.get('folio') else "")
+        sell.append(f"If you need cash, first sell the units you bought long ago (for example in {which}). Their profit counts as long-term, and the first {lakh((tax.get('rates') or {}).get('ltcg_exempt_inr', 125000))} of long-term profit each year has no tax. Units bought recently may still be short-term (taxed at 20%).")
+    sell.append("If you need a large amount, sell in 2 or 3 parts over some weeks, not all at once.")
 
-    do_today = [f"Keep your {lakh(sip_total)} monthly SIP running. When prices are low it buys more units for the same money, which is exactly what a SIP is for." if sip_total else "Keep your SIPs running."]
+    do_today = [f"Keep your {lakh(sip_total)} monthly SIP going. When prices are low, the same money buys more units. That is why SIPs work." if sip_total else "Keep your SIPs going."]
     if key in ("buy", "lean_buy"):
-        do_today.append("If you have spare cash: split it into three or four equal parts and invest one part now and the others every two to three weeks. The trend is still down, so spreading it out protects you if prices fall further.")
+        do_today.append("If you have extra money: split it into 3 or 4 equal parts. Invest one part now and the others every 2 to 3 weeks. Prices are still going down, so this protects you if they fall more.")
     elif key in ("hold_no_add", "trim"):
-        do_today.append("Hold off on lump sums until mood and valuations cool down.")
+        do_today.append("Wait with big one-time amounts until the mood calms down and prices are less costly.")
     else:
-        do_today.append("If you have spare cash, there is no urgency; investing it gradually is fine.")
+        do_today.append("If you have extra money, there is no hurry. It is fine to invest it slowly.")
     if tilt:
         do_today.append(tilt)
-    do_today.append("Do not sell because of today's fall or tomorrow's red or green call.")
+    do_today.append("Do not sell because of today's fall or because of the red or green guess for the next day.")
 
-    watch = ["If the Market Mood rises above 70 (extreme greed) and small caps are expensive against their own history, stop lump sums and think about booking some profit.",
-             "If it stays below 30, nothing changes: keep investing in stages. Recoveries from fear usually take months, not days.",
-             (f"If the Nifty closes back above its longer-term average ({mood['long_avg']:,}) the trend has turned: invest any remaining instalments." if mood.get("long_avg") else "Watch whether the Nifty climbs back above its longer-term average.")]
+    watch = ["If the Market Mood goes above 70 (extreme greed) and small companies look costly compared with their past, stop adding big amounts and think about taking some profit.",
+             "If it stays below 30, nothing changes: keep investing a little at a time. After a time of fear, prices usually take months, not days, to come back.",
+             (f"If the Nifty closes above its long-term average ({mood['long_avg']:,}) again, the direction has changed: invest any remaining parts." if mood.get("long_avg") else "Watch if the Nifty goes back above its long-term average.")]
 
     bt = mood_d.get("valuation_backtest") or {}
     evidence = None
@@ -161,29 +162,29 @@ def main() -> None:
         b = {x["bucket"]: x for x in bt["buckets"]}
         c, d = b.get("Cheapest third"), b.get("Dearest third")
         if c and d:
-            evidence = (f"How much to trust this: on the Nifty 50 since {bt['from'][:4]}, months when it looked cheap against its own history were followed by a median {c['median_3y']:.1f}% a year over three years, "
-                        f"against {d['median_3y']:.1f}% after dear months. So cheap or dear has told us little about average returns. It did tell us about the bad cases: the worst one-year result after cheap months was {c['worst_1y']:.0f}%, after dear months {d['worst_1y']:.0f}%. "
-                        "Treat the signals above as a reason for patience and for spreading out new money, not as a forecast.")
+            evidence = (f"How much can you trust this? We looked at the Nifty 50 since {bt['from'][:4]}. After months when it looked cheap, it usually gave {c['median_3y']:.1f}% a year over the next 3 years. "
+                        f"After months when it looked costly, it gave {d['median_3y']:.1f}%. So cheap or costly did not tell much about the usual return. But it did tell about bad cases: the worst next year after cheap months was {c['worst_1y']:.0f}%, and after costly months {d['worst_1y']:.0f}%. "
+                        "So use these signs to be patient and to invest new money slowly. They do not predict the future.")
 
     # ---- the one-glance version: three short lines and a few signal chips
-    short = {"buy": "Spare cash? Invest it in 3-4 parts, 2-3 weeks apart.", "lean_buy": "Spare cash? Invest it in 3-4 parts, 2-3 weeks apart.",
-             "hold": "Spare cash? No rush: invest it gradually.", "hold_no_add": "Skip lump sums for now.", "trim": "Skip lump sums; trim some profit in stages if you need money soon."}[key]
-    quick = [f"Keep your {lakh(sip_total)} monthly SIP running." if sip_total else "Keep your SIPs running.", short]
+    short = {"buy": "Extra money? Invest it in 3-4 parts, 2-3 weeks apart.", "lean_buy": "Extra money? Invest it in 3-4 parts, 2-3 weeks apart.",
+             "hold": "Extra money? No hurry. Invest it slowly.", "hold_no_add": "Do not add big amounts now.", "trim": "Do not add big amounts. Take some profit in parts if you need money soon."}[key]
+    quick = [f"Keep your {lakh(sip_total)} monthly SIP going." if sip_total else "Keep your SIPs going.", short]
     if tilt and mine_where and len(mine_where) >= 2:
-        quick.append(f"Put any extra into {', '.join(mine_where[0]['fund'])} rather than {', '.join(mine_where[-1]['fund'])}.")
-    quick.append("Don't sell on today's fall or tomorrow's call.")
+        quick.append(f"Put extra money into {', '.join(mine_where[0]['fund'])} rather than {', '.join(mine_where[-1]['fund'])}.")
+    quick.append("Do not sell because of today's fall or the next-day guess.")
     chips = []
     if mv is not None:
         chips.append({"label": "Market mood", "value": f"{mv:.0f} · {mood['zone'].lower()}", "effect": "+" if m_score > 0 else "-" if m_score < 0 else "="})
     for f, r, v in sorted(fund_rows, key=lambda x: -x[2]):
         chips.append({"label": r["label"].split(" (")[0], "value": r["verdict"].lower(), "effect": "+" if r["score_pct"] < 35 else "-" if r["score_pct"] > 65 else "="})
     if vs_long is not None:
-        chips.append({"label": "Trend", "value": f"{abs(vs_long):.1f}% {'below' if vs_long < 0 else 'above'} average", "effect": "-" if t_score < 0 else "+" if t_score > 0 else "="})
+        chips.append({"label": "Direction", "value": f"{abs(vs_long):.1f}% {'below' if vs_long < 0 else 'above'} average", "effect": "-" if t_score < 0 else "+" if t_score > 0 else "="})
 
     write_json("advisor.json", {"quick": quick, "chips": chips,"generated_at": ts.isoformat(), "mood_as_of": mood.get("as_of"), "stance": stance, "stance_key": key, "headline": headline,
                                 "score": {"mood": round(m_score, 1), "valuation": round(v_score, 1), "trend": round(t_score, 1), "total": round(total, 1)},
                                 "reasons": reasons, "do_today": do_today, "where_to_add": where, "if_you_sell": sell, "watch": watch, "evidence": evidence,
-                                "disclaimer": "Educational analysis of public market data, not personalised or SEBI-registered investment advice. It cannot know your goals, time horizon or income. Markets can stay cheap or expensive for long periods."})
+                                "disclaimer": "This is general information from public market data. It is not personal advice and not from a SEBI-registered adviser. It does not know your goals, your timeline or your income. Shares can stay cheap or costly for a long time."})
     print(f"[ok] advisor.json: {stance} (score {total:+.1f}: mood {m_score:+.1f}, valuation {v_score:+.1f}, trend {t_score:+.1f})")
 
 

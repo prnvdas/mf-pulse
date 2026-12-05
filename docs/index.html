@@ -711,12 +711,12 @@
     <div class="note bad" id="setup"></div>
   </section>
   <section id="scoreWrap" hidden>
-    <h2>How close was our estimate? <span id="scoreNote"></span></h2>
+    <h2>Estimate vs actual NAV <span id="scoreNote"></span></h2>
     <div id="scoreBody"></div>
     <p class="sub2" id="scoreLate" style="margin-top:10px" hidden></p>
   </section>
   <section id="calWrap" hidden>
-    <h2>Day by day <span id="calNote">How much your money went up or down each day (new SIP money not counted)</span></h2>
+    <h2>Day by day <span id="calNote">What the market did to your money each day (new SIP money left out)</span></h2>
     <div class="calnav"><button class="ghost" id="calPrev" aria-label="Previous month">‹</button><b id="calMonth"></b><button class="ghost" id="calNext" aria-label="Next month">›</button></div>
     <div class="cal" id="calGrid"></div>
     <div class="calsum" id="calSum"></div>
@@ -724,10 +724,10 @@
     <div class="ptip" id="calTip" role="status" hidden></div>
   </section>
   <section id="fundsSec">
-    <h2>Each fund <span id="fundNote"></span></h2>
+    <h2>By fund <span id="fundNote"></span></h2>
     <table class="fundtbl">
       <thead><tr>
-        <th>Fund</th><th>Change (est.)</th><th>Gain / loss</th><th>Shares priced</th>
+        <th>Fund</th><th>Est. NAV move</th><th>Impact</th><th>Holdings coverage</th>
       </tr></thead>
       <tbody id="funds"></tbody>
     </table>
@@ -741,49 +741,49 @@
     <div class="legend" id="moneyLegend"></div>
   </section>
   <section id="ddWrap" hidden>
-    <h2>When your money fell, and came back <span id="ddNote"></span></h2>
+    <h2>Falls and recoveries <span id="ddNote"></span></h2>
     <div id="ddBody"></div>
   </section>
 
   <section id="rollWrap" hidden>
-    <h2>If you stay invested for some years <span id="rollNote"></span></h2>
+    <h2>What a typical stretch looks like <span id="rollNote"></span></h2>
     <div class="seg" id="rollSeg" role="tablist" aria-label="Length of the stretch" style="margin-bottom:10px"></div>
     <div id="rollLine"></div>
     <div id="rollBody"></div>
   </section>
 
   <section id="sectorWrap" hidden>
-    <h2>Which types of business your money is in <span id="sectorNote"></span></h2>
+    <h2>Where your money sits <span id="sectorNote"></span></h2>
     <div id="sectorBody"></div>
   </section>
   <section id="overlapWrap" hidden>
-    <h2>Same shares in more than one fund <span id="overlapNote"></span></h2>
+    <h2>What your funds have in common <span id="overlapNote"></span></h2>
     <div id="overlapBody"></div>
   </section>
 
   <section id="changesWrap" hidden>
-    <h2>Changes in your funds <span id="changesNote"></span></h2>
+    <h2>Fund changes watch <span id="changesNote"></span></h2>
     <div id="changesBody"></div>
   </section>
 
   <section id="sipWrap" hidden>
-    <h2>Your monthly SIPs <span id="sipNote"></span></h2>
+    <h2>SIP tracker <span id="sipNote"></span></h2>
     <div id="sipBody"></div>
   </section>
   <section id="costWrap" hidden>
-    <h2>Fees you pay for these funds <span id="costNote"></span></h2>
+    <h2>What owning these funds costs <span id="costNote"></span></h2>
     <div id="costBody"></div>
   </section>
   <section id="projWrap" hidden>
-    <h2>What your money could become <span id="projNote"></span></h2>
-    <div class="sub2" style="margin:0 0 6px">If your money grows this much every year (we assume)</div>
+    <h2>Where this could be <span id="projNote"></span></h2>
+    <div class="sub2" style="margin:0 0 6px">Assumed yearly return</div>
     <div class="seg" id="projSeg" role="tablist" aria-label="Assumed yearly return"></div>
     <div class="acc four" id="projKpis"></div>
     <p class="sub2" id="projReal" style="margin:8px 0 0"></p>
     <div class="pchart" id="projChart"></div>
-    <details><summary>Every year, one by one</summary>
+    <details><summary>Year-by-year, every year</summary>
       <div class="scroll"><table>
-        <thead><tr><th>End of year</th><th>Money put in by then</th><th>Value</th><th>In today's money</th><th>Total profit</th><th>Growth that year</th></tr></thead>
+        <thead><tr><th>Year-end</th><th>Invested so far</th><th>Portfolio value</th><th>In today's money</th><th>Total gain</th><th>Return that year</th></tr></thead>
         <tbody id="projTable"></tbody>
       </table></div>
     </details>
@@ -800,7 +800,7 @@
     <div id="whyBody"></div>
   </section>
   <section id="moveSec">
-    <h2>Shares that moved your money <span id="movedNote">Live prices, counted by how much your funds hold</span></h2>
+    <h2>What moved it <span id="movedNote">Live prices, weighted by holding</span></h2>
     <div class="contrib" id="contrib"></div>
   </section>
   <section id="moversWrap" hidden>
@@ -1302,16 +1302,16 @@ function render(funds, meta) {
 
   const thin = funds.filter(f => f.coverage < 70).length;
   $("fundNote").textContent = thin
-    ? thin + " fund" + (thin > 1 ? "s" : "") + ": many shares missing, import the share list again" : "";
+    ? thin + " fund" + (thin > 1 ? "s" : "") + " thinly covered — reimport holdings" : "";
 
   $("funds").innerHTML = funds.map(f => {
     const cls = f.impact >= 0 ? "pos" : "neg";
     const navLine = f.projectedNav
-      ? " · Estimated price tonight ₹" + f.projectedNav.toFixed(2) + " (before ₹" + f.last_nav.toFixed(2) + ")"
+      ? " · Est. NAV tonight ₹" + f.projectedNav.toFixed(2) + " (prev ₹" + f.last_nav.toFixed(2) + ")"
       : "";
     const line = (f.total
-      ? inr(f.value) + " · prices for " + f.priced + " of " + f.total + " shares · share list from " + (f.holdings_as_of || "—")
-      : inr(f.value) + " · no share list yet, so we use the market group instead") + navLine;
+      ? inr(f.value) + " · " + f.priced + "/" + f.total + " stocks priced · as of " + (f.holdings_as_of || "—")
+      : inr(f.value) + " · no holdings loaded — benchmark proxy only") + navLine;
     return '<tr><td><div class="fname">' + f.name + '</div><div class="fmeta">' + line + '</div></td>' +
       '<td class="' + cls + '">' + pc(f.navMove, 2) + '</td>' +
       '<td class="impact ' + cls + '">' + signed(f.impact) + '</td>' +
@@ -1323,7 +1323,7 @@ function render(funds, meta) {
     .sort((a, b) => Math.abs(b.contribution) - Math.abs(a.contribution)).slice(0, 10);
 
   $("movedNote").textContent = all.length
-    ? "prices for " + meta.priced + " shares · the 10 with the biggest effect" : "";
+    ? meta.priced + " stocks priced · top 10 by weighted contribution" : "";
 
   if (all.length) {
     const max = Math.max.apply(null, all.map(c => Math.abs(c.contribution))) || 1;
@@ -1341,10 +1341,10 @@ function render(funds, meta) {
       ? (closedAllDay()
         ? '<div class="note">Markets were closed today (holiday or weekend), so no stock moved. ' +
           'The <b>Top movers</b> section below has the last trading session.</div>'
-        : '<div class="note">No share prices yet today. They come with the first estimate after the market opens (from 09:15). ' +
-          'The <b>Top movers</b> section below shows the last market day.</div>')
-      : '<div class="note">No share prices here yet. Press <b>Refresh live</b> ' +
-        'after the market opens. If the share list was never added, see ' +
+        : '<div class="note">No stock moves yet today — they appear with the first estimate once the market is open (from 09:15). ' +
+          'The <b>Top movers</b> section below has the last trading session.</div>')
+      : '<div class="note">No stock prices yet for this view. Press <b>Refresh live</b> ' +
+        'once the market is open; if holdings have never been imported, see ' +
         '<code>import_holdings.py</code> and <code>export_web.py</code>.</div>';
   }
 
@@ -1410,7 +1410,7 @@ function renderProjection(value, invested) {
   const now = new Date(), yr = now.getFullYear();
   const tLeft = Math.max(0, (new Date(yr, 11, 31) - now) / 86400000 / 365);
   const sipsLeft = Math.max(0, 11 - now.getMonth()) + ((CFG.sips && CFG.sips[0] ? now.getDate() < CFG.sips[0].day_of_month : now.getDate() < 3) ? 1 : 0);   // this month's SIP counts once its day has passed
-  $("projNote").textContent = "if you keep your SIP of " + inr(sip) + " a month · " + sipsLeft + " SIP" + (sipsLeft === 1 ? "" : "s") + " left in " + yr;
+  $("projNote").textContent = inr(sip) + "/month SIP continuing · " + sipsLeft + " SIP" + (sipsLeft === 1 ? "" : "s") + " left in " + yr;
 
   const all = rates.map(r => projectionSeries(value, invested, r, sip, tLeft, sipsLeft, years));
   const S = all[PROJ.sel], last = S[S.length - 1];
@@ -1422,8 +1422,8 @@ function renderProjection(value, invested) {
   // headline tiles for the selected return
   const pick = [5, 10, 20, years].filter((y, i, a) => y <= years && a.indexOf(y) === i).slice(0, 4);
   $("projKpis").innerHTML = pick.map(y => { const p = S.find(q => q.k === y); return '<div><div class="k">In ' + y + ' years · ' + p.year + '</div><div class="v">' + cx(p.v) +
-    '</div><div class="n">' + (p.v / p.inv).toFixed(1) + ' times the ' + cx(p.inv) + " you will have put in · " + cx(real(p)) + " in today's money</div></div>"; }).join("");
-  $("projReal").innerHTML = "\"Today's money\" means what that amount could buy today. We assume prices rise " + INF + "% every year. " + realLine(rates[PROJ.sel], INF, "");
+    '</div><div class="n">' + (p.v / p.inv).toFixed(1) + '× the ' + cx(p.inv) + " you'll have put in · " + cx(real(p)) + " in today's money</div></div>"; }).join("");
+  $("projReal").innerHTML = "Today's money: what that amount would buy now, at " + INF + "% inflation a year (a guess). " + realLine(rates[PROJ.sel], INF, "");
 
   // year-by-year table (selected return)
   $("projTable").innerHTML = S.slice(1).map(p => "<tr><td>" + p.year + (p.k === 0 ? ' <span class="sub2">(rest of year)</span>' : "") + "</td><td>" + inr(p.inv) + "</td><td>" + inr(p.v) + "</td><td>" + inr(real(p)) +
@@ -3092,13 +3092,13 @@ function renderMoney() {
   $("moneyRange").innerHTML = ranges.length > 1 ? ranges.map(r => '<button role="tab" aria-selected="' + (MONEY.range === r) + '" data-r="' + r + '">' + r + "</button>").join("") : "";
   $("moneyRange").querySelectorAll("button").forEach(b => b.onclick = () => { MONEY.range = b.dataset.r; renderMoney(); });
   const a = pts[0], z = pts[pts.length - 1], g0 = a.v - a.i, g1 = z.v - z.i;
-  $("moneyNote").textContent = dmon(a.d) + (spanDays > 400 ? " " + a.d.slice(0, 4) : "") + " to " + dmon(z.d) + (spanDays > 400 ? " " + z.d.slice(0, 4) : "") + " · " + pts.length + " market days";
+  $("moneyNote").textContent = dmon(a.d) + (spanDays > 400 ? " " + a.d.slice(0, 4) : "") + " to " + dmon(z.d) + (spanDays > 400 ? " " + z.d.slice(0, 4) : "") + " · " + pts.length + " trading days";
   const k = (t, v, n, c) => '<div><div class="k">' + t + '</div><div class="v ' + (c || "") + '">' + v + '</div><div class="n">' + n + "</div></div>";
   $("moneyKpis").innerHTML =
-    k("Value now", cl(z.v), "on " + dmon(z.d)) +
-    k("You put in", cl(z.i), z.i - a.i > 1 ? cl(z.i - a.i) + " of it since " + dmon(a.d) : "nothing new since " + dmon(a.d)) +
-    k("Profit", sgc(g1), pcs((z.v / z.i - 1) * 100, 1) + " on the money you put in", g1 >= 0 ? "pos" : "neg") +
-    k("Because of the market", sgc(g1 - g0), "change in your profit since " + dmon(a.d) + ", new money not counted", g1 - g0 >= 0 ? "pos" : "neg");
+    k("Worth now", cl(z.v), "on " + dmon(z.d)) +
+    k("Put in", cl(z.i), z.i - a.i > 1 ? "of which " + cl(z.i - a.i) + " went in since " + dmon(a.d) : "nothing added since " + dmon(a.d)) +
+    k("Gain", sgc(g1), pcs((z.v / z.i - 1) * 100, 1) + " on what you put in", g1 >= 0 ? "pos" : "neg") +
+    k("The market's effect", sgc(g1 - g0), "change in your gain since " + dmon(a.d) + ", new money left out", g1 - g0 >= 0 ? "pos" : "neg");
   // comparison with a plain index fund (same money, same dates): offered only when the history carries it
   const cmpKeys = ["n", "m"].filter(k => all.filter(p => num(p[k])).length > 0.9 * all.length);
   if (!cmpKeys.includes(MONEY.cmp) && MONEY.cmp !== "") MONEY.cmp = cmpKeys[0] || "";
@@ -3109,14 +3109,14 @@ function renderMoney() {
   if (cmp && num(z[cmp])) {
     const d = z.v - z[cmp], pct = z[cmp] > 0 ? d / z[cmp] * 100 : 0;
     vs.hidden = false;
-    vs.innerHTML = "If you had put the same money, on the same days, into a simple <b>" + CMP_NAME[cmp] + "</b> index fund, you would have <b>" + cl(z[cmp]) + "</b> today. You have <b>" + cl(z.v) + "</b>, so you have <b class=\"" + (d >= 0 ? "pos" : "neg") + "\">" +
-      cl(Math.abs(d)) + (d >= 0 ? " more" : " less") + " (" + pcs(pct, 1) + ")</b>. <span class=\"sub2\">The index numbers do not include dividends (about 1.3% a year), so the real difference is a bit smaller.</span>";
+    vs.innerHTML = "The same money, put in on the same dates into a plain <b>" + CMP_NAME[cmp] + "</b> index fund, would be worth <b>" + cl(z[cmp]) + "</b> today. You have <b>" + cl(z.v) + "</b>, so you are <b class=\"" + (d >= 0 ? "pos" : "neg") + "\">" +
+      (d >= 0 ? "ahead by " : "behind by ") + cl(Math.abs(d)) + " (" + pcs(pct, 1) + ")</b>. <span class=\"sub2\">The index is a price index, which leaves out about 1.3% a year of dividends, so the real gap is a little narrower.</span>";
   } else vs.hidden = true;
-  $("moneySeg").innerHTML = [["value", "Value and money put in"], ["gain", "Profit only"]].map(([m, t]) => '<button role="tab" aria-selected="' + (MONEY.mode === m) + '" data-m="' + m + '">' + t + "</button>").join("");
+  $("moneySeg").innerHTML = [["value", "Worth vs put in"], ["gain", "Gain only"]].map(([m, t]) => '<button role="tab" aria-selected="' + (MONEY.mode === m) + '" data-m="' + m + '">' + t + "</button>").join("");
   $("moneySeg").querySelectorAll("button").forEach(b => b.onclick = () => { MONEY.mode = b.dataset.m; renderMoney(); });
   $("moneyLegend").innerHTML = MONEY.mode === "gain"
     ? '<span><i></i>Gain = what it is worth minus what you put in</span>'
-    : '<span><i></i>Value</span><span><i class="d"></i>Money you put in</span><span><i class="g"></i>The space between is your profit</span>';
+    : '<span><i></i>Worth</span><span><i class="d"></i>Put in</span><span><i class="g"></i>The gap is your gain</span>';
   if (cmp && num(z[cmp])) $("moneyLegend").innerHTML += '<span><i style="border-top-color:#3d5a80"></i>' + CMP_NAME[cmp] + ", same money</span>";
   MONEY.pts = pts;
   drawMoneyChart(pts);
@@ -3183,9 +3183,9 @@ function drawMoneyChart(pts) {
     $("mguide").setAttribute("x1", gx); $("mguide").setAttribute("x2", gx); $("mguide").setAttribute("visibility", "visible");
     $("mdot").setAttribute("cx", gx); $("mdot").setAttribute("cy", gy); $("mdot").setAttribute("visibility", "visible");
     tip.hidden = false;
-    tip.innerHTML = "<b>" + (longSpan ? p.d.split("-").reverse().join("-") : dlong(p.d)) + "</b><br>value <b>" + cl(p.v) + "</b><br><span class=\"m\">you put in " + cl(p.i) + "<br>profit " + sgc(p.v - p.i) +
-      (prev ? "<br>this day " + sgc((p.v - prev.v) - (p.i - prev.i)) : "") +
-      (cmpK ? "<br>" + CMP_NAME[cmpK] + ", same money: " + cl(p[cmpK]) + "<br>you have " + cl(Math.abs(p.v - p[cmpK])) + (p.v - p[cmpK] >= 0 ? " more" : " less") : "") + "</span>";
+    tip.innerHTML = "<b>" + (longSpan ? p.d.split("-").reverse().join("-") : dlong(p.d)) + "</b><br>worth <b>" + cl(p.v) + "</b><br><span class=\"m\">put in " + cl(p.i) + "<br>gain " + sgc(p.v - p.i) +
+      (prev ? "<br>that day " + sgc((p.v - prev.v) - (p.i - prev.i)) : "") +
+      (cmpK ? "<br>" + CMP_NAME[cmpK] + ", same money: " + cl(p[cmpK]) + "<br>you are " + (p.v - p[cmpK] >= 0 ? "ahead by " : "behind by ") + cl(Math.abs(p.v - p[cmpK])) : "") + "</span>";
     placeTip(tip, gx, gy, r.width / W, r.width, H - m.b, [vp, ip].concat(cp ? [cp] : []));
   };
   const hide = () => { tip.hidden = true; ["mguide", "mdot"].forEach(id => $(id).setAttribute("visibility", "hidden")); };
@@ -3210,36 +3210,36 @@ function renderScore() {
 
   if (pending) {
     wrap.hidden = false;
-    $("scoreNote").textContent = "market day " + dlong(gen) + " · waiting for the final fund prices";
-    $("scoreBody").innerHTML = '<table><thead><tr><th>Fund</th><th>Estimate</th><th>Final NAV</th></tr></thead><tbody>' +
-      est.map(f => "<tr><td>" + esc(shortName(f.name)) + "</td><td>" + cell(f.projectedNav, f.navMove) + '</td><td class="sub2">not out yet</td></tr>').join("") + "</tbody></table>" +
-      '<p class="scoreline">The funds give their final price (NAV) between about 9 pm and 11:30 pm. Right after that, this box shows how close our estimate was.</p>';
+    $("scoreNote").textContent = "session of " + dlong(gen) + " · waiting for the published NAVs";
+    $("scoreBody").innerHTML = '<table><thead><tr><th>Fund</th><th>My estimate</th><th>Published NAV</th></tr></thead><tbody>' +
+      est.map(f => "<tr><td>" + esc(shortName(f.name)) + "</td><td>" + cell(f.projectedNav, f.navMove) + '</td><td class="sub2">not published yet</td></tr>').join("") + "</tbody></table>" +
+      '<p class="scoreline">The funds publish their NAV between about 9 pm and 11:30 pm. The dashboard grades this estimate right after, and this card then shows how close it was.</p>';
     return;
   }
   const day = rows.filter(h => h.date === lastDay).sort((a, b) => order(a.fund_id) - order(b.fund_id));
   if (!day.length) { wrap.hidden = true; return; }
   wrap.hidden = false;
   const hits = day.filter(h => h.direction_hit).length, avg = day.reduce((s, h) => s + Math.abs(h.predicted_pct - h.actual_pct), 0) / day.length;
-  $("scoreNote").textContent = "market day " + dlong(lastDay) + " · checked after the final fund prices came out";
-  let html = '<table><thead><tr><th>Fund</th><th>Estimate</th><th>Final NAV</th><th>Gap</th></tr></thead><tbody>' +
+  $("scoreNote").textContent = "session of " + dlong(lastDay) + " · graded after the funds published";
+  let html = '<table><thead><tr><th>Fund</th><th>My estimate</th><th>Published NAV</th><th>Miss</th></tr></thead><tbody>' +
     day.map(h => { const miss = Math.abs(h.predicted_pct - h.actual_pct);
       return "<tr><td>" + nm(h.fund_id) + "</td><td>" + cell(h.predicted_nav, h.predicted_pct) + "</td><td>" + cell(h.actual_nav, h.actual_pct) +
-        '</td><td class="miss">' + miss.toFixed(2) + " pp " + (h.direction_hit ? '<span class="ok">✓</span>' : '<span class="bad">✗ wrong direction</span>') + "</td></tr>"; }).join("") + "</tbody></table>";
+        '</td><td class="miss">' + miss.toFixed(2) + " pp " + (h.direction_hit ? '<span class="ok">✓</span>' : '<span class="bad">✗ wrong way</span>') + "</td></tr>"; }).join("") + "</tbody></table>";
   const both = day.filter(h => num(h.predicted_pl_rupees) && num(h.actual_pl_rupees));
   let line = "";
   if (both.length === day.length) {
     const pe = both.reduce((s, h) => s + h.predicted_pl_rupees, 0), pa = both.reduce((s, h) => s + h.actual_pl_rupees, 0);
-    line = "For your money, we estimated <b>" + sgc(pe) + "</b>. With the final prices it was <b>" + sgc(pa) + "</b>. The difference is <b>" + cl(Math.abs(pe - pa)) + "</b>. ";
+    line = "On your money I estimated <b>" + sgc(pe) + "</b> and the published NAVs made it <b>" + sgc(pa) + "</b>: off by <b>" + cl(Math.abs(pe - pa)) + "</b>. ";
     // was the miss inside the range the estimate itself advertised? (funds' bands add in quadrature, as on the front page)
     const bs = day.map(h => h.band_rupees);
     if (bs.every(x => num(x) && x > 0)) { const band = Math.sqrt(bs.reduce((t, x) => t + x * x, 0)), miss = Math.abs(pe - pa);
-      line += "We expected the difference to be within <b>±" + cl(band) + "</b>: " + (miss <= band ? '<span class="ok">it was inside ✓</span>' : '<span class="bad">it was outside ✗</span> (this range should be right on most days, not every day)') + ". "; }
+      line += "I had said it would land within about <b>±" + cl(band) + "</b>: " + (miss <= band ? '<span class="ok">inside that range ✓</span>' : '<span class="bad">outside it ✗</span> (the range is meant to cover most days, not every one)') + ". "; }
   }
-  line += "We got the direction (up or down) right for <b>" + hits + " of " + day.length + "</b> funds. Average difference: <b>" + avg.toFixed(2) + " points</b> (percentage of NAV).";
+  line += "Right direction for <b>" + hits + " of " + day.length + "</b> funds, average miss <b>" + avg.toFixed(2) + " pp</b> of NAV.";
   const sessions = new Set(rows.map(h => h.date)).size, hitAll = rows.filter(h => h.direction_hit).length;
   html += '<p class="scoreline">' + line + "</p>";
-  if (sessions > 1) html += '<p class="sub2">In the last ' + sessions + " market days we checked: direction was right " + Math.round(hitAll / rows.length * 100) + "% of the time. Average difference: " +
-    (rows.reduce((s, h) => s + Math.abs(h.predicted_pct - h.actual_pct), 0) / rows.length).toFixed(2) + " points. The estimate uses share prices at the end of the same day. It does not predict the future.</p>";
+  if (sessions > 1) html += '<p class="sub2">Over the last ' + sessions + " graded sessions: direction right " + Math.round(hitAll / rows.length * 100) + "% of the time, average miss " +
+    (rows.reduce((s, h) => s + Math.abs(h.predicted_pct - h.actual_pct), 0) / rows.length).toFixed(2) + " pp. The estimate is a same-day reading of the market, built from stock prices at the close, not a forecast.</p>";
   $("scoreBody").innerHTML = html;
 }
 
@@ -3264,8 +3264,8 @@ function showCalTip(cell) {
     const d = (s.v[k] - s.v[k - 1]) - (s.i[k] - s.i[k - 1]);
     return '<div class="fl"><span>' + esc(shortName(f.name)) + '</span><span>' + cl(s.v[k]) + ' <b class="' + cls(d) + '">' + sgc(d) + "</b></span></div>"; }).join("");
   const g = dayGains(), mtd = Object.keys(g).filter(d => d.slice(0, 7) === iso.slice(0, 7) && d <= iso).reduce((t, d) => t + g[d], 0);   // this month, up to and including this day
-  tip.innerHTML = "<b>" + dlong(iso) + " " + iso.slice(0, 4) + '</b><br>This day <b class="' + cls(day) + '">' + sgc(day) + "</b>" + (q.v > 0 ? ' <span class="m">(' + pcs(day / q.v * 100, 2) + ")</span>" : "") +
-    '<br>This month so far <b class="' + cls(mtd) + '">' + sgc(mtd) + "</b><br>Value <b>" + cl(p.v) + '</b><br><span class="m">you put in ' + cl(p.i) + "<br>profit so far " + sgc(gain) + (p.i > 0 ? " (" + pcs(gain / p.i * 100, 1) + ")" : "") + "</span>" +
+  tip.innerHTML = "<b>" + dlong(iso) + " " + iso.slice(0, 4) + '</b><br>That day <b class="' + cls(day) + '">' + sgc(day) + "</b>" + (q.v > 0 ? ' <span class="m">(' + pcs(day / q.v * 100, 2) + ")</span>" : "") +
+    '<br>Month so far <b class="' + cls(mtd) + '">' + sgc(mtd) + "</b><br>Worth <b>" + cl(p.v) + '</b><br><span class="m">put in ' + cl(p.i) + "<br>gain so far " + sgc(gain) + (p.i > 0 ? " (" + pcs(gain / p.i * 100, 1) + ")" : "") + "</span>" +
     (funds ? '<div class="fund m">' + funds + "</div>" : "");
   document.querySelectorAll("#calGrid .d.sel").forEach(e => e.classList.remove("sel")); cell.classList.add("sel");
   tip.hidden = false;
@@ -3293,7 +3293,7 @@ function lateNavText() {
   const top = fs.reduce((m, x) => x.d > m ? x.d : m, ""), late = fs.filter(x => x.d < top);
   if (!late.length) return "";
   const many = late.length > 1;
-  return esc(late.map(x => shortName(x.f.name)).join(" and ")) + (many ? " have" : " has") + " not given " + (many ? "their final prices (NAV)" : "its final price (NAV)") + " for " + dmon(top) + " yet. That day is counted only after " + (many ? "they do" : "it does") + ".";
+  return esc(late.map(x => shortName(x.f.name)).join(" and ")) + (many ? " have" : " has") + " not published " + (many ? "their NAVs" : "its NAV") + " for " + dmon(top) + " yet, so that day is not counted until " + (many ? "they do" : "it does") + ".";
 }
 function paintLateNav() { const t = lateNavText(); ["calLate", "scoreLate"].forEach(id => { const e = $(id); if (e) { e.hidden = !t; e.innerHTML = t; } }); }
 function renderCalendar() {
@@ -3324,11 +3324,11 @@ function renderCalendar() {
   let streak = 0; const dir = g[days[days.length - 1]] >= 0;
   for (let i = days.length - 1; i >= 0 && (g[days[i]] >= 0) === dir; i--) streak++;
   const hp = histPoints(), mi0 = hp.findIndex(q => q.d.startsWith(CAL.ym)), mEnd = hp.filter(q => q.d.startsWith(CAL.ym)).pop(), mOpen = mi0 > 0 ? hp[mi0 - 1] : null;   // worth at the last day shown, and when the month began
-  $("calSum").innerHTML = (mEnd ? "<span>Value <b>" + cl(mEnd.v) + "</b> on " + dmon(mEnd.d) + (mOpen ? ' <span class="sub2">· ' + cl(mOpen.v) + " at the start of the month</span>" : "") + "</span>" : "") +
+  $("calSum").innerHTML = (mEnd ? "<span>Worth <b>" + cl(mEnd.v) + "</b> on " + dmon(mEnd.d) + (mOpen ? ' <span class="sub2">· ' + cl(mOpen.v) + " when the month began</span>" : "") + "</span>" : "") +
     "<span>This month <b class=\"" + (inM.reduce((s, d) => s + g[d], 0) >= 0 ? "pos" : "neg") + '">' + sgc(inM.reduce((s, d) => s + g[d], 0)) + "</b></span>" +
-    "<span><b>" + up + "</b> days up, <b>" + (inM.length - up) + "</b> days down</span>" +
+    "<span><b>" + up + "</b> up days, <b>" + (inM.length - up) + "</b> down days</span>" +
     "<span>Best <b>" + dmon(best) + "</b> " + sgc(g[best]) + "</span><span>Worst <b>" + dmon(worst) + "</b> " + sgc(g[worst]) + "</span>" +
-    "<span>Last <b>" + streak + " day" + (streak > 1 ? "s" : "") + (dir ? " up" : " down") + "</b> in a row</span>";
+    "<span>Now on a run of <b>" + streak + (dir ? " up" : " down") + " day" + (streak > 1 ? "s" : "") + "</b></span>";
 }
 
 // ---- 4. Fund health check
@@ -3364,9 +3364,9 @@ function renderSip() {
     const done = f.sip_applied_month === ym; if (done) counted++;
     let st;
     if (done) st = '<span class="ok">✓ Counted for ' + monthName + "</span>";
-    else if (dn < s.day_of_month) st = "Coming: you get units at the price (NAV) of the " + ordinal(s.day_of_month);
-    else if (dn <= s.day_of_month + 4) st = "Waiting: added after tonight's price (NAV) comes out";
-    else st = '<span class="bad">Not counted.</span> Please check on Groww that it happened';
+    else if (dn < s.day_of_month) st = "Due: units arrive with the " + ordinal(s.day_of_month) + "'s NAV";
+    else if (dn <= s.day_of_month + 4) st = "Waiting: added once tonight's NAV is published";
+    else st = '<span class="bad">Not counted.</span> Check on Groww that it ran';
     const pastThisMonth = done || dn >= s.day_of_month;
     const d = new Date(now.getFullYear(), now.getMonth() + (pastThisMonth ? 1 : 0), s.day_of_month), iso0 = istDate(d);
     const iso = isTradingDay(iso0) ? iso0 : nextTradingDay(iso0);
@@ -3375,11 +3375,11 @@ function renderSip() {
   }).join("");
   const total = sips.reduce((s, x) => s + x.amount, 0);
   wrap.hidden = false;
-  $("sipNote").textContent = counted + " of " + sips.length + " added for " + monthName;
+  $("sipNote").textContent = counted + " of " + sips.length + " counted for " + monthName;
   const k = (t, v, n) => '<div><div class="k">' + t + '</div><div class="v">' + v + '</div><div class="n">' + n + "</div></div>";
-  $("sipBody").innerHTML = '<div class="kgrid">' + k("Every month", cl(total), sips.length + " SIPs") + k("In one year", cl(total * 12), "if you do not miss any") +
-    k("This month", counted + " of " + sips.length, counted === sips.length ? "all added" : "added so far") + k("Next units on", nextIso ? dlong(nextIso) : "—", "at that day's price (NAV)") + "</div>" +
-    '<table style="margin-top:14px"><thead><tr><th>Fund</th><th>SIP date</th><th style="text-align:left;padding-left:20px">This month</th></tr></thead><tbody>' + rows + "</tbody></table>";
+  $("sipBody").innerHTML = '<div class="kgrid">' + k("Every month", cl(total), sips.length + " SIPs") + k("Over a year", cl(total * 12), "if none is skipped") +
+    k("This month", counted + " of " + sips.length, counted === sips.length ? "all counted" : "counted so far") + k("Next units arrive", nextIso ? dlong(nextIso) : "—", "with that day's NAV") + "</div>" +
+    '<table style="margin-top:14px"><thead><tr><th>Fund</th><th>Units on</th><th style="text-align:left;padding-left:20px">This month</th></tr></thead><tbody>' + rows + "</tbody></table>";
 }
 
 // ---- 6. Cost of owning
@@ -3390,11 +3390,11 @@ function renderCost() {
   const sip = (CFG.monthly_sip_total || 0), r = 12;
   const drag = projectFutureValue(total, sip, r + wter, 10, 120) - projectFutureValue(total, sip, r, 10, 120);
   wrap.hidden = false;
-  $("costNote").textContent = "about " + wter.toFixed(2) + "% of your money every year";
+  $("costNote").textContent = "about " + wter.toFixed(2) + "% of your money a year";
   const k = (t, v, n) => '<div><div class="k">' + t + '</div><div class="v">' + v + '</div><div class="n">' + n + "</div></div>";
-  $("costBody").innerHTML = '<div class="kgrid">' + k("Every year", cl(cost), "the funds take this as fees") + k("Every month", cl(cost / 12), "") + k("Every day", inr(cost / 365), "") +
-    k("In 10 years", cl(drag), "less growth, if the funds earn 12% after fees and your SIPs continue") + "</div>" +
-    '<table style="margin-top:14px"><thead><tr><th>Fund</th><th>Value</th><th>Yearly fee %</th><th>Fee per year</th></tr></thead><tbody>' +
+  $("costBody").innerHTML = '<div class="kgrid">' + k("A year", cl(cost), "taken by the funds' running costs") + k("A month", cl(cost / 12), "") + k("A day", inr(cost / 365), "") +
+    k("Over 10 years", cl(drag), "of growth, if the funds earn 12% after costs and your SIPs continue") + "</div>" +
+    '<table style="margin-top:14px"><thead><tr><th>Fund</th><th>Worth</th><th>Yearly cost</th><th>A year</th></tr></thead><tbody>' +
     fs.map(f => "<tr><td>" + esc(shortName(f.name)) + "</td><td>" + cl(val(f)) + "</td><td>" + f.ter_annual_pct.toFixed(2) + "%</td><td>" + cl(val(f) * f.ter_annual_pct / 100) + "</td></tr>").join("") + "</tbody></table>";
 }
 
@@ -3409,12 +3409,12 @@ function renderSectors() {
   if (rest >= 0.5) items.push({ n: "Everything else", p: rest, c: "#d3d5d7" });
   if (cash) items.push({ n: "Cash", p: cash.pct, c: "#ececec" });
   const t3 = top.slice(0, 3).reduce((s, r) => s + r.pct, 0), big = top[0];
-  $("sectorNote").textContent = "from the latest share list of each fund";
-  $("sectorBody").innerHTML = '<p class="scoreline" style="margin-top:0">Your biggest type of business is <b>' + esc(big.sector) + "</b>, with <b>" + big.pct.toFixed(0) + "%</b> of your money. The top 3 types hold <b>" + t3.toFixed(0) + "%</b>." +
-    (big.pct >= 30 ? " That is a lot in one type." : "") + "</p>" +
+  $("sectorNote").textContent = "from each fund's latest disclosed holdings";
+  $("sectorBody").innerHTML = '<p class="scoreline" style="margin-top:0"><b>' + esc(big.sector) + "</b> is your biggest sector at <b>" + big.pct.toFixed(0) + "%</b>; the top three hold <b>" + t3.toFixed(0) + "%</b>." +
+    (big.pct >= 30 ? " That is a lot in one sector." : "") + "</p>" +
     '<div class="sbar" role="img" aria-label="Your money by sector">' + items.map(i => '<i style="width:' + i.p + "%;background:" + i.c + '" title="' + esc(i.n) + " " + i.p.toFixed(1) + '%"></i>').join("") + "</div>" +
     '<div class="slegend">' + items.map(i => '<span><i style="background:' + i.c + '"></i>' + esc(i.n) + " <b>" + i.p.toFixed(0) + "%</b></span>").join("") + "</div>" +
-    '<p class="sub2" style="margin-top:12px">The types of business come from Yahoo (' + (num(X.classified_pct) ? X.classified_pct : "most") + "% of your money is covered). The share lists come from the funds once a month, so this can be a bit old.</p>";
+    '<p class="sub2" style="margin-top:12px">Sectors are Yahoo\'s classification (' + (num(X.classified_pct) ? X.classified_pct : "most") + "% of your money is covered); holdings are the funds' monthly disclosures, so this lags real life a little.</p>";
 }
 
 // ---- Calculators (SIP with a starting amount, SWP, EPF), modelled on Groww's, and NPS, modelled on ICICI Bank's. The starting amounts and the SIP come from your
@@ -3460,7 +3460,7 @@ function sipCalc(v) {
 // Each month the withdrawal comes out first, then the rest earns a month's return (Groww's order).
 // What a return is worth after inflation: 12% with 6% inflation is about 5.7% a year more buying power.
 const realPct = (r, inf) => ((1 + r / 100) / (1 + inf / 100) - 1) * 100;
-function realLine(r, inf, what) { return "If prices rise " + inf + "% a year, then " + r + "% growth" + what + " is really only about <b>" + realPct(r, inf).toFixed(1) + "% a year</b>."; }
+function realLine(r, inf, what) { return "After " + inf + "% inflation, " + r + "% a year" + what + " is a real return of about <b>" + realPct(r, inf).toFixed(1) + "% a year</b>."; }
 const realP = (r, inf, what) => '<p class="sub2" style="margin:10px 0 0">' + realLine(r, inf, what) + "</p>";
 // rise: how much the withdrawal goes up each year (e.g. with inflation); 0 keeps it flat, as Groww does.
 function swpCalc(v) {
@@ -4001,20 +4001,20 @@ function renderDrawdown() {
   wrap.hidden = false;
   const now = me.dd[me.dd.length - 1], cur = me.eps.length && !me.eps[me.eps.length - 1].recovered ? me.eps[me.eps.length - 1] : null;
   const my = d => dmon(d) + " " + d.slice(0, 4), mon = d => new Date(d + "T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "numeric" });
-  $("ddNote").textContent = "how much your money fell before, and how long it took to come back";
+  $("ddNote").textContent = "how far your money has dipped, and how long it took to come back";
   const atHigh = now >= -0.05;
-  const head = '<div class="ddnow"><div class="ddbig ' + (atHigh ? "pos" : "neg") + '">' + (atHigh ? "At the top" : pcs(now, 1)) + "</div><div>" +
-    (atHigh ? "Your money is at its highest value so far." : "Your money is " + Math.abs(now).toFixed(1) + "% below its highest value" + (cur ? " (on " + my(cur.peak) + ")" : "") + ".") +
-    (worst.depth < now - 5 ? " Your worst fall so far was " + pcs(worst.depth, 1) + ", so this is " + (now > worst.depth / 2 ? "a small fall compared with that" : "part of a bigger fall") + "." : "") + "</div></div>";
+  const head = '<div class="ddnow"><div class="ddbig ' + (atHigh ? "pos" : "neg") + '">' + (atHigh ? "At its best" : pcs(now, 1)) + "</div><div>" +
+    (atHigh ? "Your portfolio is at its highest level so far." : "Your portfolio is " + Math.abs(now).toFixed(1) + "% below its highest level" + (cur ? " (reached " + my(cur.peak) + ")" : "") + ".") +
+    (worst.depth < now - 5 ? " Your worst fall so far was " + pcs(worst.depth, 1) + ", so this is " + (now > worst.depth / 2 ? "a small dip by comparison" : "part of a bigger fall") + "." : "") + "</div></div>";
   const eps = me.eps.filter(e => e.depth <= -5).sort((a, b) => a.depth - b.depth).slice(0, 3), deepest = eps.length ? -eps[0].depth : 1;
   const rows = eps.map(e => '<div class="ddrow"><div class="ddwhen"><b class="neg">' + pcs(e.depth, 1) + "</b><span>" + mon(e.peak) + " → " + mon(e.trough) + "</span></div>" +
     '<div><div class="ddbar"><i style="width:' + Math.max(4, Math.round(-e.depth / deepest * 100)) + '%"></i></div><div class="ddsay">' +
-    (e.recovered ? "Came back to the old value " + span(dayDiff(e.trough, e.recovered)) + " after the lowest point." : "Still below the old value.") + "</div></div></div>").join("");
+    (e.recovered ? "Back to the old level " + span(dayDiff(e.trough, e.recovered)) + " after the bottom." : "Still below the old level.") + "</div></div></div>").join("");
   const n10 = me.eps.filter(e => e.depth <= -10).length, healed = me.eps.filter(e => e.depth <= -10 && e.recovered);
   const avg = healed.length ? Math.round(healed.reduce((t, e) => t + dayDiff(e.trough, e.recovered), 0) / healed.length / 30.4) : null;
-  const takeaway = n10 ? "Your money has fallen 10% or more " + n10 + (n10 === 1 ? " time" : " times") + (avg != null ? ". When it came back, it took about " + avg + " month" + (avg === 1 ? "" : "s") : "") + "." : "";
-  const comp = bench ? " In the same period, the " + CMP_NAME[key] + " fell by up to " + pcs(Math.min(...bench.dd), 1) + "." : "";
-  $("ddBody").innerHTML = head + (rows ? '<div class="trk" style="margin:22px 0 4px">Your biggest falls so far</div>' + rows : "") + (takeaway || comp ? '<p class="ddtake">' + takeaway + comp + "</p>" : "");
+  const takeaway = n10 ? "Falls of 10% or more have happened " + n10 + (n10 === 1 ? " time" : " times") + (avg != null ? "; the ones that recovered took about " + avg + " month" + (avg === 1 ? "" : "s") + " to get back" : "") + "." : "";
+  const comp = bench ? " The " + CMP_NAME[key] + " fell as much as " + pcs(Math.min(...bench.dd), 1) + " over the same dates." : "";
+  $("ddBody").innerHTML = head + (rows ? '<div class="trk" style="margin:22px 0 4px">Your biggest falls</div>' + rows : "") + (takeaway || comp ? '<p class="ddtake">' + takeaway + comp + "</p>" : "");
 }
 
 // ---- Fund overlap: how many of the same stocks your funds hold, and how much of your money sits in your ten biggest stocks.
@@ -4035,13 +4035,13 @@ function renderOverlap() {
   const sharedPct = shared.reduce((t, e) => t + e.amt, 0) / total * 100, lv = sharedPct < 20 ? ["low", "pos"] : sharedPct < 50 ? ["moderate", ""] : ["high", "neg"];           // in rupees: a tiny fund can't make the whole picture look doubled-up
   wrap.hidden = false;
   $("overlapNote").textContent = "from each fund's latest disclosed holdings";
-  $("overlapBody").innerHTML = '<p class="scoreline" style="margin-top:0">Your ' + fs.length + " funds own <b>" + all.length + "</b> different shares. <b>" + shared.length + "</b> of them are in more than one fund. Those are <b>" + sharedPct.toFixed(0) + '%</b> of your money. The overlap is <b class="' + lv[1] + '">' + lv[0] + "</b>" +
-    (lv[0] === "low" ? ", so having all these funds really spreads your money" : lv[0] === "moderate" ? ": the funds have quite a few of the same big companies. This is normal when one fund invests in big companies, but good to know" : ": the funds mostly own the same shares, so another fund like these would not spread your money much") + ". Your 10 biggest shares are <b>" + top10pct.toFixed(0) + "%</b> of your money.</p>" +
-    '<table class="mini"><thead><tr><th>Two funds</th><th>Same shares</th><th>Overlap</th></tr></thead><tbody>' +
+  $("overlapBody").innerHTML = '<p class="scoreline" style="margin-top:0">Your ' + fs.length + " funds hold <b>" + all.length + "</b> different stocks between them, and <b>" + shared.length + "</b> of them are held by more than one fund. Together those are <b>" + sharedPct.toFixed(0) + '%</b> of your money: overlap is <b class="' + lv[1] + '">' + lv[0] + "</b>" +
+    (lv[0] === "low" ? ", so buying all of them really does spread your money" : lv[0] === "moderate" ? ": the funds share a fair number of the same big names, which is normal when one of them holds large caps, but worth knowing" : ": the funds largely hold the same things, so adding another of them adds little spread") + ". Your ten biggest stocks are <b>" + top10pct.toFixed(0) + "%</b> of your money.</p>" +
+    '<table class="mini"><thead><tr><th>Two funds</th><th>Stocks in common</th><th>Overlap</th></tr></thead><tbody>' +
     pairs.map(p => { const l = level(p.ov); return "<tr><td>" + esc(p.a) + " + " + esc(p.b) + "</td><td>" + p.n + '</td><td class="' + l[1] + '">' + p.ov.toFixed(1) + "% · " + l[0] + "</td></tr>"; }).join("") + "</tbody></table>" +
-    '<div class="rr-sub" style="margin-top:22px">Your 10 biggest shares, from all funds</div><table class="mini"><thead><tr><th>Share</th><th>Part of your money</th><th>About</th><th>In which funds</th></tr></thead><tbody>' +
+    '<div class="rr-sub" style="margin-top:22px">Your ten biggest stocks, across all funds</div><table class="mini"><thead><tr><th>Stock</th><th>Share of your money</th><th>About</th><th>Held by</th></tr></thead><tbody>' +
     top10.map(e => "<tr><td>" + esc(e.n) + "</td><td><b>" + (e.amt / total * 100).toFixed(2) + "%</b></td><td>" + cl(e.amt) + '</td><td class="sub2" style="text-align:left;padding-left:14px">' + e.in.map(esc).join(", ") + "</td></tr>").join("") + "</tbody></table>" +
-    '<p class="sub2" style="margin-top:10px">The first number counts money: how much of your money is in shares that more than one fund owns. So a small fund cannot make it look worse than it is. For two funds, overlap means how much of them is the same shares in the same amounts. Below 15% is low and above 35% is high. For the first number we use 20% and 50%. The share lists come from the funds once a month, so this can be a bit old.</p>';
+    '<p class="sub2" style="margin-top:10px">The headline figure counts rupees (the share of your money in stocks that more than one fund holds), so a small fund can\'t make the picture look worse than it is. For each pair, overlap is the part of the two portfolios that is the same stocks in the same proportions. Below 15% is low, above 35% is high. The headline uses 20% and 50% as its cut-offs. Based on the funds\' monthly disclosures, so it lags real life a little.</p>';
 }
 
 // ---- the daily recap (data/recap.json from src/recap.py, written after the nightly grading)
@@ -4154,15 +4154,15 @@ function renderChanges() {
   if (!fs.length) { wrap.hidden = true; return; }
   wrap.hidden = false;
   const since = typeof C.tracking_since === "string" && /^\d{4}-\d{2}-\d{2}$/.test(C.tracking_since) ? C.tracking_since : "";
-  $("changesNote").textContent = since ? "watching since " + new Date(since + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) + " · checked every week" : "";
+  $("changesNote").textContent = since ? "tracking since " + new Date(since + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) + " · checked weekly" : "";
   const today = istDate(istNow()), recent = e => e && typeof e.text === "string" && typeof e.date === "string" && dayDiff(e.date, today) <= 120;
   const rows = fs.map(f => { const ev = (Array.isArray(f.events) ? f.events : []).filter(recent);
     return "<tr><td>" + esc(shortName(f.name)) + '</td><td style="text-align:left;padding-left:14px">' + esc(f.lead || "—") + (Array.isArray(f.managers) && f.managers.length > 1 ? '<br><span class="sub2">with ' + f.managers.filter(m => m !== f.lead).map(esc).join(", ") + "</span>" : "") + "</td><td>" +
       (num(f.expense_ratio) ? f.expense_ratio.toFixed(2) + "%" : "—") + "</td><td>" + (num(f.aum_cr) ? "₹" + Math.round(f.aum_cr).toLocaleString("en-IN") + " cr" : "—") + '</td><td style="text-align:left;padding-left:14px">' +
       (ev.length ? ev.map(e => '<span class="neg">●</span> ' + esc(dmon(e.date)) + ": " + esc(e.text)).join("<br>") : '<span class="ok">No change</span>') + "</td></tr>"; }).join("");
   const any = fs.some(f => (Array.isArray(f.events) ? f.events : []).some(recent));
-  $("changesBody").innerHTML = '<table class="mini"><thead><tr><th>Fund</th><th style="text-align:left;padding-left:14px">Fund manager</th><th>Yearly fee</th><th>Fund size</th><th style="text-align:left;padding-left:14px">Changes in the last 4 months</th></tr></thead><tbody>' + rows + "</tbody></table>" +
-    '<p class="sub2" style="margin-top:10px">' + (any ? "Something changed. Please read the fund\'s own notice. " : "") + "A new fund manager, a higher fee, or a big change in fund size can change how a fund behaves. Checked on Groww every week. Not every change is bad.</p>";
+  $("changesBody").innerHTML = '<table class="mini"><thead><tr><th>Fund</th><th style="text-align:left;padding-left:14px">Fund manager</th><th>Cost a year</th><th>Fund size</th><th style="text-align:left;padding-left:14px">Changes in the last 4 months</th></tr></thead><tbody>' + rows + "</tbody></table>" +
+    '<p class="sub2" style="margin-top:10px">' + (any ? "Something changed: worth a look at the fund\'s own announcement. " : "") + "A new manager, a higher cost or a sudden swing in fund size are the things that can change how a fund behaves. Source: Groww, once a week. Not every change is bad news.</p>";
 }
 
 // ---- Each fund against its own benchmark, with your real purchase dates (data/fund_history.json from snapshot.py)
@@ -4297,20 +4297,20 @@ function renderRolling() {
   if (!years.length) { wrap.hidden = true; return; }
   if (!years.includes(ROLL.y)) ROLL.y = years[0];
   wrap.hidden = false;
-  $("rollNote").textContent = "start on any day in the past and stay for the time below: how did it end?";
-  $("rollSeg").innerHTML = years.map(y => '<button role="tab" aria-selected="' + (y === ROLL.y) + '" data-y="' + y + '">Stay ' + y + " year" + (y > 1 ? "s" : "") + "</button>").join("");
+  $("rollNote").textContent = "pick any starting day, hold for the time below: how did it usually end?";
+  $("rollSeg").innerHTML = years.map(y => '<button role="tab" aria-selected="' + (y === ROLL.y) + '" data-y="' + y + '">Hold ' + y + " year" + (y > 1 ? "s" : "") + "</button>").join("");
   $("rollSeg").querySelectorAll("button").forEach(b => b.onclick = () => { ROLL.y = +b.dataset.y; renderRolling(); });
   const rs = rollingReturns(dates, me, ROLL.y), st = rollStats(rs), bst = bench ? rollStats(rollingReturns(dates, bench, ROLL.y)) : null, per = ROLL.y > 1 ? " a year" : "";
   const word = ROLL.y === 1 ? "12-month" : ROLL.y + "-year", mon = d => new Date(d + "T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "numeric" });
   const pos = Math.round(st.pos);
-  $("rollLine").innerHTML = '<div class="ddnow"><div class="ddbig ' + (pos >= 50 ? "pos" : "neg") + '">' + pos + "%</div><div>of all " + word + " periods in your past ended <b>with a profit</b>. We checked " + st.n.toLocaleString("en-IN") + " periods.</div></div>" +
+  $("rollLine").innerHTML = '<div class="ddnow"><div class="ddbig ' + (pos >= 50 ? "pos" : "neg") + '">' + pos + "%</div><div>of all " + word + " stretches in your history ended <b>with a gain</b>. I checked " + st.n.toLocaleString("en-IN") + " of them.</div></div>" +
     '<div class="ddbar" style="margin-top:14px;background:rgba(218,41,28,.28)"><i style="width:' + pos + '%;background:var(--green-deep)"></i></div>';
   const tile = (k, v, n, cls) => '<div><div class="k">' + k + '</div><div class="v ' + cls + '">' + v + '</div><div class="n">' + n + "</div></div>";
   $("rollBody").innerHTML = '<div class="kgrid k3">' + tile("Worst", pcs(st.worst, 1) + per, "ended " + mon(st.worstD), st.worst >= 0 ? "pos" : "neg") +
-    tile("Usual", pcs(st.median, 1) + per, bst ? esc(CMP_NAME[key]) + ": " + pcs(bst.median, 1) + per : "the middle result", st.median >= 0 ? "pos" : "neg") +
-    tile("Best", pcs(st.best, 1) + per, "the luckiest start day", "pos") + "</div>" +
-    '<p class="ddtake">The latest ' + word + ' period gave <b class="' + (st.latest >= 0 ? "pos" : "neg") + '">' + pcs(st.latest, 1) + per + "</b>. That is better than " + st.rank.toFixed(0) + "% of the older periods." +
-    (ROLL.y === years[0] && years.length > 1 ? " Try the longer times above: the longer you stay, the fewer losses." : "") + "</p>";
+    tile("Typical", pcs(st.median, 1) + per, bst ? esc(CMP_NAME[key]) + ": " + pcs(bst.median, 1) + per : "the middle result", st.median >= 0 ? "pos" : "neg") +
+    tile("Best", pcs(st.best, 1) + per, "the luckiest start", "pos") + "</div>" +
+    '<p class="ddtake">The latest ' + word + ' stretch is <b class="' + (st.latest >= 0 ? "pos" : "neg") + '">' + pcs(st.latest, 1) + per + "</b>, better than " + st.rank.toFixed(0) + "% of the earlier ones." +
+    (ROLL.y === years[0] && years.length > 1 ? " Try the longer tabs: the longer you hold, the fewer losses." : "") + "</p>";
 }
 window.addEventListener("resize", () => { if (!$("rollWrap").hidden) safe(renderRolling, "rollWrap"); });
 

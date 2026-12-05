@@ -1635,6 +1635,42 @@ function renderWhy() {
 
   const panes = [["funds", "Why your funds moved", paneFunds], ["stocks", "Your stocks", P.length || mine.length ? paneStocks : ""], ["sectors", "Sectors & flows", S.length || chips.length ? paneSectors : ""], ["news", "Headlines", H.length || R.length ? paneNews : ""]].filter(x => x[2]);
   if (!panes.some(x => x[0] === WHY.tab)) WHY.tab = panes.length ? panes[0][0] : "";
+  // then your side of it: did your portfolio follow the market, and why it ended red or green. The colour comes from the funds'
+  // published NAVs once all are in (history.json), else from the estimate; the reasons are the day's price-based breakdown.
+  const yours = (() => {
+    const nf = (w.broad || []).find(x => x && x.name === "Nifty 50" && num(x.pct));
+    if (!D || !nf || !D.funds.length || !D.funds.every(isObj) || !num(D.portfolio.value) || !D.portfolio.value) return "";
+    const T = D.portfolio, join = a => a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a[0];
+    const pub = D.funds.map(f => (Array.isArray(HIST) ? HIST : []).find(r => isObj(r) && r.date === w.date && r.fund_id === f.id && num(r.actual_pct)));
+    const published = pub.every(Boolean) && D.funds.every(f => num(f.value));
+    const imp = published ? D.funds.reduce((s, f, i) => s + f.value * pub[i].actual_pct / 100, 0) : T.impact, mine = imp / T.value * 100, m = nf.pct, pd = imp >= 0 ? 1 : -1;
+    const niftyDid = "the Nifty " + (m >= 0 ? "rose " : "fell ") + sgn(m, 2), r = Math.abs(mine / (m || 1));
+    const verdict = Math.abs(m) < 0.05 ? "The Nifty hardly moved (" + sgn(m, 2) + "), so the day was about what you own."
+      : Math.abs(mine) < 0.005 ? "It hardly moved, while " + niftyDid + "."
+      : mine * m < 0 ? "<b>It did not follow the market:</b> " + niftyDid + " and your portfolio went the other way."
+      : r > 1.25 ? "<b>It followed the market, and moved more:</b> " + niftyDid + ", you moved " + r.toFixed(1) + " times as much."
+      : r < 0.75 ? "<b>It went the same way as the market, but by less:</b> " + niftyDid + "."
+      : "<b>It moved in line with the market:</b> " + niftyDid + ".";
+    const why = [], amt = x => inr(Math.abs(x)), whole = x => '<span style="white-space:nowrap">' + signed(x) + "</span>", names = { "^NSEMDCP50": "Nifty Midcap 50", "^CRSLDX": "Nifty 500" };   // whole: an amount never splits across lines
+    if (num(T.market_rs)) {
+      const mk = T.market_rs, sel = imp - mk;
+      const bm = D.funds.map(f => { const b = isObj(f.benchmark) ? f.benchmark : {}, n = b.name || names[b.ticker]; return n && num(b.move_pct) ? esc(n) + " " + sgn(b.move_pct, 2) : ""; }).filter(Boolean), list = bm.length ? " (" + join(bm) + ")" : "";
+      const markets = "The markets your funds actually follow " + (mk >= 0 ? "added " : "took ") + amt(mk) + list + ".", funds = "your funds did " + amt(sel) + (sel >= 0 ? " better" : " worse") + " than them";
+      if (mk * pd > 0) why.push("<b>Your funds' markets:</b> " + markets + (sel * pd > 0 ? " On top of that, " + funds + "." : " " + funds.charAt(0).toUpperCase() + funds.slice(1) + ", which cancelled " + (Math.abs(sel) > Math.abs(mk) / 2 ? "most" : "some") + " of it."));
+      else if (sel * pd > 0) why.push("<b>Your funds themselves:</b> they did " + amt(sel) + (sel >= 0 ? " better" : " worse") + " than the markets they follow, which outweighed what those markets did: they " + (mk >= 0 ? "added " : "took ") + amt(mk) + list + ".");
+    }
+    const secs = (Array.isArray(T.sectors) ? T.sectors : []).filter(x => isObj(x) && typeof x.sector === "string" && num(x.impact) && x.impact * pd > 0).sort((a, b) => (b.impact - a.impact) * pd).slice(0, 2);
+    if (secs.length) why.push("<b>Sectors that " + (pd > 0 ? "lifted you" : "pulled you down") + ":</b> " + join(secs.map(x => esc(x.sector) + " (" + whole(x.impact) + ")")) + ".");
+    const stocks = {};
+    D.funds.forEach(f => (Array.isArray(pd > 0 ? f.helped : f.hurt) ? (pd > 0 ? f.helped : f.hurt) : []).forEach(x => { if (isObj(x) && typeof x.name === "string" && num(x.impact) && num(x.move_pct) && x.impact * pd > 0) { const s = stocks[x.name] || (stocks[x.name] = { name: x.name, move: x.move_pct, impact: 0 }); s.impact += x.impact; } }));
+    const top = Object.values(stocks).sort((a, b) => (b.impact - a.impact) * pd).slice(0, 2);
+    if (top.length) why.push("<b>Stocks that " + (pd > 0 ? "helped most" : "hurt most") + ":</b> " + join(top.map(x => esc(x.name) + " (" + sgn(x.move) + ", " + whole(x.impact) + ")")) + ".");
+    const colour = Math.abs(mine) < 0.005 ? "flat" : (Math.abs(mine) < 0.1 ? "only just " : "") + (pd > 0 ? "green" : "red");
+    return '<p class="whyh" style="margin-top:22px">Your portfolio: <span class="' + (pd > 0 ? "pos" : "neg") + '">' + colour + "</span> (" + signed(imp) + ", " + sgn(mine, 2) + ")</p>" +
+      '<p class="whyp" style="margin:6px 0 0;max-width:76ch">' + verdict + "</p>" +
+      (why.length ? '<ol class="why3">' + why.map((t, i) => '<li><span class="n">' + (i + 1) + "</span><span>" + t + "</span></li>").join("") + "</ol>" : "") +
+      '<p class="sub2" style="margin:0 0 18px">' + (published ? "Red or green is from your funds' published NAVs; the reasons are worked out from share prices." : "Estimated from share prices: not all of your funds' NAVs for this day are in yet.") + "</p>";
+  })();
   // up top: the three clearest reasons, one line each, built only from the day's own figures: what moved the same way as the market
   const top3 = (() => {
     const dir = w.direction === "up" ? 1 : w.direction === "down" ? -1 : 0; if (!dir) return "";
@@ -1658,12 +1694,12 @@ function renderWhy() {
     const score = h => (/\bwhy\b|reasons?/i.test(h.title) ? 2 : 0) + (/\b(after|amid|as)\b/i.test(h.title) ? 1 : 0);
     const press = H.filter(h => h && typeof h.title === "string" && score(h) > 0).sort((a, b) => score(b) - score(a)).slice(0, 2);
     return '<p class="whyh">' + (nf ? "Nifty " + sgn(nf.pct, 2) + ": " : "") + (n > 1 ? "top " + n + " reasons" : "the clearest reason") + " it " + (dir > 0 ? "rose" : "fell") + "</p>" +
-      '<ol class="why3">' + out.slice(0, 3).map((t, i) => '<li><span class="n">' + (i + 1) + "</span><span>" + t + "</span></li>").join("") + "</ol>" +
-      '<p class="sub2" style="margin:0 0 ' + (press.length ? 14 : 18) + 'px">From the day\'s figures: what moved the same way as the market. That is not proof of cause.</p>' +
+      '<ol class="why3 mkt">' + out.slice(0, 3).map((t, i) => '<li><span class="n">' + (i + 1) + "</span><span>" + t + "</span></li>").join("") + "</ol>" +
+      '<p class="sub2" style="margin:0 0 ' + (press.length ? 14 : 18) + 'px">From the day\'s figures: what moved the same way as the market. That is not proof of cause.</p>' + yours +
       (press.length ? '<div class="trk" style="margin:0 0 4px">What the press says</div><ul class="hl" style="margin:0 0 20px">' + press.map(h => "<li>" + news(h) + "</li>").join("") + "</ul>" : "");
   })();
   const ok = w.sources_ok || {}, missing = Object.keys(ok).filter(k => !ok[k] && !/fallback/.test(k));
-  $("whyBody").innerHTML = (top3 || '<p class="whylead">' + esc(w.summary) + "</p>") +
+  $("whyBody").innerHTML = (top3 || '<p class="whylead">' + esc(w.summary) + "</p>" + yours) +
     (panes.length > 1 ? '<div class="seg" id="whySeg" role="tablist" aria-label="What to look at">' + panes.map(x => '<button role="tab" aria-selected="' + (x[0] === WHY.tab) + '" data-t="' + x[0] + '">' + x[1] + "</button>").join("") + "</div>" : "") +
     (panes.find(x => x[0] === WHY.tab) || ["", "", ""])[2] +
     '<p class="sub2" style="margin:18px 0 0">Headlines are shown as published: a headline is what was reported, not proof of why prices moved.' + (missing.length ? " Not available this time: " + esc(missing.join(", ")) + "." : "") + "</p>";

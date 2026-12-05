@@ -26,6 +26,7 @@ import pandas as pd
 
 from analytics import fetch_nav_series, load_folios, load_transactions
 from common import load_portfolio, now_ist, read_json, write_json
+from snapshot import tx_units
 
 DEFAULT = {"stcg_pct": 20.0, "ltcg_pct": 12.5, "ltcg_exempt_inr": 125000.0, "cess_pct": 4.0, "long_term_days": 365,
            "realized_ltcg_this_fy": 0.0, "realized_stcg_this_fy": 0.0, "sip_months_assumed": 13}
@@ -58,18 +59,24 @@ def months_back(today: dt.date, n: int, day: int) -> list[dt.date]:
 
 
 def build_lots(fid: str, cfg: dict, tx: dict, nav: pd.Series, units: float, cost: float, last_nav_date: dt.date,
-               tcfg: dict, today: dt.date) -> tuple[list[dict], str, list[str]]:
+               tcfg: dict, today: dt.date, recorded: dict | None = None) -> tuple[list[dict], str, list[str]]:
+    """recorded: units per day from the order history (transactions.csv's units column); without it a day's units are
+    worked out from that day's NAV, which is only close."""
     warns: list[str] = []
     lots: list[dict] = []
     if fid in tx and tx[fid]:
         src = "your transactions.csv"
-        for d, amt in sorted(tx[fid]):
+        money: dict[dt.date, float] = {}
+        for d, amt in tx[fid]:
+            money[d] = money.get(d, 0.0) + amt
+        for d, amt in sorted(money.items()):
+            u = (recorded or {}).get(pd.Timestamp(d))
             if amt > 0:
-                nv = nav_on(nav, d)
+                nv = amt / u if u and u > 0 else nav_on(nav, d)
                 if nv:
                     lots.append({"date": d, "units": amt / nv, "cost": amt, "nav": nv})
             else:   # withdrawal: FIFO redemption of the oldest units
-                need = -amt / (nav_on(nav, d) or 1)
+                need = abs(u) if u else -amt / (nav_on(nav, d) or 1)
                 for lot in lots:
                     take = min(lot["units"], need)
                     frac = take / lot["units"] if lot["units"] else 0
@@ -100,7 +107,12 @@ def build_lots(fid: str, cfg: dict, tx: dict, nav: pd.Series, units: float, cost
     # whatever the lots don't explain is an older holding: long-term by assumption
     units_left, cost_left = units - sum(x["units"] for x in lots), cost - sum(x["cost"] for x in lots)
     inception = nav.index[0].date()
-    if units_left > 1e-6 and cost_left > 0:
+    if lots and cost and abs(units_left) <= units * 0.001 and abs(cost_left) <= cost * 0.001:
+        for x in lots:      # within rounding (0.1%): the lots are the whole holding; line them up with the exact totals
+            x["units"] *= units / (units - units_left)
+            x["cost"] *= cost / (cost - cost_left)
+            x["nav"] = x["cost"] / x["units"]
+    elif units_left > 1e-6 and cost_left > 0:
         if (today - inception).days <= tcfg["long_term_days"]:
             # a fund younger than 12 months cannot hold older units: date the rest at launch (short-term)
             lots.insert(0, {"date": inception, "units": units_left, "cost": cost_left, "nav": cost_left / units_left})
@@ -155,7 +167,7 @@ def main() -> None:
     today = ts.date()
     t = {**DEFAULT, **(cfg.get("tax") or {})}
     state = read_json("state.json", {})
-    tx = load_transactions()
+    tx, recorded = load_transactions(), tx_units()
     folios = load_folios()
     rate_st, rate_lt, cess = t["stcg_pct"] / 100, t["ltcg_pct"] / 100, 1 + t["cess_pct"] / 100
     fy_start, fy_end = fy_bounds(today)
@@ -185,7 +197,7 @@ def main() -> None:
             lots, src, warns = flots, f"your Groww statement of {folios.get('as_on')}", []
             cost = sum(x["cost"] for x in lots)                 # the statement is exact: use its cost, not the rounded config
         else:
-            lots, src, warns = build_lots(f["id"], cfg, tx, nav, units, cost, last_date, t, today)
+            lots, src, warns = build_lots(f["id"], cfg, tx, nav, units, cost, last_date, t, today, recorded.get(f["id"]))
         rows = []
         for l in lots:
             held = (today - l["date"]).days if l["date"] else None

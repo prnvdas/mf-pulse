@@ -15,6 +15,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "src"))
 import common  # noqa: E402
 import detect_sips  # noqa: E402
 import health  # noqa: E402
+import import_statement  # noqa: E402
 import housekeeping  # noqa: E402
 import import_transactions as itx  # noqa: E402
 import estimate  # noqa: E402
@@ -23,6 +24,7 @@ import picks  # noqa: E402
 import recap  # noqa: E402
 import reconcile  # noqa: E402
 import snapshot  # noqa: E402
+import tax  # noqa: E402
 import trend  # noqa: E402
 import validate_data  # noqa: E402
 
@@ -491,6 +493,53 @@ class Picks(unittest.TestCase):
                      ("peg", 1.2), ("promoter", 50), ("fcf3", 0), ("fcf3", None), ("roce3", None)):
             self.assertFalse(picks.quality_pass({**f, k: v}), (k, v))
         self.assertIsNone(picks.screener_figures("<html>blocked</html>"))
+
+
+class TaxLots(unittest.TestCase):
+    def lots(self, tx, units, cost, recorded):
+        import pandas as pd
+        nav = pd.Series([10.0, 10.0], index=pd.to_datetime(["2020-01-01", "2020-06-01"]))       # the day's NAV, a little off what was really paid
+        return tax.build_lots("f", {}, {"f": tx}, nav, units, cost, dt.date(2026, 1, 1), tax.DEFAULT, dt.date(2026, 1, 2), recorded)
+
+    def test_tax_lots_use_the_units_in_the_order_history(self):
+        import pandas as pd
+        days = [dt.date(2020, 1, 1), dt.date(2020, 6, 1)]
+        tx = [(days[0], 1000.0), (days[0], 4000.0), (days[1], 1000.0)]
+        rec = {pd.Timestamp(days[0]): 520.0, pd.Timestamp(days[1]): 80.0}      # NAV alone would say 600 units: more than are held
+        lots, _, warns = self.lots(tx, 599.99, 5999.0, rec)                     # the statement rounds a hair differently
+        self.assertEqual(warns, [])
+        self.assertEqual([round(x["units"], 2) for x in lots], [519.99, 80.0])
+        self.assertAlmostEqual(sum(x["cost"] for x in lots), 5999.0, places=6)   # exactly the invested total, no extra "older" lot
+        self.assertAlmostEqual(sum(x["units"] for x in lots), 599.99, places=6)
+
+    def test_a_sale_takes_the_oldest_units_and_a_real_gap_is_still_an_older_holding(self):
+        import pandas as pd
+        days = [dt.date(2020, 1, 1), dt.date(2020, 6, 1)]
+        rec = {pd.Timestamp(days[0]): 100.0, pd.Timestamp(days[1]): -40.0}
+        lots, _, warns = self.lots([(days[0], 1000.0), (days[1], -500.0)], 160.0, 1600.0, rec)
+        self.assertEqual(warns, [])
+        self.assertTrue(lots[0]["opening"])                                      # 100 units the history doesn't explain
+        self.assertEqual((round(lots[0]["units"], 6), round(lots[0]["cost"], 6)), (100.0, 1000.0))
+        self.assertEqual((round(lots[1]["units"], 6), round(lots[1]["cost"], 6)), (60.0, 600.0))
+
+
+class StatementPick(unittest.TestCase):
+    def test_the_importer_skips_a_newer_transaction_report_in_the_folder(self):
+        import os
+        import openpyxl
+        with tempfile.TemporaryDirectory() as td:
+            def book(name, rows, age):
+                wb = openpyxl.Workbook()
+                for r in rows:
+                    wb.active.append(r)
+                p = os.path.join(td, name)
+                wb.save(p)
+                os.utime(p, (age, age))
+                return p
+            held = book("holdings.xlsx", [["HOLDINGS AS ON 2026-12-05"], ["Scheme Name", "Folio No.", "Units", "Invested Value", "Current Value"], ["A Fund", "123", 1, 10, 11]], 1000)
+            book("orders.xlsx", [["Scheme Name", "Transaction Type", "Units", "NAV", "Amount", "Date"], ["A Fund", "PURCHASE", 1, 10, 10, "01 Dec 2026"]], 2000)
+            with unittest.mock.patch.object(import_statement, "STATEMENT_DIR", pathlib.Path(td)):
+                self.assertEqual(import_statement.newest_statement(), held)
 
 
 class RealizedGains(unittest.TestCase):

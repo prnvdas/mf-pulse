@@ -19,6 +19,7 @@ import argparse
 import datetime as dt
 import glob
 import json
+import os
 import re
 import sys
 
@@ -83,6 +84,17 @@ def read_statement(path: str) -> dict:
     return {"as_on": as_on, "summary": summary, "rows": rows}
 
 
+def newest_statement() -> str | None:
+    """The newest holdings statement in MF-Holding/. The transaction report lives there too, so each file is opened to tell."""
+    for p in sorted(glob.glob(str(STATEMENT_DIR / "*.xlsx")), key=os.path.getmtime, reverse=True):
+        try:
+            if read_statement(p)["as_on"]:
+                return p
+        except Exception:  # noqa: BLE001
+            continue
+    return None
+
+
 def read_closed() -> dict:
     try:
         d = json.loads((ROOT / "config" / "funds_closed.json").read_text())
@@ -110,7 +122,7 @@ def main() -> None:
     ap.add_argument("--force", action="store_true", help="skip the plausibility check against the current state")
     args = ap.parse_args()
 
-    path = args.file or max(glob.glob(str(STATEMENT_DIR / "*.xlsx")), key=lambda p: __import__("os").path.getmtime(p), default=None)
+    path = args.file or newest_statement()
     if not path:
         sys.exit("No statement found: put the Groww .xlsx in the MF-Holding/ folder.")
     st = read_statement(path)

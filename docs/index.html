@@ -557,6 +557,7 @@
   .sbars.one{grid-template-columns:1fr}.sbars.one .sb{grid-template-columns:190px 1fr 86px}
   @media(max-width:560px){.sbars.one .sb{grid-template-columns:118px 1fr 78px}}
   .whylead{font-size:15.5px;line-height:1.65;margin:2px 0 16px;max-width:72ch}
+  .whyh{font-size:19px;font-weight:600;line-height:1.35;margin:2px 0 0}.why ol.why3{margin:12px 0 10px;max-width:76ch}.why .why3 li{font-size:15px;line-height:1.55}
   .whyp{font-size:14px;line-height:1.6}
   .whyfacts{list-style:none;display:grid;gap:8px;font-size:14px;line-height:1.55;margin:4px 0 8px}
   .why .whyfacts li{display:block;font-size:14px;line-height:1.55}
@@ -1634,8 +1635,35 @@ function renderWhy() {
 
   const panes = [["funds", "Why your funds moved", paneFunds], ["stocks", "Your stocks", P.length || mine.length ? paneStocks : ""], ["sectors", "Sectors & flows", S.length || chips.length ? paneSectors : ""], ["news", "Headlines", H.length || R.length ? paneNews : ""]].filter(x => x[2]);
   if (!panes.some(x => x[0] === WHY.tab)) WHY.tab = panes.length ? panes[0][0] : "";
+  // up top: the three clearest reasons, one line each, built only from the day's own figures: what moved the same way as the market
+  const top3 = (() => {
+    const dir = w.direction === "up" ? 1 : w.direction === "down" ? -1 : 0; if (!dir) return "";
+    const join = a => a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a[0], did = v => (v >= 0 ? "bought " : "sold "), out = [];
+    const sec = S.filter(x => x.pct * dir >= 0.3).sort((a, b) => (b.pct - a.pct) * dir).slice(0, 3);
+    if (sec.length) out.push("<b>Sectors:</b> " + join(sec.map(x => esc(x.name) + " (" + sgn(x.pct) + ")")) + (dir > 0 ? " led the rise." : " dragged it down."));
+    if (num(F.fii) && F.fii * dir > 0) out.push("<b>Money:</b> foreign investors " + did(F.fii) + cr(F.fii) + (num(F.dii) ? "; Indian institutions " + did(F.dii) + cr(F.dii) : "") + ".");
+    else if (num(F.dii) && F.dii * dir > 0) out.push("<b>Money:</b> Indian institutions " + did(F.dii) + cr(F.dii) + (!num(F.fii) ? "" : (Math.abs(F.dii) > Math.abs(F.fii) ? ", more than the " + cr(F.fii) + " foreign investors " : ", while foreign investors ") + (Math.abs(F.dii) > Math.abs(F.fii) ? did(F.fii).trim() : did(F.fii) + cr(F.fii))) + ".");
+    // global cues: [which way helps India, the smallest move worth naming, the sentence]
+    const CUE = { "USD/INR": [-1, 0.3, m => "<b>Rupee:</b> it " + (m.pct < 0 ? "strengthened " : "weakened ") + Math.abs(m.pct).toFixed(1) + "% against the dollar."],
+      "Brent crude": [-1, 1, m => "<b>Oil:</b> Brent crude " + (m.pct < 0 ? "got cheaper (" : "got costlier (") + sgn(m.pct) + "); India imports most of its oil."],
+      "S&P 500 (overnight)": [1, 0.5, m => "<b>US markets:</b> the S&P 500 moved " + sgn(m.pct) + " overnight."], "Nikkei 225": [1, 0.7, m => "<b>Asia:</b> Japan's Nikkei moved " + sgn(m.pct) + "."],
+      "Hang Seng": [1, 0.7, m => "<b>Asia:</b> Hong Kong's Hang Seng moved " + sgn(m.pct) + "."], "US 10-yr yield": [-1, 1, m => "<b>US rates:</b> the 10-year yield moved " + sgn(m.pct) + (m.pct > 0 ? ", which pulls money away from India." : ", which helps money flow to India.")] };
+    (w.macro || []).filter(m => m && CUE[m.name] && num(m.pct) && m.pct * CUE[m.name][0] * dir >= CUE[m.name][1])
+      .sort((a, b) => Math.abs(b.pct) / CUE[b.name][1] - Math.abs(a.pct) / CUE[a.name][1]).forEach(m => out.push(CUE[m.name][2](m)));
+    if (w.breadth && num(w.breadth.up) && num(w.breadth.down) && (w.breadth.up - w.breadth.down) * dir > 0) out.push("<b>Breadth:</b> " + (dir > 0 ? w.breadth.up : w.breadth.down) + " of " + (w.breadth.up + w.breadth.down) + " Nifty 50 stocks " + (dir > 0 ? "rose." : "fell."));
+    const small = (w.broad || []).filter(x => x && /Midcap|Smallcap/.test(x.name) && num(x.pct) && x.pct * dir >= 0.3);
+    if (small.length) out.push("<b>Smaller companies:</b> " + join(small.map(x => esc(x.name) + " (" + sgn(x.pct) + ")")) + (dir > 0 ? " joined the rise." : " fell too."));
+    if (!out.length) return "";
+    const n = Math.min(3, out.length), nf = (w.broad || []).find(x => x && x.name === "Nifty 50" && num(x.pct));
+    const score = h => (/\bwhy\b|reasons?/i.test(h.title) ? 2 : 0) + (/\b(after|amid|as)\b/i.test(h.title) ? 1 : 0);
+    const press = H.filter(h => h && typeof h.title === "string" && score(h) > 0).sort((a, b) => score(b) - score(a)).slice(0, 2);
+    return '<p class="whyh">' + (nf ? "Nifty " + sgn(nf.pct, 2) + ": " : "") + (n > 1 ? "top " + n + " reasons" : "the clearest reason") + " it " + (dir > 0 ? "rose" : "fell") + "</p>" +
+      '<ol class="why3">' + out.slice(0, 3).map((t, i) => '<li><span class="n">' + (i + 1) + "</span><span>" + t + "</span></li>").join("") + "</ol>" +
+      '<p class="sub2" style="margin:0 0 ' + (press.length ? 14 : 18) + 'px">From the day\'s figures: what moved the same way as the market. That is not proof of cause.</p>' +
+      (press.length ? '<div class="trk" style="margin:0 0 4px">What the press says</div><ul class="hl" style="margin:0 0 20px">' + press.map(h => "<li>" + news(h) + "</li>").join("") + "</ul>" : "");
+  })();
   const ok = w.sources_ok || {}, missing = Object.keys(ok).filter(k => !ok[k] && !/fallback/.test(k));
-  $("whyBody").innerHTML = '<p class="whylead">' + esc(w.summary) + "</p>" +
+  $("whyBody").innerHTML = (top3 || '<p class="whylead">' + esc(w.summary) + "</p>") +
     (panes.length > 1 ? '<div class="seg" id="whySeg" role="tablist" aria-label="What to look at">' + panes.map(x => '<button role="tab" aria-selected="' + (x[0] === WHY.tab) + '" data-t="' + x[0] + '">' + x[1] + "</button>").join("") + "</div>" : "") +
     (panes.find(x => x[0] === WHY.tab) || ["", "", ""])[2] +
     '<p class="sub2" style="margin:18px 0 0">Headlines are shown as published: a headline is what was reported, not proof of why prices moved.' + (missing.length ? " Not available this time: " + esc(missing.join(", ")) + "." : "") + "</p>";

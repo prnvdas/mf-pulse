@@ -17,15 +17,15 @@ const URL = process.env.BASE; let n = 0, fail = 0; const ok = (c, name, d) => { 
   { const { p, ctx, errs } = await page();
     ok(await p.$eval('#ideasWrap', e => !e.hidden), 'ideas visible');
     ok(await p.$$eval('#ideasBody .pick', a => a.length) === 5, 'five crypto picks');
-    ok(/Bitcoin/.test(await p.$eval('#ideasRecord', e => e.innerText)) || /Building/.test(await p.$eval('#ideasRecord', e => e.innerText)), 'track record shown');
-    ok(/30% with no set-off/.test(await p.$eval('#ideasBody', e => e.innerText)), 'crypto tax note');
+    ok(/Bitcoin/.test(await p.$eval('#ideasRecord', e => e.innerText)) || /Not ready yet/.test(await p.$eval('#ideasRecord', e => e.innerText)), 'track record shown');
+    ok(/taxed at 30%/.test(await p.$eval('#ideasBody', e => e.innerText)), 'crypto tax note');
     await p.click('#ideasSeg button[data-k=stocks]'); ok(await p.$$eval('#ideasBody .pick', a => a.length) === 5, 'five stock picks');
-    ok(/Watch out/i.test(await p.$eval('#ideasBody', e => e.innerText)) && /How these were chosen/.test(await p.$eval('#ideasBody', e => e.innerText)), 'risks and method shown');
+    ok(/Watch out/i.test(await p.$eval('#ideasBody', e => e.innerText)) && /How we chose these/.test(await p.$eval('#ideasBody', e => e.innerText)), 'risks and method shown');
     ok(/not a prediction/i.test(await p.$eval('#ideasWrap', e => e.innerText)), 'disclaimer shown');
     ok(!/undefined|NaN|\[object/.test(await p.$eval('#ideasWrap', e => e.innerText)), 'no undefined in ideas');
     await p.click('#ideasSeg button[data-k=quality]'); let q = await p.$eval('#ideasBody', e => e.innerText);
     ok(await p.$$eval('#ideasBody .pick h3', a => a.length) === 7 && await p.$$eval('#ideasBody > .pick h3', a => a.length) === 5 && /Show all 7 that passed/.test(q) && (q.match(/pledges were not checked/g) || []).length === 1 && /PEG 0\.48/.test(q) && /pledges were not checked/.test(q) && /Screener\.in/.test(await p.$eval('#ideasBody', e => e.textContent)) && !(await p.$('#ideasBody .pick .sc')), 'quality screen: five shown, the rest folded, the shared warnings said once, no score bar', JSON.stringify([await p.$$eval('#ideasBody .pick h3', a => a.length), await p.$$eval('#ideasBody > .pick h3', a => a.length), /Show all 7 that passed/.test(q), (q.match(/pledges were not checked/g) || []).length, /PEG 0\.48/.test(q)]));
-    ok(/held about|already hold about 0\.3%/.test(q), 'quality screen: a stock your funds hold is flagged');
+    ok(/already have about 0\.3%/.test(q), 'quality screen: a stock your funds hold is flagged');
     await p.setViewportSize({ width: 360, height: 800 }); await p.waitForTimeout(200);
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'quality screen fits a phone'); await p.setViewportSize({ width: 1200, height: 900 });
     await p.click('#snavIn button:has-text("Ideas")'); await p.waitForTimeout(1200); ok(await p.$eval('#ideasWrap', e => e.getBoundingClientRect().top < 400), 'menu jumps to ideas');
@@ -44,7 +44,7 @@ const URL = process.env.BASE; let n = 0, fail = 0; const ok = (c, name, d) => { 
     const t = await p.evaluate(() => document.body.innerText);
     ok(!errs.length && !/\bNaN\b|undefined|\[object/.test(t), 'picks ' + m, errs[0] || (t.match(/.{20}(NaN|undefined|\[object).{20}/) || [])[0]); await ctx.close(); }
   // --- the quality screen says so when nothing passed, or when its list is from an earlier week
-  for (const [m, fn, re] of [['none', j => { j.quality.picks = []; return j; }, /No stock passed every rule/], ['stale', j => { j.quality.week_of = '2026-09-28'; return j; }, /from the week of 28 Sept?/]]) {
+  for (const [m, fn, re] of [['none', j => { j.quality.picks = []; return j; }, /No share passed all your rules/], ['stale', j => { j.quality.week_of = '2026-09-28'; return j; }, /from the week of 28 Sept?/]]) {
     const { p, ctx } = await page({ picks: fn }); await p.click('#ideasSeg button[data-k=quality]');
     ok(re.test(await p.$eval('#ideasBody', e => e.innerText)), 'quality screen ' + m, (await p.$eval('#ideasBody', e => e.innerText)).slice(0, 200)); await ctx.close(); }
   // --- ticker: Bitcoin and Ethereum are no longer on the tape (the crypto ideas section remains)

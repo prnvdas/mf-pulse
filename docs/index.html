@@ -844,25 +844,25 @@
     </details>
   </section>
   <section id="retWrap" hidden>
-    <h2>Returns: XIRR <span id="retNote"></span></h2>
+    <h2>Your yearly growth (XIRR) <span id="retNote"></span></h2>
     <div id="retBody"></div>
   </section>
   <section id="taxWrap" hidden>
-    <h2>Tax view <span id="taxNote"></span></h2>
+    <h2>Tax if you sell <span id="taxNote"></span></h2>
     <div id="taxBody"></div>
   </section>
 
 
   <section id="ideasWrap" hidden>
-    <h2>Weekly ideas <span id="ideasNote"></span></h2>
-    <div class="hbar soft" style="margin:0 0 18px"><div class="in"><span class="tg">A screen, not a prediction</span>Nobody can reliably pick multibaggers in advance, and most names a screen like this finds will not multiply: some will fall hard. This ranks assets that already show strength and have room left, shows exactly why, and keeps score of how past picks did. It is not investment advice; never put in money you can't afford to lose.</div></div>
+    <h2>Ideas of the week <span id="ideasNote"></span></h2>
+    <div class="hbar soft" style="margin:0 0 18px"><div class="in"><span class="tg">A filter, not a prediction</span>Nobody can know which shares or coins will grow many times. Most names found here will not, and some will fall a lot. This list shows ones that are already doing well, says why, and keeps score of old picks. It is not advice. Never put in money you cannot afford to lose.</div></div>
     <div class="seg" id="ideasSeg" role="tablist" aria-label="Asset type"></div>
     <div id="ideasBody"></div>
     <div id="ideasRecord"></div>
   </section>
 
   <section id="withdrawWrap" hidden>
-    <h2>Need money? The cheapest way to raise it <span id="withdrawNote"></span></h2>
+    <h2>Need money? How to get it with the least tax <span id="withdrawNote"></span></h2>
     <div class="wd-in"><label for="wdAmt">I need</label><span class="wd-rs">₹</span><input id="wdAmt" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 500000" aria-label="Amount you need in rupees">
       <span class="wd-chips" id="wdChips"></span></div>
     <div id="withdrawBody"></div>
@@ -2093,17 +2093,17 @@ function renderReturns() {
   const x = LX ? LX.total : P && P.xirr_pct != null ? P.xirr_pct : A.portfolio_xirr_pct;
   if ($("trx")) $("trx").textContent = x != null ? "XIRR " + pcs(x, 2) + " a year" : "";
   const asOn = P && P.as_on ? new Date(P.as_on + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "";
-  $("retNote").textContent = LX ? "live · worked out from your transactions and today's value" : asOn ? "as on " + asOn + " · from your Groww statement" : "";
-  let h = '<div class="hv" style="margin-top:6px"><b>XIRR in one line:</b> the yearly return that counts <i>when</i> each rupee went in. A fund you bought last month and one you have held for years can show the same total gain, but very different XIRRs. It is the fair way to compare your returns with an FD or an index.</div>';
+  $("retNote").textContent = LX ? "live · calculated from your investments and today's value" : asOn ? "as of " + asOn + " · from your Groww statement" : "";
+  let h = '<div class="hv" style="margin-top:6px"><b>What is XIRR?</b> It is your growth per year, and it counts <i>when</i> you invested each rupee. Money you invested last month and money invested years ago can show the same total profit, but very different XIRR. It is the fair way to compare with a bank FD or an index.</div>';
   if (P && x != null) {
     const n50 = P.nifty50_same_flows_pct, fd = P.fd_pct;
     h += '<div class="acc four" style="margin-top:14px">' +
-      tile("Portfolio XIRR", pcs(x, 2), LX ? "a year, live" + (P.xirr_pct != null ? ". Groww's figure on " + asOn + ": " + pcs(P.xirr_pct, 2) : "") : "a year, exact (Groww, " + asOn + ")", x >= 0 ? "pos" : "neg") +
-      tile("Total return", pcs(P.absolute_pct, 2), inr(P.invested) + " put in → " + inr(P.value) + " now (ignores timing)", P.absolute_pct >= 0 ? "pos" : "neg") +
+      tile("Your XIRR", pcs(x, 2), LX ? "per year, live" + (P.xirr_pct != null ? ". Groww showed " + pcs(P.xirr_pct, 2) + " on " + asOn : "") : "per year, exact (Groww, " + asOn + ")", x >= 0 ? "pos" : "neg") +
+      tile("Total profit %", pcs(P.absolute_pct, 2), "you put in " + inr(P.invested) + " → now " + inr(P.value) + " (does not count timing)", P.absolute_pct >= 0 ? "pos" : "neg") +
       (LX && LX.nifty && LX.nifty.x != null && LX.nifty.mine != null
-        ? tile("Against the Nifty 50", pcs(LX.nifty.mine - LX.nifty.x, 1) + " pts", "same money on the same dates in the index would have earned ≈ " + pcs(LX.nifty.x, 1) + " a year at the " + dmon(LX.nifty.d) + " close (price index, no dividends)", LX.nifty.mine - LX.nifty.x >= 0 ? "pos" : "neg")
-        : tile("Against the Nifty 50", n50 != null ? pcs(x - n50, 1) + " pts" : "—", n50 != null ? "same money on the same dates in the index would have earned ≈ " + pcs(n50, 1) + " a year (price index, no dividends)" : "needs more history", n50 != null && x - n50 >= 0 ? "pos" : "neg")) +
-      tile("Against a fixed deposit", pcs(x - fd, 1) + " pts", "a " + fd + "% FD would have earned " + fd + "% a year on the same money", x - fd >= 0 ? "pos" : "neg") + "</div>";
+        ? tile("Compared with the Nifty 50", pcs(LX.nifty.mine - LX.nifty.x, 1) + " points", "the same money on the same dates in the index would give about " + pcs(LX.nifty.x, 1) + " a year, on " + dmon(LX.nifty.d) + " (without dividends)", LX.nifty.mine - LX.nifty.x >= 0 ? "pos" : "neg")
+        : tile("Compared with the Nifty 50", n50 != null ? pcs(x - n50, 1) + " points" : "—", n50 != null ? "the same money on the same dates in the index would give about " + pcs(n50, 1) + " a year (without dividends)" : "needs more history", n50 != null && x - n50 >= 0 ? "pos" : "neg")) +
+      tile("Compared with a bank FD", pcs(x - fd, 1) + " points", "a " + fd + "% FD would give " + fd + "% a year on the same money", x - fd >= 0 ? "pos" : "neg") + "</div>";
   }
   if (funds.length) {
     const rows = [];
@@ -2113,7 +2113,7 @@ function renderReturns() {
         '</td><td class="' + (xr.pct >= 0 ? "pos" : "neg") + '"><b>' + pcs(xr.pct, 1) + "</b>" + (xr.approx ? " ≈" : "") + "</td><td>" + (xr.bench_pct != null ? pcs(xr.bench_pct, 1) + " ≈" : "—") + '</td><td class="' + (d == null ? "" : d >= 0 ? "pos" : "neg") + '">' + (d != null ? pcs(d, 1) + " pts" : "—") + "</td></tr>");
       (f.folios || []).forEach(fo => rows.push('<tr class="subrow"><td>folio ' + esc(fo.label) + "</td><td>" + inr(fo.invested) + "</td><td>" + inr(fo.value) + "</td><td>" + pcs((fo.value / fo.invested - 1) * 100, 1) + "</td><td>" + (fo.xirr_pct != null ? pcs(fo.xirr_pct, 2) : "—") + " (Groww)</td><td></td><td></td></tr>"));
     });
-    h += '<div class="rr-sub">By fund and folio</div><div class="scroll"><table><thead><tr><th>Fund</th><th>Invested</th><th>Value</th><th>Total return</th><th>XIRR</th><th>Benchmark XIRR</th><th>Difference</th></tr></thead><tbody>' + rows.join("") + "</tbody></table></div>";
+    h += '<div class="rr-sub">Each fund and folio</div><div class="scroll"><table><thead><tr><th>Fund</th><th>You put in</th><th>Value</th><th>Total profit</th><th>XIRR</th><th>Benchmark XIRR</th><th>Difference</th></tr></thead><tbody>' + rows.join("") + "</tbody></table></div>";
   }
   const rb = P && P.rebuilt_xirr_pct;
   $("retBody").innerHTML = h;
@@ -2124,44 +2124,44 @@ function renderTax() {
   if (!T || !T.totals) { wrap.hidden = true; return; }
   wrap.hidden = false;
   const t = T.totals, sa = T.sell_all, hv = T.harvest, fy = T.fy, rt = T.rates;
-  $("taxNote").textContent = "financial year to " + new Date(fy.end + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) + " · " + fy.days_left + " days left";
+  $("taxNote").textContent = "tax year ends " + new Date(fy.end + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) + " · " + fy.days_left + " days left";
   let h = '<div class="hbanner" style="margin-top:6px"><span>' + (T.confidence === "estimated"
-    ? "<b>Estimated.</b> Your purchase dates aren't on file, so lots are inferred from your monthly SIP (units bought in the last year are what decide short vs long term). For exact figures list every purchase in <code>config/transactions.csv</code>."
+    ? "<b>Estimate.</b> We do not have the dates you bought, so we guess them from your monthly SIP (units bought in the last year count as short-term). For exact numbers, add every purchase to <code>config/transactions.csv</code>."
     : T.confidence === "statement"
-    ? "<b>Built from your Groww statement of " + new Date(T.statement_as_on + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) + ".</b> Amounts and units are exact. Groww now records new SIPs and lump sums as demat-mode units in a second folio per fund, so each fund has an older folio (long-term) and a newer one that mixes older and recent purchases. Without purchase dates the newer folio is taxed here at the higher short-term rate to be safe. For exact lots add your transaction history in <code>config/transactions.csv</code>."
-    : "Built from your <code>transactions.csv</code> purchase history.") + "</span></div>";
+    ? "<b>From your Groww statement of " + new Date(T.statement_as_on + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) + ".</b> Amounts and units are exact. Groww puts new SIPs and one-time buys into a second folio, so each fund has an old folio (long-term) and a newer one that has old and new buys. Without the buy dates, we tax the newer folio at the higher short-term rate, to be safe. For exact numbers, add your investment history to <code>config/transactions.csv</code>."
+    : "Calculated from your purchase history (<code>transactions.csv</code>).") + "</span></div>";
   h += '<div class="acc four" style="margin-top:14px">' +
-    tile("Unrealised gain", signed(t.gain), "long-term " + cl(t.lt_gain) + " · short-term " + signed(t.st_gain), t.gain >= 0 ? "pos" : "neg") +
-    tile("Tax if you sold everything today", inr(sa.tax), sa.effective_pct_of_gain + "% of the gain (after the " + cl(rt.ltcg_exempt_inr) + " exemption)") +
-    tile("Tax-free room this year", cl(hv.remaining_exempt), "long-term gain you can book at ₹0 tax before " + new Date(fy.end + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" })) +
-    tile("Worth harvesting", inr(hv.future_tax_saved), "of future tax saved each year you use the room", "pos") + "</div>";
+    tile("Profit not yet taken", signed(t.gain), "long-term " + cl(t.lt_gain) + " · short-term " + signed(t.st_gain), t.gain >= 0 ? "pos" : "neg") +
+    tile("Tax if you sell everything today", inr(sa.tax), sa.effective_pct_of_gain + "% of the profit (after the " + cl(rt.ltcg_exempt_inr) + " tax-free amount)") +
+    tile("Tax-free amount left this year", cl(hv.remaining_exempt), "long-term profit you can take with no tax before " + new Date(fy.end + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" })) +
+    tile("Tax you can save", inr(hv.future_tax_saved), "less tax later, each year you use the tax-free amount", "pos") + "</div>";
 
   if ((hv.plan || []).length) {
-    h += '<div class="hv" style="margin-top:18px"><b>Tax-free harvest idea:</b> ' + hv.plan.map(p => "sell about <b>" + cl(p.value) + "</b> of " + esc(p.fund.replace(" Direct Growth", "")) + (p.folio ? " <b>folio " + esc(p.folio) + "</b>" : "") + " (" + unitsFmt(p.units) + " units, oldest first) to book <b>" + cl(p.gain) + "</b> of long-term gain").join("; and ") +
-      ". That is inside this year's " + cl(rt.ltcg_exempt_inr) + " exemption, so no tax. Buy the same fund back straight away: your holding is unchanged, but your cost price resets higher, which lowers the tax on every future sale. " +
-      "<span class=\"sub2\">Check exit load, the small STT on redemption, and which lots your platform sells (units are normally redeemed oldest first). Do it before " + new Date(fy.end + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" }) + ", because the room does not carry over.</span></div>";
+    h += '<div class="hv" style="margin-top:18px"><b>A way to pay less tax later:</b> ' + hv.plan.map(p => "sell about <b>" + cl(p.value) + "</b> of " + esc(p.fund.replace(" Direct Growth", "")) + (p.folio ? " <b>folio " + esc(p.folio) + "</b>" : "") + " (" + unitsFmt(p.units) + " units, oldest first). This takes <b>" + cl(p.gain) + "</b> of long-term profit").join("; and ") +
+      ". It fits inside this year's tax-free amount of " + cl(rt.ltcg_exempt_inr) + ", so there is no tax. Then buy the same fund again right away. You own the same fund, but your buying price becomes higher, so you pay less tax when you sell later. " +
+      "<span class=\"sub2\">Check the exit fee (exit load), the small STT tax on selling, and which units the app sells (usually the oldest first). Do it before " + new Date(fy.end + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" }) + ". Unused tax-free amount is lost after that.</span></div>";
   } else if (hv.remaining_exempt <= 0) {
-    h += '<div class="hv" style="margin-top:18px">You have already used this year\'s tax-free long-term room, so there is nothing more to harvest until 1 April.</div>';
+    h += '<div class="hv" style="margin-top:18px">You have already used this year\'s tax-free amount, so wait until 1 April.</div>';
   }
 
-  h += '<div class="rr-sub">By fund</div><div class="scroll"><table><thead><tr><th>Fund</th><th>Value</th><th>Cost</th><th>Gain</th><th>Long-term gain</th><th>Short-term gain</th></tr></thead><tbody>' +
+  h += '<div class="rr-sub">Each fund</div><div class="scroll"><table><thead><tr><th>Fund</th><th>Value</th><th>You paid</th><th>Profit</th><th>Long-term profit</th><th>Short-term profit</th></tr></thead><tbody>' +
     (T.funds || []).map(f => "<tr><td>" + esc(f.name.replace(" Direct Growth", "").replace(" Fund", "")) + "</td><td>" + inr(f.value) + "</td><td>" + inr(f.cost) + '</td><td class="' + (f.gain >= 0 ? "pos" : "neg") + '">' + signed(f.gain) + '</td><td class="' + (f.lt_gain >= 0 ? "pos" : "neg") + '">' + signed(f.lt_gain) + '</td><td class="' + (f.st_gain >= 0 ? "pos" : "neg") + '">' + signed(f.st_gain) + "</td></tr>").join("") + "</tbody></table></div>";
   (T.funds || []).forEach(f => (f.warnings || []).forEach(w => { h += '<p class="sub2" style="margin:4px 0">' + esc(f.name.replace(" Direct Growth", "")) + ": " + esc(w) + "</p>"; }));
 
   const FL = (T.funds || []).flatMap(f => (f.lots || []).filter(l => l.folio).map(l => ({ fund: f.name, ...l })));
   if (FL.length) {
-    h += '<div class="rr-sub">Your folios (each is bought and taxed on its own)</div><div class="scroll"><table><thead><tr><th>Folio</th><th>Invested</th><th>Value</th><th>Gain</th><th>Groww XIRR</th><th>Held as</th></tr></thead><tbody>' +
-      FL.map(l => "<tr><td>" + esc(l.fund.replace(" Direct Growth", "").replace(" Fund", "")) + " " + esc(l.folio) + "</td><td>" + inr(l.cost) + "</td><td>" + inr(l.value) + '</td><td class="' + (l.gain >= 0 ? "pos" : "neg") + '">' + signed(l.gain) + "</td><td>" + (l.xirr_pct != null ? pcs(l.xirr_pct, 2) : "—") + "</td><td>" + (l.kind === "newer" ? "<b>newer</b> (SIPs and lump sums, demat form): mixed" : l.kind === "older" ? "<b>older</b> purchases: long-term" : (l.term === "long" ? "long-term" : "short-term")) + "</td></tr>").join("") + "</tbody></table></div>";
+    h += '<div class="rr-sub">Your folios (each one is bought and taxed separately)</div><div class="scroll"><table><thead><tr><th>Folio</th><th>You put in</th><th>Value</th><th>Profit</th><th>Groww XIRR</th><th>Counted as</th></tr></thead><tbody>' +
+      FL.map(l => "<tr><td>" + esc(l.fund.replace(" Direct Growth", "").replace(" Fund", "")) + " " + esc(l.folio) + "</td><td>" + inr(l.cost) + "</td><td>" + inr(l.value) + '</td><td class="' + (l.gain >= 0 ? "pos" : "neg") + '">' + signed(l.gain) + "</td><td>" + (l.xirr_pct != null ? pcs(l.xirr_pct, 2) : "—") + "</td><td>" + (l.kind === "newer" ? "<b>newer</b> (SIPs and one-time buys): mixed" : l.kind === "older" ? "<b>older</b> buys: long-term" : (l.term === "long" ? "long-term" : "short-term")) + "</td></tr>").join("") + "</tbody></table></div>";
   }
-  if (T.sell_all && T.sell_all.tax_if_newer_long != null) h += '<p class="sub2" style="margin:8px 0 0">Why the unknown split barely matters: the newer folios have almost no net gain (Axis ' + signed((FL.find(l => l.kind === "newer" && /Axis/.test(l.fund)) || {}).gain || 0) + ", Mirae " + signed((FL.find(l => l.kind === "newer" && /Mirae/.test(l.fund)) || {}).gain || 0) + "), so the tax if you sold everything is " + inr(T.sell_all.tax) + " even if they were all short-term, and " + inr(T.sell_all.tax_if_newer_long) + " if they were all long-term.</p>";
+  if (T.sell_all && T.sell_all.tax_if_newer_long != null) h += '<p class="sub2" style="margin:8px 0 0">Why it does not matter much that we do not know the exact dates: the newer folios have very little profit (Axis ' + signed((FL.find(l => l.kind === "newer" && /Axis/.test(l.fund)) || {}).gain || 0) + ", Mirae " + signed((FL.find(l => l.kind === "newer" && /Mirae/.test(l.fund)) || {}).gain || 0) + "). So the tax if you sell everything is " + inr(T.sell_all.tax) + " if they are all short-term, and " + inr(T.sell_all.tax_if_newer_long) + " if they are all long-term.</p>";
   const LL = T.loss_lots || [];
   if (LL.length) {
-    h += '<div class="hv" style="margin-top:16px"><b>Lots sitting at a loss:</b> ' + LL.map(l => esc(l.fund.replace(" Direct Growth", "").replace(" Fund", "")) + (l.folio ? " " + esc(l.folio) : "") + " (" + signed(l.loss) + ", " + (l.term === "long" ? "long-term" : "short-term") + ")").join("; ") +
-      ". Selling a loss-making lot books a capital loss that can offset gains made elsewhere this year (a short-term loss can offset both short- and long-term gains) and can be carried forward for 8 years if unused. It only helps if you also realise gains above the tax-free room; otherwise the loss is simply stored. <span class=\"sub2\">India has no formal wash-sale rule, but check this with a tax adviser before relying on it.</span></div>";
+    h += '<div class="hv" style="margin-top:16px"><b>Units that are in loss now:</b> ' + LL.map(l => esc(l.fund.replace(" Direct Growth", "").replace(" Fund", "")) + (l.folio ? " " + esc(l.folio) : "") + " (" + signed(l.loss) + ", " + (l.term === "long" ? "long-term" : "short-term") + ")").join("; ") +
+      ". If you sell units in loss, that loss can reduce tax on profit you made elsewhere this year (a short-term loss can reduce both short-term and long-term profit). If you do not use it, you can keep it for 8 years. It only helps if your profit is above the tax-free amount. <span class=\"sub2\">India has no clear rule against selling and buying back (wash sale), but please ask a tax adviser first.</span></div>";
   }
   const U = T.upcoming || [];
   if (U.length) {
-    h += '<div class="rr-sub">Short-term units about to turn long-term</div><div class="scroll"><table><thead><tr><th>Fund</th><th>Bought</th><th>Turns long-term on</th><th>Days</th><th>Gain</th><th>Tax saved by waiting</th></tr></thead><tbody>' +
+    h += '<div class="rr-sub">Units that will soon become long-term (lower tax)</div><div class="scroll"><table><thead><tr><th>Fund</th><th>Bought</th><th>Long-term from</th><th>Days left</th><th>Profit</th><th>Tax saved if you wait</th></tr></thead><tbody>' +
       U.map(u => "<tr><td>" + esc(u.fund.replace(" Direct Growth", "").replace(" Fund", "")) + (u.folio ? " " + esc(u.folio) : "") + "</td><td>" + (u.approx ? "≈ " : "") + dshort(u.date) + "</td><td>" + new Date(u.turns_long_on + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) + "</td><td>" + u.days_left + "</td><td>" + signed(u.gain) + "</td><td>" + inr(u.tax_saved_by_waiting) + "</td></tr>").join("") + "</tbody></table></div>";
   }
   $("taxBody").innerHTML = h;
@@ -3764,38 +3764,38 @@ function renderIdeas() {
   const ok = x => x && Array.isArray(x.picks) && x.picks.length, okQ = x => isObj(x) && Array.isArray(x.picks);   // the quality screen can rightly find nothing
   if (!isObj(P) || !(ok(P.crypto) || ok(P.stocks) || okQ(P.quality))) { wrap.hidden = true; return; }
   wrap.hidden = false;
-  const tabs = [["crypto", "Crypto"], ["stocks", "Indian stocks"], ["quality", "Quality screen"]].filter(([k]) => k === "quality" ? okQ(P[k]) : ok(P[k]));
+  const tabs = [["crypto", "Crypto"], ["stocks", "Indian shares"], ["quality", "Your quality filter"]].filter(([k]) => k === "quality" ? okQ(P[k]) : ok(P[k]));
   if (!tabs.some(([k]) => k === IDEAS.tab)) IDEAS.tab = tabs[0][0];
   const wk = P.week_of ? new Date(P.week_of + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" }) : "";
-  $("ideasNote").textContent = (wk ? "week of " + wk + " · " : "") + "refreshed every Sunday";
+  $("ideasNote").textContent = (wk ? "week of " + wk + " · " : "") + "new every Sunday";
   $("ideasSeg").innerHTML = tabs.map(([k, t]) => '<button role="tab" aria-selected="' + (IDEAS.tab === k) + '" data-k="' + k + '">' + t + "</button>").join("");
   $("ideasSeg").querySelectorAll("button").forEach(b => b.onclick = () => { IDEAS.tab = b.dataset.k; renderIdeas(); });
   const D = P[IDEAS.tab], isC = IDEAS.tab === "crypto", isQ = IDEAS.tab === "quality", pc1 = v => num(v) ? pcs(v, 0) : "—";
   const list = a => "<ul>" + (Array.isArray(a) ? a : []).map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
   const card = (p, i) => {
     const nums = isQ ? "Price ₹" + (num(p.price) ? p.price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—") + "<br>P/E " + (num(p.pe) ? p.pe.toFixed(1) : "—") + " · PEG " + (num(p.peg) ? p.peg.toFixed(2) : "—") +
-        "<br>Market cap ₹" + (num(p.mcap_cr) ? p.mcap_cr.toLocaleString("en-IN") : "—") + " cr" + (p.industry ? "<br>" + esc(p.industry) : "") + (num(p.held_pct) && p.held_pct >= 0.05 ? "<br><b>Your funds already hold about " + p.held_pct.toFixed(1) + "% of your portfolio in it</b>" : "")
+        "<br>Market cap ₹" + (num(p.mcap_cr) ? p.mcap_cr.toLocaleString("en-IN") : "—") + " cr" + (p.industry ? "<br>" + esc(p.industry) : "") + (num(p.held_pct) && p.held_pct >= 0.05 ? "<br><b>Your funds already have about " + p.held_pct.toFixed(1) + "% of your money in it</b>" : "")
       : isC ? "Price $" + (num(p.price_usd) ? p.price_usd.toLocaleString("en-US", { maximumSignificantDigits: 5 }) : "—") + "<br>30 days " + pc1(p.d30) + " · 200 days " + pc1(p.d200) + (num(p.y1) ? " · 1 year " + pc1(p.y1) : "") + "<br>Rank #" + esc(p.rank) + " by size"
       : "Price ₹" + (num(p.price) ? p.price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—") + "<br>6 months " + pc1(p.m6) + " · P/E " + (num(p.pe) ? p.pe.toFixed(0) : "—") + "<br>Market cap ₹" + (num(p.mcap_cr) ? p.mcap_cr.toLocaleString("en-IN") : "—") + " cr" + (p.industry ? "<br>" + esc(p.industry) : "") +
-        (num(p.held_pct) && p.held_pct >= 0.05 ? "<br><b>Your funds already hold about " + p.held_pct.toFixed(1) + "% of your portfolio in it</b>" : "");
+        (num(p.held_pct) && p.held_pct >= 0.05 ? "<br><b>Your funds already have about " + p.held_pct.toFixed(1) + "% of your money in it</b>" : "");
     return '<div class="pick"><div><h3><span class="no">' + (i + 1) + "</span>" + esc(p.name) + "<small>" + esc(p.symbol) + '</small></h3>' + (isQ ? "" : '<div class="sc" title="screen score ' + esc(p.score) + ' of 100"><i style="width:' + Math.max(0, Math.min(100, +p.score || 0)) + '%"></i></div>') + '<div class="nums">' + nums + "</div></div>" +
       "<div>" + list(p.why) + (Array.isArray(p.risk) && !p.risk.length ? "" : '<div class="watch"><b>Watch out</b>' + list(p.risk) + "</div>") + "</div></div>";
   };
-  let h = isQ ? (Array.isArray(D.risk) && D.risk.length ? '<div class="pick" style="display:block;padding-top:4px"><div class="watch" style="margin-top:0"><b>Watch out, for every stock below</b>' + list(D.risk) + "</div></div>" : "") +   // your own rules: every passing stock, five shown first
+  let h = isQ ? (Array.isArray(D.risk) && D.risk.length ? '<div class="pick" style="display:block;padding-top:4px"><div class="watch" style="margin-top:0"><b>Be careful with all the shares below</b>' + list(D.risk) + "</div></div>" : "") +   // your own rules: every passing stock, five shown first
       D.picks.slice(0, 5).map(card).join("") + (D.picks.length > 5 ? '<details style="margin-top:12px"><summary>Show all ' + D.picks.length + " that passed</summary>" + D.picks.slice(5).map((p, i) => card(p, i + 5)).join("") + "</details>" : "")
     : D.picks.map(card).join("");
-  if (isQ && typeof D.week_of === "string" && D.week_of !== P.week_of) h = '<p class="note">This list is from the week of ' + dmon(D.week_of) + ": this week's run could not read the figures, so it was not redone.</p>" + h;
-  if (isQ && !D.picks.length) h += '<p class="note">No stock passed every rule this week.</p>';
-  if (isC) h += '<p class="sub2" style="margin-top:14px">In India, gains on crypto are taxed at a flat 30% with no set-off for losses, and 1% TDS is deducted on sales (rules as last known: check the current ones). Prices are in US dollars.</p>';
-  h += '<details style="margin-top:12px"><summary>How these were chosen</summary><p class="note" style="margin-top:10px">' + esc((P.method && P.method[IDEAS.tab]) || "") + " Screened " + esc(D.screened) + ", " + esc(D.eligible) + " passed the filters. " +
-    (isC ? "Data: CoinGecko." : isQ ? "Data: Yahoo Finance for the first cut, then each company's public page on Screener.in" + (num(D.read) ? " (" + esc(D.read) + " pages read)" : "") + ". Unofficial sources: they can be late, wrong or stop working."
-      : "Data: NSE (Nifty 500 list) and Yahoo Finance, whose fundamentals can be incomplete or late.") + "</p></details>";
+  if (isQ && typeof D.week_of === "string" && D.week_of !== P.week_of) h = '<p class="note">This list is from the week of ' + dmon(D.week_of) + ". This week we could not read the numbers, so it was not updated.</p>" + h;
+  if (isQ && !D.picks.length) h += '<p class="note">No share passed all your rules this week.</p>';
+  if (isC) h += '<p class="sub2" style="margin-top:14px">In India, profit on crypto is taxed at 30%, losses cannot reduce it, and 1% TDS is cut when you sell (please check the current rules). Prices are in US dollars.</p>';
+  h += '<details style="margin-top:12px"><summary>How we chose these</summary><p class="note" style="margin-top:10px">' + esc((P.method && P.method[IDEAS.tab]) || "") + " We checked " + esc(D.screened) + ", and " + esc(D.eligible) + " passed. " +
+    (isC ? "Data: CoinGecko." : isQ ? "Data: first Yahoo Finance, then each company's public page on Screener.in" + (num(D.read) ? " (" + esc(D.read) + " pages read)" : "") + ". These are unofficial sources: they can be late, wrong or stop working."
+      : "Data: NSE (Nifty 500 list) and Yahoo Finance. Yahoo's company numbers can be missing or late.") + "</p></details>";
   $("ideasBody").innerHTML = h;
   const tr = P.track_record || {}, rows = (Array.isArray(tr.rows) ? tr.rows : []).filter(r => r && r.kind === (isC ? "crypto" : isQ ? "quality" : "stock") && typeof r.week_of === "string" && num(r.age_days) && r.age_days >= 7 && num(r.avg_pct) && num(r.bench_pct) && num(r.beat) && num(r.n)), sm0 = tr.summary && tr.summary[isC ? "crypto" : isQ ? "quality" : "stock"], sm = sm0 && num(sm0.avg_pct) && num(sm0.bench_pct) && num(sm0.beat) && num(sm0.n) ? sm0 : null;
-  let t = '<h2 style="margin-top:30px;margin-bottom:12px">Track record of earlier picks</h2>';
-  t += sm ? '<p class="scoreline" style="margin-top:0">Picks that are at least 4 weeks old: they averaged <b>' + pcs(sm.avg_pct, 1) + "</b> against <b>" + pcs(sm.bench_pct, 1) + "</b> for " + (isC ? "Bitcoin" : "the Nifty 500") + " over the same stretch, and <b>" + esc(sm.beat) + " of " + esc(sm.n) + "</b> picks beat it (" + esc(sm.weeks) + " weeks).</p>"
-    : '<p class="sub2">Building: picks are scored once they are 4 weeks old, so the first verdict arrives about a month after the first list.</p>';
-  if (rows.length) t += '<table class="mini"><thead><tr><th>Week of</th><th>Picks (avg)</th><th>' + (isC ? "Bitcoin" : "Nifty 500") + "</th><th>Beat it</th><th>Age</th></tr></thead><tbody>" +
+  let t = '<h2 style="margin-top:30px;margin-bottom:12px">How older picks did</h2>';
+  t += sm ? '<p class="scoreline" style="margin-top:0">For picks at least 4 weeks old: on average they changed <b>' + pcs(sm.avg_pct, 1) + "</b>, while " + (isC ? "Bitcoin" : "the Nifty 500") + " changed <b>" + pcs(sm.bench_pct, 1) + "</b> in the same time. <b>" + esc(sm.beat) + " of " + esc(sm.n) + "</b> picks did better (" + esc(sm.weeks) + " weeks).</p>"
+    : '<p class="sub2">Not ready yet: picks are checked when they are 4 weeks old, so the first result comes about a month after the first list.</p>';
+  if (rows.length) t += '<table class="mini"><thead><tr><th>Week of</th><th>Picks (avg)</th><th>' + (isC ? "Bitcoin" : "Nifty 500") + "</th><th>Did better</th><th>Age</th></tr></thead><tbody>" +
     rows.slice(-8).reverse().map(r => "<tr><td>" + dmon(r.week_of) + '</td><td class="' + (r.avg_pct >= 0 ? "pos" : "neg") + '">' + pcs(r.avg_pct, 1) + "</td><td>" + pcs(r.bench_pct, 1) + "</td><td>" + esc(r.beat) + " of " + esc(r.n) + "</td><td>" + esc(r.age_days) + " d</td></tr>").join("") + "</tbody></table>";
   $("ideasRecord").innerHTML = t;
 }
@@ -4367,21 +4367,21 @@ function renderWithdraw() {
   const wrap = $("withdrawWrap"), D = wdFunds();
   if (!D) { wrap.hidden = true; return; }
   wrap.hidden = false;
-  $("withdrawNote").textContent = "uses your real purchase lots and this year's tax-free room";
+  $("withdrawNote").textContent = "uses your real buys and this year's tax-free amount";
   $("wdChips").innerHTML = [100000, 500000, 1000000].map(v => '<button type="button" class="ghost" data-v="' + v + '">' + cl(v) + "</button>").join("");
   const input = $("wdAmt"), run = () => {
     WD.amt = input.value; const amount = parseFloat(String(input.value).replace(/[^\d.]/g, "")), body = $("withdrawBody");
-    if (!input.value.trim()) { body.innerHTML = '<p class="sub2">Type an amount (or tap one) and I will show which fund to sell from so the tax is as low as it can be.</p>'; return; }
-    if (!(amount > 0)) { body.innerHTML = '<p class="sub2">Enter the amount as a number, for example 500000.</p>'; return; }
+    if (!input.value.trim()) { body.innerHTML = '<p class="sub2">Type an amount (or tap one). We will show which fund to sell so that you pay the least tax.</p>'; return; }
+    if (!(amount > 0)) { body.innerHTML = '<p class="sub2">Type the amount as a number, for example 500000.</p>'; return; }
     const P = planWithdrawal(D.funds, amount, D.rates, D.realized);
     if (!P.ok) { body.innerHTML = '<p class="note">That is more than your funds are worth (' + cl(P.total) + "). Try a smaller amount.</p>"; return; }
     const short = f => shortName(f.name || f), room = Math.max(0, D.rates.exempt - Math.max(0, D.realized.lt));
     const best = P.single.length ? P.single.reduce((m, x) => x.tax < m.tax ? x : m, P.single[0]) : null;
-    body.innerHTML = '<p class="scoreline" style="margin-top:0">To raise <b>' + cl(amount) + "</b>, " + (P.tax < -1 ? "selling these units would actually <b>lower</b> this year's tax by <b>" + cl(-P.tax) + "</b>, because their losses offset gains you have already booked" : "the lowest tax is <b>" + (P.tax < 1 ? "nothing" : cl(P.tax)) + "</b>" + (P.tax < 1 ? ", because the gains fit inside your tax-free room" : "")) + ". You would receive about <b>" + cl(amount - Math.max(0, P.tax)) + "</b>" + (P.tax >= 1 ? " after that" : "") + ".</p>" +
-      '<table class="mini"><thead><tr><th>Sell from</th><th>Amount</th><th>Units (about)</th><th>Which units</th><th>Gain made</th></tr></thead><tbody>' +
+    body.innerHTML = '<p class="scoreline" style="margin-top:0">To get <b>' + cl(amount) + "</b>, " + (P.tax < -1 ? "selling these units would even <b>lower</b> this year's tax by <b>" + cl(-P.tax) + "</b>, because their loss reduces profit you already took" : "the lowest tax is <b>" + (P.tax < 1 ? "nothing" : cl(P.tax)) + "</b>" + (P.tax < 1 ? ", because the profit fits in your tax-free amount" : "")) + ". You will get about <b>" + cl(amount - Math.max(0, P.tax)) + "</b>" + (P.tax >= 1 ? " after tax" : "") + ".</p>" +
+      '<table class="mini"><thead><tr><th>Sell from</th><th>Amount</th><th>Units (about)</th><th>Which units</th><th>Profit</th></tr></thead><tbody>' +
       P.split.map(s => "<tr><td>" + esc(shortName(s.name)) + "</td><td><b>" + cl(s.taken) + "</b></td><td>" + Math.round(s.units).toLocaleString("en-IN") + '</td><td style="text-align:left;padding-left:14px" class="sub2">oldest first' + (s.first ? ", from " + dshort(s.first) : "") + (s.st > 0.5 && s.lt <= 0.5 ? " · short-term" : s.st > 0.5 ? " · includes short-term" : " · all long-term") + "</td><td>" + sgc(s.st + s.lt) + "</td></tr>").join("") + "</tbody></table>" +
-      (best && best.tax - P.tax > 1 && P.split.length > 1 ? '<p class="sub2" style="margin:10px 0 0">Simplest alternative: sell it all from ' + esc(shortName(best.name)) + ", which costs " + cl(best.tax) + " (" + cl(best.tax - P.tax) + " more).</p>" : "") +
-      '<div class="rr-sub" style="margin-top:18px">What the same amount would cost from one fund alone</div><table class="mini"><thead><tr><th>Only from</th><th>Tax</th><th>Long-term gain</th><th>Short-term gain</th></tr></thead><tbody>' +
+      (best && best.tax - P.tax > 1 && P.split.length > 1 ? '<p class="sub2" style="margin:10px 0 0">Easier way: sell everything from ' + esc(shortName(best.name)) + ". The tax is " + cl(best.tax) + " (" + cl(best.tax - P.tax) + " more).</p>" : "") +
+      '<div class="rr-sub" style="margin-top:18px">Tax if you sell from only one fund</div><table class="mini"><thead><tr><th>Only from</th><th>Tax</th><th>Long-term profit</th><th>Short-term profit</th></tr></thead><tbody>' +
       P.single.map(x => "<tr" + (best && x.id === best.id ? ' class="best"' : "") + "><td>" + esc(shortName(x.name)) + '</td><td class="' + (x.tax < 1 ? "pos" : "") + '">' + (x.tax < -1 ? "saves " + cl(-x.tax) : x.tax < 1 ? "₹0" : cl(x.tax)) + "</td><td>" + sgc(x.lt) + "</td><td>" + sgc(x.st) + "</td></tr>").join("") + "</tbody></table>";
   };
   input.oninput = run; input.value = WD.amt;

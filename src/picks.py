@@ -115,18 +115,18 @@ def crypto_picks(prev_btc: dict) -> dict | None:
     df.loc[heat, "score"] -= 15
     out = []
     for _, r in df.sort_values("score", ascending=False).head(PICKS).iterrows():
-        why = [f"{r['d200']:+.0f}% over 200 days against Bitcoin's {b200:+.0f}%: it has been beating the market, not just riding it",
+        why = [f"{r['d200']:+.0f}% in 200 days, while Bitcoin did {b200:+.0f}%: it did better than Bitcoin",
                f"{r['d30']:+.0f}% in 30 days (Bitcoin {b30:+.0f}%)",
-               f"Market cap {human(r['mcap'])}, rank #{int(r['rank'])}: " + ("small enough to grow a lot, big enough to be liquid" if r["mcap"] < 2.5e10 else "large, so the upside is more limited"),
-               f"{r['room']:.0f}% below its all-time high" + (f" of ${r['ath']:,.4g}" if r["ath"] else ""),
-               f"Trades about {human(r['vol'])} a day ({r['liq'] * 100:.0f}% of its size): easy to buy and sell"]
-        risk = ["Coins this size routinely fall 60-80% in a bad market; only money you can lose entirely belongs here"]
+               f"Total value {human(r['mcap'])}, number {int(r['rank'])} by size: " + ("small enough to grow a lot, big enough to buy and sell" if r["mcap"] < 2.5e10 else "big, so it may grow less"),
+               f"{r['room']:.0f}% below its highest price ever" + (f" of ${r['ath']:,.4g}" if r["ath"] else ""),
+               f"About {human(r['vol'])} is traded a day ({r['liq'] * 100:.0f}% of its size): easy to buy and sell"]
+        risk = ["Coins like this often fall 60-80% in a bad market. Only use money you can afford to lose completely"]
         if r["d30"] > 60:
-            risk.append(f"Already up {r['d30']:.0f}% in a month: some of the move may be done")
+            risk.append(f"Already up {r['d30']:.0f}% in a month: much of the rise may be over")
         if r["room"] >= 75:
-            risk.append("Far below its high: ask why before assuming it will come back")
+            risk.append("Far below its highest price: find out why before you expect it to come back")
         if r["mcap"] < 3e9:
-            risk.append("Small market cap: thinner markets, bigger swings, higher failure risk")
+            risk.append("Small coin: fewer buyers and sellers, bigger price jumps, more chance of failing")
         out.append({"id": r["id"], "symbol": r["symbol"], "name": r["name"], "price_usd": r["price"], "rank": int(r["rank"]), "mcap_usd": r["mcap"], "score": round(float(r["score"]), 1),
                     "d30": round(r["d30"], 1), "d200": round(r["d200"], 1), "y1": None if pd.isna(r["y1"]) else round(r["y1"], 1), "why": why[:4], "risk": risk[:3]})
     majors = {k: {"usd": fnum(everything[k].get("current_price")), "chg": fnum(everything[k].get("price_change_percentage_24h"))} for k in ("bitcoin", "ethereum") if k in everything}
@@ -230,17 +230,17 @@ def stock_picks() -> dict | None:
     out = []
     for _, r in df.sort_values("score", ascending=False).head(PICKS).iterrows():
         near = (1 - r["last"] / r["hi"]) * 100
-        why = [f"Earnings growing {'100%+' if r['eg'] >= 1 else format(r['eg'] * 100, '.0f') + '%'} and revenue {'100%+' if r['rg'] >= 1 else format(r['rg'] * 100, '.0f') + '%'} a year",
-               (f"Return on equity {r['roe'] * 100:.0f}%, profit margin " if pd.notna(r["roe"]) else "Profit margin ") + f"{r['margin'] * 100:.0f}%" + (f", debt/equity {r['de'] / 100:.2f}" if pd.notna(r["de"]) and not pd.isna(r["de"]) else ""),
-               f"Valuation: P/E {r['pe']:.0f}, about {r['peg']:.1f}x its earnings growth (lower is cheaper for the growth)",
-               f"Price {r['m6']:+.0f}% in six months, above its 200-day average and {near:.0f}% below its 52-week high: the market is already agreeing",
-               f"Market cap about ₹{r['mcap_cr']:,.0f} cr: " + ("small/mid size, room to grow" if r["mcap_cr"] < 30000 else "mid/large size")]
-        risk = ["Small and mid-cap stocks can fall 40-60% in a weak market, and quickly"]
+        why = [f"Profit up {'100%+' if r['eg'] >= 1 else format(r['eg'] * 100, '.0f') + '%'} and sales up {'100%+' if r['rg'] >= 1 else format(r['rg'] * 100, '.0f') + '%'} a year",
+               (f"Earns {r['roe'] * 100:.0f}% on owners' money (ROE), keeps " if pd.notna(r["roe"]) else "Keeps ") + f"{r['margin'] * 100:.0f}% of sales as profit" + (f", debt/equity {r['de'] / 100:.2f}" if pd.notna(r["de"]) and not pd.isna(r["de"]) else ""),
+               f"Price: P/E {r['pe']:.0f}, about {r['peg']:.1f} times its profit growth (lower means cheaper)",
+               f"Share price {r['m6']:+.0f}% in 6 months, above its 200-day average and {near:.0f}% below its highest in 1 year: buyers agree",
+               f"Company size about ₹{r['mcap_cr']:,.0f} cr: " + ("small or medium, room to grow" if r["mcap_cr"] < 30000 else "medium or big")]
+        risk = ["Small and medium company shares can fall 40-60% quickly in a weak market"]
         if r["pe"] > 40:
-            risk.append(f"P/E of {r['pe']:.0f} already prices in a lot of growth")
+            risk.append(f"P/E of {r['pe']:.0f} is high: buyers already expect a lot of growth")
         if r["m6"] > 60:
-            risk.append(f"Up {r['m6']:.0f}% in six months: a pullback is likely at some point")
-        risk.append("Yahoo's fundamentals can lag the latest quarterly results by weeks: read the filings before acting")
+            risk.append(f"Up {r['m6']:.0f}% in 6 months: it may fall back at some point")
+        risk.append("Yahoo's company numbers can be weeks old: read the company's reports before you buy")
         mine = held_share(fund_values, r["symbol"])
         out.append({"symbol": r["symbol"], "name": r["name"], "industry": r["industry"], "price": round(r["price"], 2), "mcap_cr": round(r["mcap_cr"]), "score": round(float(r["score"]), 1),
                     "m6": round(r["m6"], 1), "pe": round(r["pe"], 1), "roe_pct": None if pd.isna(r["roe"]) else round(r["roe"] * 100, 1), "eg_pct": round(r["eg"] * 100, 1), "held_pct": round(mine, 2), "why": why[:4], "risk": risk[:3]})
@@ -365,14 +365,14 @@ def quality_picks() -> dict | None:
     for p in sorted(passed, key=lambda p: p["peg"]):                   # cheapest for its growth first
         out.append({"symbol": p["symbol"], "name": p["name"], "industry": p["industry"], "price": p["price"], "mcap_cr": round(p["mcap"]), "pe": round(p["pe"], 1), "peg": round(p["peg"], 2),
                     "held_pct": round(held_share(fund_values, p["symbol"]), 2),
-                    "why": [f"ROCE {p['roce']:.0f}% (3-year average {p['roce3']:.0f}%): it earns well on the money in the business",
+                    "why": [f"ROCE {p['roce']:.0f}% (3-year average {p['roce3']:.0f}%): it earns well on the money used in the business",
                             f"Sales up {p['sales3']:.0f}% and profit {p['profit3']:.0f}% a year over 3 years",
-                            f"P/E {p['pe']:.1f}, PEG {p['peg']:.2f} (P/E ÷ 3-year profit growth: lower is cheaper for the growth)",
+                            f"P/E {p['pe']:.1f}, PEG {p['peg']:.2f} (P/E ÷ 3-year profit growth: lower means cheaper)",
                             f"Debt/equity {p['de']:.2f}, free cash flow ₹{p['fcf3']:,.0f} cr over 3 years, promoters hold {p['promoter']:.1f}%"], "risk": []})
     return {"picks": out, "screened": len(cands), "read": read, "eligible": len(out),
-            "risk": ["Small companies can fall 40-60% in a weak market, and can be hard to sell in a hurry",           # the same for every name, so said once
-                     "Promoter pledges were not checked (no free source could be confirmed): look at the latest shareholding filing",
-                     "Screener's figures come from the last annual report and quarterly filings: read them before acting"]}
+            "risk": ["Small companies can fall 40-60% in a weak market, and can be hard to sell quickly",           # the same for every name, so said once
+                     "We did not check if owners pledged their shares (no free source): check the latest shareholding report",
+                     "Screener's numbers come from the last yearly and 3-monthly reports: read them before you buy"]}
 
 
 # ------------------------------------------------------------------------------------------------ track record
@@ -463,11 +463,11 @@ def main() -> None:
     write_json("picks.json", {"generated_at": ts.isoformat(), "week_of": week_of,
                               "crypto": strip(crypto) or prev.get("crypto"), "stocks": strip(stocks) or prev.get("stocks"), "track_record": record,
                               "quality": {**quality, "week_of": week_of} if quality else prev.get("quality"),
-                              "method": {"crypto": "Top 150 coins by size, minus stablecoins, wrapped/staked copies and memecoins; market cap over $1B; liquid; not in free fall. Ranked on strength against Bitcoin over 200 and 30 days (55%), smallness (15%), distance below the all-time high (15%), liquidity (10%), calm last week (5%); coins that are already vertical lose points.",
-                                         "stocks": "Nifty 500 stocks with market cap ₹2,000-80,000 cr, tradable (₹3 cr+ a day), profitable with a P/E under 100, return on equity 12%+ (or, where Yahoo has no figure, a 8%+ profit margin), modest debt, earnings and revenue growing 10%+ (growth capped at 100% so one-off jumps don't dominate), above the 200-day average, up over six months and within 30% of the 52-week high. Ranked on growth (30%), momentum (25%), quality (20%), growth-adjusted valuation (15%) and smallness (10%).",
-                                         "quality": "Your own Screener.in rules, every one required: " + "; ".join(t for _, t, _ in QUALITY_RULES) + "; no pledged promoter shares (not checked: no free source could be confirmed). "
-                                                    "Figures are Screener's consolidated ones (standalone for companies with no subsidiaries); PEG is worked out as P/E ÷ 3-year profit growth, and debt to equity from the latest balance sheet. "
-                                                    "Yahoo first narrows the field to NSE stocks of ₹200-18,000 cr with a P/E of 0-30. Every stock that passes is listed, cheapest for its growth (lowest PEG) first."}})
+                              "method": {"crypto": "We look at the 150 biggest coins, but not stablecoins, copy coins or joke coins. Value over $1B, easy to trade, not falling fast. Points: doing better than Bitcoin in 200 and 30 days (55%), smaller size (15%), far below its highest price (15%), easy to trade (10%), calm last week (5%). Coins that already shot up lose points.",
+                                         "stocks": "Nifty 500 shares with company size ₹2,000-80,000 cr, at least ₹3 cr traded a day, making profit with P/E under 100, ROE 12% or more (or profit margin 8% if Yahoo has no ROE), not much debt, profit and sales growing 10% or more (counted up to 100%), price above its 200-day average, up in 6 months and within 30% of its highest in 1 year. Points: growth (30%), price rising (25%), company quality (20%), price compared with growth (15%), smaller size (10%).",
+                                         "quality": "Your own Screener.in rules. A share must pass all of them: " + "; ".join(t for _, t, _ in QUALITY_RULES) + "; no pledged owner shares (we did not check this: no free source). "
+                                                    "Numbers are from Screener (consolidated, or standalone if the company has no child companies). PEG = P/E ÷ 3-year profit growth. Debt to equity is from the latest balance sheet. "
+                                                    "First, Yahoo picks NSE shares of ₹200-18,000 cr with P/E 0-30. We list every share that passes, lowest PEG (cheapest for its growth) first."}})
     if crypto and crypto.get("majors"):
         write_json("crypto.json", {"generated_at": ts.isoformat(), "majors": crypto["majors"]})
     for p in (crypto or {}).get("picks", []):

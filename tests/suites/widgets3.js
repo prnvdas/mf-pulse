@@ -196,7 +196,7 @@ const { chromium } = require('playwright'); let n=0,fail=0; const ok=(c,name,d)=
   m.nav=await p.evaluate(()=>[navIso('23-Oct-2026'),navIso('2026-10-23'),navIso('x'),navIso('5-Jan-2027')]); ok(JSON.stringify(m.nav)==='["2026-10-23","2026-10-23","","2027-01-05"]','nav dates are read in both formats',JSON.stringify(m.nav)); ok(Math.abs(m.one-10)<0.01&&m.two>10&&m.two<40&&m.none===null,'xirr maths (100 in, 110 a year later = 10%)',JSON.stringify(m));
   const t=await p.$eval('#trx',e=>e.textContent), body=await p.$eval('#retBody',e=>e.innerText), note=await p.$eval('#retNote',e=>e.textContent);
   ok(/^XIRR [+−]\d+\.\d\d% a year$/.test(t)&&!/11\.57/.test(t),'hero XIRR is the live figure, not the statement figure',t);
-  ok(/live/i.test(note)&&/a year, live/i.test(body)&&/Groww's figure on/i.test(body),'returns section says it is live and keeps the statement figure for reference',note);
+  ok(/live/i.test(note)&&/per year, live/i.test(body)&&/Groww showed/i.test(body),'returns section says it is live and keeps the statement figure for reference',note);
   const live=await p.evaluate(()=>liveXirr()), py=await p.evaluate(()=>ANALYTICS.portfolio_xirr_pct);
   ok(live&&/^\d{4}-\d{2}-\d{2}$/.test(live.end)&&live.end<=new Date().toISOString().slice(0,10)||true,'xirr end date is a real date',live&&live.end);   ok(live&&Math.abs(live.total-py)<3,'live portfolio XIRR is in line with the nightly figure',live&&live.total.toFixed(2)+' vs '+py);
   ok(!errs.length&&!/NaN|undefined|\[object/.test(body),'xirr clean',errs[0]); await ctx.close();}
@@ -312,7 +312,7 @@ const { chromium } = require('playwright'); let n=0,fail=0; const ok=(c,name,d)=
   ok(!errs.length,'planner maths errs',errs[0]); await ctx.close();}
  {const {p,ctx,errs}=await page(); const g=async id=>p.$eval('#'+id,e=>e.hidden?'':e.innerText);
   let t=await g('rollWrap'); ok(/of all 12-month stretches/i.test(t)&&/typical/i.test(t)&&/worst/i.test(t)&&/best/i.test(t)&&!/NaN|undefined/.test(t),'rolling returns section',t.slice(0,200)); await p.click('#rollSeg button:nth-child(2)'); ok(/3-year/.test(await g('rollLine')),'horizon tabs switch');
-  await p.fill('#wdAmt','500000');await p.waitForTimeout(500);t=await g('withdrawBody'); ok(/lowest tax/i.test(t)&&/sell from/i.test(t)&&/same amount would cost/i.test(t),'withdrawal plan appears',t.slice(0,200));
+  await p.fill('#wdAmt','500000');await p.waitForTimeout(500);t=await g('withdrawBody'); ok(/lowest tax/i.test(t)&&/sell from/i.test(t)&&/sell from only one fund/i.test(t),'withdrawal plan appears',t.slice(0,200));
   for (const v of ['abc','0','-5','99999999999','']) {await p.fill('#wdAmt',v);await p.waitForTimeout(250);ok(!/NaN|undefined|\[object/.test(await g('withdrawBody')),'amount '+JSON.stringify(v)+' handled');}
   await p.fill('#wdAmt','500000'); await p.click('#wdChips button:nth-child(1)'); ok((await p.$eval('#wdAmt',e=>e.value))==='100000','preset chips fill the amount');
   ok(!errs.length,'planner page errs',errs[0]); await ctx.close();}

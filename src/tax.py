@@ -88,7 +88,7 @@ def build_lots(fid: str, cfg: dict, tx: dict, nav: pd.Series, units: float, cost
         lots = [x for x in lots if x["units"] > 1e-9]
         got_cost = sum(x["cost"] for x in lots)
         if cost and got_cost > cost * 1.01:
-            warns.append("transactions.csv adds up to more than the invested total; ignoring it and estimating instead")
+            warns.append("your purchase history adds up to more than you put in, so we ignore it and estimate instead")
             lots, src = [], ""
     else:
         src = ""
@@ -116,11 +116,11 @@ def build_lots(fid: str, cfg: dict, tx: dict, nav: pd.Series, units: float, cost
         if (today - inception).days <= tcfg["long_term_days"]:
             # a fund younger than 12 months cannot hold older units: date the rest at launch (short-term)
             lots.insert(0, {"date": inception, "units": units_left, "cost": cost_left, "nav": cost_left / units_left})
-            warns.append(f"fund launched {inception.isoformat()}: units not explained by your SIP are dated at launch")
+            warns.append(f"this fund started on {inception.isoformat()}: units we cannot explain are counted from that date")
         else:
             lots.insert(0, {"date": None, "units": units_left, "cost": cost_left, "nav": cost_left / units_left, "opening": True})
     else:
-        warns.append("the lots explain more units/cost than the fund holds, so the split is unreliable; add config/transactions.csv")
+        warns.append("your history shows more units or money than you hold, so the long/short-term split may be wrong; add config/transactions.csv")
         if lots:
             k = units / sum(x["units"] for x in lots)
             for x in lots:

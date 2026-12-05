@@ -61,12 +61,12 @@ def build() -> dict | None:
     have_est = all(r.get("predicted_pl_rupees") is not None and r.get("actual_pl_rupees") is not None for r in rows)
     band = math.sqrt(sum((r.get("band_rupees") or 0) ** 2 for r in rows)) if all(r.get("band_rupees") for r in rows) else None
     start = value - moved
-    lines = [{"k": "result", "t": f"Your portfolio moved {money(moved, True)} ({pct(moved / start * 100 if start else 0)}) and is now worth {money(value)}; "
-                                  f"your total gain is {money(value - invested, True)} ({pct((value / invested - 1) * 100 if invested else 0, 1)})."}]
+    lines = [{"k": "result", "t": f"Your money changed by {money(moved, True)} ({pct(moved / start * 100 if start else 0)}). It is now worth {money(value)}. "
+                                  f"Your total profit is {money(value - invested, True)} ({pct((value / invested - 1) * 100 if invested else 0, 1)})."}]
     if have_est:
         inside = "inside" if band and abs(est - moved) <= band else "outside" if band else None
-        lines.append({"k": "estimate", "t": f"I estimated {money(est, True)}: off by {money(abs(est - moved))}" + (f", {inside} the ±{money(band)} range I gave." if inside else ".")})
-    lines.append({"k": "funds", "t": "By fund: " + "; ".join(f"{name[r['fund_id']]} {pct(r['actual_pct'])} ({money(r.get('actual_pl_rupees') or 0, True)})" for r in rows) + "."})
+        lines.append({"k": "estimate", "t": f"We had estimated {money(est, True)}. The difference was {money(abs(est - moved))}" + (f", which is {inside} the expected range of ±{money(band)}." if inside else ".")})
+    lines.append({"k": "funds", "t": "Each fund: " + "; ".join(f"{name[r['fund_id']]} {pct(r['actual_pct'])} ({money(r.get('actual_pl_rupees') or 0, True)})" for r in rows) + "."})
     movers = next((m for m in reversed(read_json("movers.json", []) or []) if isinstance(m, dict) and m.get("date") == day), None)
     # the market's moves for THIS session come from the day's own record (latest.json already belongs to the next session)
     mk = {m["name"]: m for m in ((movers or {}).get("market") or []) if isinstance(m, dict) and "move_pct" in m}
@@ -77,7 +77,7 @@ def build() -> dict | None:
         dn = [g for g in movers.get("laggards", []) if g.get("impact", 0) < 0][:2]
         bits = [f"{str(g['name']).removesuffix(' EQ').removesuffix(' LIMITED').title() if str(g['name']).isupper() else g['name']} {pct(g['move_pct'], 1)} ({money(g['impact'], True)})" for g in up + dn]
         if bits:
-            lines.append({"k": "movers", "t": "What moved your money most: " + "; ".join(bits) + "."})
+            lines.append({"k": "movers", "t": "Shares that changed your money the most: " + "; ".join(bits) + "."})
     out = read_json("outlook.json", {}) or {}
     # the outlook is written after each close for the session after it: take its own base date, not the graded date
     base = dt.date.fromisoformat(out["base_close_date"]) if out.get("base_close_date") else d
@@ -85,15 +85,15 @@ def build() -> dict | None:
     call = out.get("call") or {}
     nxt_txt = nxt.strftime("%a %-d %b")
     if call.get("colour") and call.get("p_call") is not None:
-        lines.append({"k": "tomorrow", "t": f"Next session ({nxt_txt}): the call is {call['colour'].upper()} at about {round(call['p_call'])}%"
-                                            + (f" ({call.get('why')})" if call.get("why") else "") + ". It is a tilt, not a promise."})
+        lines.append({"k": "tomorrow", "t": f"Next market day ({nxt_txt}): {call['colour'].upper()}, about {round(call['p_call'])}% chance"
+                                            + (f" ({call.get('why')})" if call.get("why") else "") + ". This is only a chance, not a promise."})
     if why:
-        lines.append({"k": "holiday", "t": f"The market is closed for {why} before then."})
+        lines.append({"k": "holiday", "t": f"The market is closed before that for {why}."})
     health = (latest.get("health") or {}).get("status")
     if health in ("warn", "bad"):
-        lines.append({"k": "health", "t": "Heads-up: today's price data had a problem, so the estimate may have been less reliable than usual."})
+        lines.append({"k": "health", "t": "Note: there was a problem with share prices today, so the estimate may be less correct than usual."})
     headline = f"{d.strftime('%a %-d %b')}: {money(moved, True)} ({pct(moved / start * 100 if start else 0)})"
-    md = f"**{d.strftime('%A %-d %B %Y')}**\n\n" + "\n".join(f"- {l['t']}" for l in lines) + "\n\n_MF Pulse's automatic recap. Estimates are a nowcast from closing prices, not advice._\n"
+    md = f"**{d.strftime('%A %-d %B %Y')}**\n\n" + "\n".join(f"- {l['t']}" for l in lines) + "\n\n_Written automatically by MF Pulse. Estimates use closing share prices. This is not advice._\n"
     return {"date": day, "generated_at": now_ist().isoformat(), "headline": headline, "lines": lines, "markdown": md}
 
 

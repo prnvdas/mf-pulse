@@ -10,11 +10,11 @@ const URL=process.env.BASE||(process.env.BASE||'http://localhost:8000/index.html
  // office view: on devices where it is turned on, the totals fold away behind "Show totals"; the rest stays
  {const mk=async(iso,flag,w=1200)=>{const ctx=await b.newContext({viewport:{width:w,height:900}});if(flag)await ctx.addInitScript(()=>{try{localStorage.setItem('mfp_office','1')}catch(e){}});
     const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.clock.install({time:new Date(iso)});await p.goto(URL,{waitUntil:'networkidle'});await p.waitForTimeout(400);await p.clock.fastForward(4000);await p.waitForTimeout(250);return {p,ctx,errs};};
-  const vis=p=>p.evaluate(()=>{const sh=e=>!!e&&e.offsetParent!==null,where=[...document.querySelectorAll('#bPoints li')].find(l=>/Where you stand/.test(l.textContent));
+  const vis=p=>p.evaluate(()=>{const sh=e=>!!e&&e.offsetParent!==null,where=[...document.querySelectorAll('#bPoints li')].find(l=>l.querySelector('.bk').textContent==='Your money');
     return {strip:sh(document.querySelector('.strip')),where:sh(where),hero:sh(document.getElementById('hero')),nav:sh(document.getElementById('snav')),money:sh(document.getElementById('fundsSec')),btn:sh(document.getElementById('totBtn')),btnTxt:document.getElementById('totBtn').textContent,
       txt:document.body.innerText,cv:document.getElementById('cv').textContent,iv:document.getElementById('iv').textContent,sub:document.getElementById('sub').innerText,pnl:document.getElementById('pnl').textContent};});
   let {p,ctx,errs}=await mk('2026-10-12T08:30:00Z',false); let s=await vis(p);
-  ok(s.strip&&s.where&&!s.btn,'office view is off until turned on for this device: totals and "Where you stand" show',JSON.stringify({strip:s.strip,where:s.where}));
+  ok(s.strip&&s.where&&!s.btn,'office view is off until turned on for this device: totals and "Your money" show',JSON.stringify({strip:s.strip,where:s.where}));
   await p.click('#officeBtn'); await p.waitForTimeout(150); s=await vis(p);
   ok(!s.strip&&!s.where&&s.hero&&s.nav&&s.money&&s.btn&&!s.txt.includes(s.cv)&&!s.txt.includes(s.iv)&&!/You've put in|you're worth|portfolio is worth/.test(s.sub),'office view: the totals strip, the greeting\'s "Where you stand" and the totals in the main card are folded; the rest stays',JSON.stringify({strip:s.strip,where:s.where,hero:s.hero,nav:s.nav,money:s.money,btn:s.btn,sub:s.sub}));
   await p.click('#totBtn'); await p.waitForTimeout(100); s=await vis(p); ok(s.strip&&/Hide totals/.test(s.btnTxt),'Show totals unfolds them',s.btnTxt);

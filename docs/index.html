@@ -659,20 +659,20 @@
     <div>
       <div class="eyebrow" id="eyebrow">Estimated impact today</div>
       <div class="headline" id="pnl">—</div>
-      <p class="subline" id="sub">Press <b>Refresh live</b> to price every stock underneath your funds and infer today's NAV move.</p>
+      <p class="subline" id="sub">Press <b>Refresh live</b> to get today's share prices and estimate how your funds moved.</p>
     </div>
     <div class="hcombo" id="orb">
-      <div class="dialwrap"><div id="dialBox"></div><div class="dialnum" id="orbPct">—</div><div class="dialcap" id="orbWord">Awaiting</div></div>
+      <div class="dialwrap"><div id="dialBox"></div><div class="dialnum" id="orbPct">—</div><div class="dialcap" id="orbWord">Waiting</div></div>
       <div class="funds" id="orbFunds" hidden></div>
     </div>
   </div>
 
   <button type="button" id="totBtn" class="totb" aria-expanded="false" hidden>▸ Show totals</button>
   <div class="strip tot">
-    <div class="stat"><div class="k">Current value</div><div class="v" id="cv">—</div></div>
-    <div class="stat"><div class="k">Invested</div><div class="v" id="iv">—</div></div>
-    <div class="stat"><div class="k">Total returns</div><div class="v pos" id="tr">—</div></div>
-    <div class="stat"><div class="k">Return</div><div class="v pos" id="trp">—</div><div class="x" id="trx"></div></div>
+    <div class="stat"><div class="k">Value now</div><div class="v" id="cv">—</div></div>
+    <div class="stat"><div class="k">Money you put in</div><div class="v" id="iv">—</div></div>
+    <div class="stat"><div class="k">Total profit</div><div class="v pos" id="tr">—</div></div>
+    <div class="stat"><div class="k">Profit in %</div><div class="v pos" id="trp">—</div><div class="x" id="trx"></div></div>
   </div>
 
   <section id="briefWrap" class="brief" hidden>
@@ -684,7 +684,7 @@
     <div id="bBull"></div>
   </section>
   <section id="recapWrap" hidden>
-    <h2>Last session in one look <span id="recapNote"></span></h2>
+    <h2>The last market day, in short <span id="recapNote"></span></h2>
     <p class="scoreline" id="recapHead" style="margin:0 0 6px"></p>
     <ul class="recap" id="recapList"></ul>
     <div id="recapMore"></div>
@@ -1236,7 +1236,7 @@ function heroPill() {
   const pct = parseFloat(m[1].replace("−", "-")), fl = isObj(RECAP) && Array.isArray(RECAP.lines) ? RECAP.lines.find(l => l && l.k === "funds" && typeof l.t === "string") : null;
   const rows = fl ? fl.t.replace(/^[^:]*:\s*/, "").split(/;\s*/).map(x => { const q = x.match(/^(.*?)\s+([+−-][\d.]+)%/); return q ? [q[1], parseFloat(q[2].replace("−", "-"))] : null; }).filter(Boolean) : [];
   HEROV = { pct, band: 0, rows };
-  $("orbPct").textContent = pc(pct); $("orbWord").textContent = "Last session"; setState(pct >= 0); heroDial();
+  $("orbPct").textContent = pc(pct); $("orbWord").textContent = "Last market day"; setState(pct >= 0); heroDial();
 }
 
 function render(funds, meta) {
@@ -1256,9 +1256,9 @@ function render(funds, meta) {
   setState(up);
   $("pnl").textContent = signed(impact);
   $("orbPct").textContent = pc(todayPct);
-  $("orbWord").textContent = up ? "In the green" : "In the red";
+  $("orbWord").textContent = up ? "Up today" : "Down today";
   HEROV = { pct: todayPct, band: value ? band / value * 100 : 0, rows: funds.map(f => [shortName(f.name), f.navMove]) };
-  $("eyebrow").textContent = marketOpen() ? "Estimated impact — live" : "Estimated impact — session close";
+  $("eyebrow").textContent = marketOpen() ? "Today's gain or loss (estimate, live)" : "Today's gain or loss (estimate, final)";
 
   // A trading morning before today's first estimate exists: the batch on file is yesterday's, so don't dress it up as today's.
   const ist0 = istNow(), min0 = ist0.getHours() * 60 + ist0.getMinutes(), batchDay = LAST_BATCH && LAST_BATCH.generatedAt ? String(LAST_BATCH.generatedAt).slice(0, 10) : "";
@@ -1266,7 +1266,7 @@ function render(funds, meta) {
     (min0 < 555 || (marketOpen() && batchDay && batchDay < istDate(ist0)));
   if (waiting) {
     $("eyebrow").textContent = marketOpen() ? "Waiting for today's first estimate" : "Today's estimate starts at 09:15";
-    $("orbWord").textContent = "Awaiting"; $("orbPct").textContent = "—"; $("pnl").textContent = "—";
+    $("orbWord").textContent = "Waiting"; $("orbPct").textContent = "—"; $("pnl").textContent = "—";
     HEROV = { pct: null, band: 0, rows: [] };
     setState(true);
   }
@@ -1280,20 +1280,20 @@ function render(funds, meta) {
   const lx = liveXirr(), xsig = lx ? lx.total.toFixed(2) + "|" + lx.end : "";
   if (xsig !== XSIG) { XSIG = xsig; safe(renderReturns, "retWrap"); }
   $("orb").hidden = false;
-  if (flat) { $("pnl").textContent = inr(value); $("eyebrow").textContent = "Portfolio value · last close"; heroPill(); } else heroDial();
+  if (flat) { $("pnl").textContent = inr(value); $("eyebrow").textContent = "Your money now · last market day"; heroPill(); } else heroDial();
   $("pnl").classList.toggle("tot", flat); $("eyebrow").classList.toggle("tot", flat);   // on a closed day the headline is your portfolio value
 
   const gainTxt = signed(value - invested) + " (" + pc(invested ? (value - invested) / invested * 100 : 0) + ")";
   $("sub").title = meta.blend ? "Priced from " + meta.priced + " stocks (" + meta.blend + ")" : "";
   $("sub").innerHTML = waiting
-    ? (marketOpen() ? "The market is open and today's first estimate is on its way (within about 15 minutes). " : "The market opens at 09:15; today's estimate starts then. ") +
-      '<span class="tot">At the last close your portfolio is worth <b>' + inr(value) + "</b> — a total profit of <b>" + gainTxt + "</b> since you started.</span>"
+    ? (marketOpen() ? "The market is open. Today's first estimate is coming (in about 15 minutes). " : "The market opens at 09:15. Today's estimate starts then. ") +
+      '<span class="tot">At the last close your money was worth <b>' + inr(value) + "</b>. Your total profit so far is <b>" + gainTxt + "</b>.</span>"
     : flat
-    ? (closedAllDay() ? "Markets are closed today, so no stock moved. " : preOpenNote() || "Showing the last close. ") +
-      '<span class="tot">You\'ve put in <b>' + inr(invested) + "</b>: a total profit of <b>" + gainTxt + "</b> since you started.</span>"
-    : "Priced from <b>" + meta.priced + "</b> stocks. The published NAV should land within about <b>±" + inr(band) + "</b>. " +
-      '<span class="tot">If it lands here you\'re worth <b>' + inr(projectedValue) + "</b>, a profit of <b>" + signed(projectedReturns) + "</b> (" + pc(projectedReturnsPct) + "). </span>" +
-      (marketOpen() ? "Market is open — this keeps moving until 15:30." : "Market closed — this is the final read for the session.");
+    ? (closedAllDay() ? "The market is closed today, so no share prices changed. " : preOpenNote() || "These are the numbers from the last close. ") +
+      '<span class="tot">You put in <b>' + inr(invested) + "</b>. Your total profit so far is <b>" + gainTxt + "</b>.</span>"
+    : "Worked out from the prices of <b>" + meta.priced + "</b> shares. The final fund prices (NAV) tonight should be within about <b>±" + inr(band) + "</b> of this. " +
+      '<span class="tot">If so, your money will be <b>' + inr(projectedValue) + "</b>, with a total profit of <b>" + signed(projectedReturns) + "</b> (" + pc(projectedReturnsPct) + "). </span>" +
+      (marketOpen() ? "The market is open. This number keeps changing until 15:30." : "The market is closed. This is the final estimate for today.");
 
   $("cv").textContent = inr(value);
   $("iv").textContent = inr(invested);
@@ -1792,11 +1792,11 @@ async function loadNews() {
 function pendingLeanText() {
   const n = istNow(), m = n.getHours() * 60 + n.getMinutes();
   if (m >= 19 * 60 || m < 2 * 60 + 30)
-    return "The US market is open right now (it closes around 01:30–02:30 IST). The lean is added automatically on the ~07:30 IST update, once the US session has finished. " +
-      "The ranges above are already the prediction for the next session: how big a move to expect.";
+    return "The US market is open now (it closes around 01:30–02:30 IST). We add what it means for India in the update around 07:30 IST. " +
+      "The ranges above already show how big a move to expect on the next market day.";
   if (m < 9 * 60 + 15)
-    return "The US session has closed. The lean is added by the ~07:30 IST update (it can run a little late).";
-  return "The morning update that adds this has not landed yet. It is retried on the next scheduled update; the ranges above are unaffected.";
+    return "The US market has closed. We add what it means for India in the update around 07:30 IST (it can be a bit late).";
+  return "The morning update that adds this has not come yet. It will try again in the next update. The ranges above do not change.";
 }
 
 // GIFT Nifty (ex-SGX Nifty): Nifty futures that trade ~21 h a day. Outside market hours they are the
@@ -1810,7 +1810,7 @@ function giftInfo() {
   const fresh = isFinite(qt) ? (Date.now() - qt) / 60000 : ageMinutes(g.fetched_at);
   if (fresh == null || fresh > 14 * 60 || ageMinutes(o.generated_at) > 40 * 60) return null;
   const gap = (g.last / o.base_close - 1) * 100, a = Math.abs(gap);
-  const word = a < 0.15 ? "a flat open" : (gap > 0 ? (a < 0.5 ? "a modestly higher open" : "a clearly higher open") : (a < 0.5 ? "a modestly lower open" : "a clearly lower open"));
+  const word = a < 0.15 ? "the market will open about the same" : (gap > 0 ? (a < 0.5 ? "the market will open a little higher" : "the market will open much higher") : (a < 0.5 ? "the market will open a little lower" : "the market will open much lower"));
   const t = isFinite(qt) ? new Date(qt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Kolkata" }) : "";
   return { gap, word, last: g.last, t, own: g.change_pct };
 }
@@ -1830,8 +1830,9 @@ function renderOutlook() {
   const pct = (lv, base) => lv.map(x => (x / base - 1) * 100);
   const typPct = N.typical_pct || pct(N.typical, o.base_close), widePct = N.wide_pct || pct(N.wide, o.base_close);
   const label = L.status === "ok" ? L.label : "";
-  const chip = L.status !== "ok" ? ["flat", "lean pending"]
-    : /up$/.test(label) ? ["healthy", label] : /down$/.test(label) ? ["caution", label] : ["flat", label || "no clear lean"];
+  const plain = { "leans up": "probably up", "leans down": "probably down", "slight tilt up": "slightly up", "slight tilt down": "slightly down", "no clear lean": "not clear" }[label] || label || "not clear";
+  const chip = L.status !== "ok" ? ["flat", "waiting for the US"]
+    : /up$/.test(label) ? ["healthy", plain] : /down$/.test(label) ? ["caution", plain] : ["flat", plain];
   const upd = new Date(o.generated_at).toLocaleString("en-IN", { weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Kolkata" });
 
   // GIFT Nifty: the client-side reading (G) and, when it is the same snapshot, the server's adjusted range (ga)
@@ -1846,13 +1847,13 @@ function renderOutlook() {
     const k = bins.findIndex((b, ix) => ix < bins.length - 1 && L.p_up >= b && L.p_up < bins[ix + 1]);
     relRow = (dir.reliability || [])[k] || null;
   }
-  const tierWord = { "leans up": "more likely to rise than fall", "leans down": "more likely to fall than rise", "slight tilt up": "slightly more likely to rise than fall",
-                     "slight tilt down": "slightly more likely to fall than rise", "no clear lean": "about as likely to rise as to fall" }[label] || "";
+  const tierWord = { "leans up": "more likely to go up than down", "leans down": "more likely to go down than up", "slight tilt up": "a little more likely to go up than down",
+                     "slight tilt down": "a little more likely to go down than up", "no clear lean": "equally likely to go up or down" }[label] || "";
   const leanText = L.status === "ok"
-    ? "The S&P 500 " + (L.us_sessions > 1 ? "moved " : "") + sg(L.sp_move_pct) + (L.us_sessions > 1 ? " over the " + L.us_sessions + " US sessions" : "") + " since the Nifty's last close. The model puts the chance the Nifty rises at <b>" +
-      Math.round(L.p_up) + "%</b> (a typical day is about 53%), with an expected move of " + sg(L.mu_pct) + "." +
-      (relRow ? " In the backtest, days with a probability in this band (" + relRow.bin + ") saw the Nifty rise <b>" + Math.round(relRow.actual_pct) + "%</b> of the time (" + relRow.n.toLocaleString("en-IN") + " days)." : "") +
-      (/leans/.test(label) ? " That is a real lean, but still far from certain." : /tilt/.test(label) ? " A small edge: treat it as a tilt, not a call." : " Too close to the everyday ~53% to call a direction.")
+    ? "The US market (S&P 500) moved " + sg(L.sp_move_pct) + (L.us_sessions > 1 ? " over " + L.us_sessions + " US market days" : "") + " since the Nifty last closed. Our calculation says the chance that the Nifty goes up is <b>" +
+      Math.round(L.p_up) + "%</b> (on a normal day it is about 53%). The expected change is " + sg(L.mu_pct) + "." +
+      (relRow ? " In tests on past years, on days like this (" + relRow.bin + ") the Nifty went up <b>" + Math.round(relRow.actual_pct) + "%</b> of the time (" + relRow.n.toLocaleString("en-IN") + " days)." : "") +
+      (/leans/.test(label) ? " This is a real sign, but far from sure." : /tilt/.test(label) ? " This is only a small sign. Do not rely on it." : " This is too close to a normal day (53%) to say up or down.")
     : pendingLeanText();
 
   // One plain line for the whole picture, with the odds drawn out and the everyday baseline marked
@@ -1860,72 +1861,72 @@ function renderOutlook() {
   const Cc = o.call && o.call.colour ? o.call : null;       // the one call the whole card follows
   const pBar = Cc ? Cc.p_up : L.p_up;
   const glance = (L.status === "ok" || G || Cc)
-    ? '<div class="glance"><div class="gtxt"><b>Tomorrow at a glance:</b> ' +
-      (!Cc && L.status === "ok" ? "the US overnight move makes the Nifty " + tierWord + ". " : "") +
-      (G ? "GIFT Nifty points to " + G.word + " (" + sg(G.gap) + "). " : "") +
-      "Most likely it ends between " + rangeTxt(useR[0], useR[1]) + (ga ? ", narrowed using GIFT Nifty" : ", measured from the last close") + "." +
-      (L.status === "ok" ? "" : " The S&amp;P 500 lean is added once the US market has closed.") + "</div>" +
-      (L.status === "ok" || Cc ? '<div class="gbar" title="Probability that the Nifty rises next session"><i style="width:' + Math.round(pBar) + '%"></i><span class="gu">Up ' + Math.round(pBar) +
-        '%</span><span class="gd">Down ' + (100 - Math.round(pBar)) + '%</span><em style="left:53%" title="On an ordinary day about 53% of sessions rise"></em></div>' +
-        '<div class="gnote">The marker is the everyday baseline: about 53% of sessions rise.</div>' : "") + "</div>"
+    ? '<div class="glance"><div class="gtxt"><b>Next market day, in short:</b> ' +
+      (!Cc && L.status === "ok" ? "after last night's US market, the Nifty is " + tierWord + ". " : "") +
+      (G ? "GIFT Nifty suggests " + G.word + " (" + sg(G.gap) + "). " : "") +
+      "Most likely the Nifty ends between " + rangeTxt(useR[0], useR[1]) + (ga ? ", a smaller range because we also use GIFT Nifty" : ", compared with the last close") + "." +
+      (L.status === "ok" ? "" : " We add the US market's effect after it closes.") + "</div>" +
+      (L.status === "ok" || Cc ? '<div class="gbar" title="Chance that the Nifty goes up on the next market day"><i style="width:' + Math.round(pBar) + '%"></i><span class="gu">Up ' + Math.round(pBar) +
+        '%</span><span class="gd">Down ' + (100 - Math.round(pBar)) + '%</span><em style="left:53%" title="On a normal day the Nifty goes up about 53% of the time"></em></div>' +
+        '<div class="gnote">The line shows a normal day: the Nifty goes up about 53% of the time.</div>' : "") + "</div>"
     : "";
 
-  const giftRow = G ? '<div class="orow"><span class="ok">GIFT Nifty</span><span>Trading at <b>' + pts(G.last) + "</b>" + (G.t ? " (as of " + G.t + " IST)" : "") + ", <b>" + sg(G.gap) +
-    "</b> from the Nifty's last close of " + pts(o.base_close) + ", pointing to <b>" + G.word + "</b>." +
-    (ga ? " Once the opening gap is known only the intraday move is left, so the likely range narrows to <b>" + rangeTxt(ga.typical, ga.typical_pct) + "</b>." : "") +
-    " It trades almost round the clock, so this keeps moving until the open. <i>This part is not validated yet</i> (there is no free GIFT history); every reading is logged and scored, and the result will appear in the track record.</span></div>" : "";
+  const giftRow = G ? '<div class="orow"><span class="ok">GIFT Nifty</span><span>Now at <b>' + pts(G.last) + "</b>" + (G.t ? " (time " + G.t + " IST)" : "") + ". That is <b>" + sg(G.gap) +
+    "</b> from the Nifty's last close of " + pts(o.base_close) + ", so <b>" + G.word + "</b>." +
+    (ga ? " Because we have an idea of the opening price, the likely range becomes smaller: <b>" + rangeTxt(ga.typical, ga.typical_pct) + "</b>." : "") +
+    " GIFT Nifty is traded almost all day and night, so this keeps changing until our market opens. <i>We have not tested this part yet</i> (there is no free past data). We record every reading and will show how good it was.</span></div>" : "";
 
   const recTxt = rec.sessions
-    ? "Scored on " + rec.sessions + " real session" + (rec.sessions > 1 ? "s" : "") + " with this model: the likely range held " + rec.range_70_pct + "% of the time (target 70%), the wide range " + rec.range_95_pct + "% (target 95%)" +
-      (rec.calls ? "; direction was right " + rec.lean_hit_pct + "% of " + rec.calls + " call" + (rec.calls > 1 ? "s" : "") : "; no directional calls scored yet") + "."
-    : "This model is new: scoring starts with the next session. Its backtest result is below.";
+    ? "Checked on " + rec.sessions + " real market day" + (rec.sessions > 1 ? "s" : "") + ": the likely range was correct " + rec.range_70_pct + "% of the time (goal 70%), the wide range " + rec.range_95_pct + "% (goal 95%)" +
+      (rec.calls ? "; up or down was right " + rec.lean_hit_pct + "% of " + rec.calls + " time" + (rec.calls > 1 ? "s" : "") : "; up or down has not been checked yet") + "."
+    : "This method is new. We start checking it from the next market day. Its test on past years is below.";
   const ca = rec.calls_all || {};
-  const callRec = ca.sessions ? " Red/green calls: right " + ca.hit_pct + "% of " + ca.sessions + " session" + (ca.sessions > 1 ? "s" : "") + " so far." : "";
-  const early = (rec.earlier_model || {}).sessions ? " The earlier model scored " + (rec.earlier_model.sessions) + " sessions and its range held " + rec.earlier_model.range_1s_pct + "% of the time." : "";
-  const gRec = rec.gift ? " GIFT-adjusted range: held " + rec.gift.range_70_pct + "% over " + rec.gift.sessions + " session" + (rec.gift.sessions > 1 ? "s" : "") + "." : "";
+  const callRec = ca.sessions ? " Red or green was right " + ca.hit_pct + "% of " + ca.sessions + " day" + (ca.sessions > 1 ? "s" : "") + " so far." : "";
+  const early = (rec.earlier_model || {}).sessions ? " The old method was checked on " + (rec.earlier_model.sessions) + " days and its range was correct " + rec.earlier_model.range_1s_pct + "% of the time." : "";
+  const gRec = rec.gift ? " Smaller range using GIFT Nifty: correct " + rec.gift.range_70_pct + "% over " + rec.gift.sessions + " day" + (rec.gift.sessions > 1 ? "s" : "") + "." : "";
 
   // The headline: one colour, one probability, and how often calls like it were right in the backtest
-  const tierTxt = { "very high": "very high", good: "good", strong: "strong", moderate: "moderate", weak: "weak" };
+  const tierTxt = { "very high": "very sure", good: "fairly sure", strong: "fairly sure", moderate: "a little sure", weak: "not sure" };
   const weakCall = !!(Cc && Cc.tier === "weak");           // calls this weak were right barely more often than a coin flip: don't dress them up as red or green
-  const callBox = Cc && Cc.colour ? '<div class="call ' + (weakCall ? "" : "c-" + Cc.colour) + '"><div class="cw">' + (weakCall ? "TOSS-UP" : Cc.colour === "green" ? "GREEN" : "RED") + '</div><div class="ct"><b>' + (weakCall ? "Close to a coin flip: " : "") + Math.round(Cc.p_call) +
-    "% chance the Nifty ends " + (Cc.colour === "green" ? "higher" : "lower") + " than its last close of " + pts(o.base_close) + "</b>" + (Cc.provisional ? '<span class="prov">provisional</span>' : "") +
-    '<span class="sub">Because ' + esc(Cc.why) + ". Confidence: <b>" + (tierTxt[Cc.tier] || Cc.tier) + "</b>" +
-    (Cc.hit_pct ? " &mdash; in the backtest, calls like this were right " + Math.round(Cc.hit_pct) + "% of the time" : "") +
-    (num(ca.hit_pct) && ca.sessions >= 5 ? "; live so far, across all calls: right " + Math.round(ca.hit_pct) + "% of " + ca.sessions + " sessions" : "") + ". " + esc(Cc.note || "") + "</span></div></div>" : "";
+  const callBox = Cc && Cc.colour ? '<div class="call ' + (weakCall ? "" : "c-" + Cc.colour) + '"><div class="cw">' + (weakCall ? "50-50" : Cc.colour === "green" ? "GREEN" : "RED") + '</div><div class="ct"><b>' + (weakCall ? "Almost like tossing a coin: " : "") + Math.round(Cc.p_call) +
+    "% chance the Nifty ends " + (Cc.colour === "green" ? "higher" : "lower") + " than its last close of " + pts(o.base_close) + "</b>" + (Cc.provisional ? '<span class="prov">may change</span>' : "") +
+    '<span class="sub">Why: ' + esc(Cc.why) + ". How sure: <b>" + (tierTxt[Cc.tier] || Cc.tier) + "</b>" +
+    (Cc.hit_pct ? ". In tests on past years, a signal like this was right " + Math.round(Cc.hit_pct) + "% of the time" : "") +
+    (num(ca.hit_pct) && ca.sessions >= 5 ? ". In real use so far, all signals were right " + Math.round(ca.hit_pct) + "% of " + ca.sessions + " days" : "") + ". " + esc(Cc.note || "") + "</span></div></div>" : "";
   const tbl = (head, rows) => "<table><thead><tr>" + head.map(h => "<th>" + h + "</th>").join("") + "</tr></thead><tbody>" +
     rows.map(r => "<tr>" + r.map(c => "<td>" + c + "</td>").join("") + "</tr>").join("") + "</tbody></table>";
   const detail = bt.range
-    ? "<details><summary>How this is worked out, and what was tested</summary>" +
-      "<p class=\"sub2\" style=\"margin:6px 0\">Tested the way it is used: for each year from " + (bt.test_period || ["2015"])[0].slice(0, 4) + " the models were fitted only on earlier years, then asked to forecast every session of that year (" +
-      (bt.n_sessions || 0).toLocaleString("en-IN") + " sessions). <b>Size of the move:</b> a GJR-GARCH volatility model (it reacts faster to falls than the old moving average); the bands come from the model's own recent errors, so they follow the current regime. " +
-      "<b>Direction:</b> only the S&amp;P 500's last session helped; Nasdaq, US VIX, crude, the rupee, the dollar index, India VIX and technical indicators were all tested and added nothing.</p>" +
-      tbl(["Range model", "Held (target 70%)", "Held (target 95%)", "Typical width", "Wide width", "Score*"],
+    ? "<details><summary>How we calculate this, and how we tested it</summary>" +
+      "<p class=\"sub2\" style=\"margin:6px 0\">We tested it fairly: for each year from " + (bt.test_period || ["2015"])[0].slice(0, 4) + ", the method learned only from earlier years, and then guessed every market day of that year (" +
+      (bt.n_sessions || 0).toLocaleString("en-IN") + " days). <b>How big the move:</b> we use a method (GJR-GARCH) that reacts quickly when prices fall. The ranges come from its own recent mistakes, so they fit the current market. " +
+      "<b>Up or down:</b> only last night's US market (S&amp;P 500) helped. We also tested Nasdaq, US VIX, oil, the rupee, the dollar, India VIX and chart signals. None of them helped.</p>" +
+      tbl(["Range method", "Correct (goal 70%)", "Correct (goal 95%)", "Normal width", "Wide width", "Score*"],
           [["Old: moving average", btOld.coverage70_pct + "%", btOld.coverage95_pct + "%", btOld.width70_pct + "%", btOld.width95_pct + "%", btOld.pinball_bp],
            ["New: GARCH + S&amp;P", btNew.coverage70_pct + "%", btNew.coverage95_pct + "%", btNew.width70_pct + "%", btNew.width95_pct + "%", btNew.pinball_bp]]) +
-      "<p class=\"sub2\" style=\"margin:4px 0\">*Lower is better; " + (bt.range.pinball_improvement_pct || 0) + "% better overall. Narrower bands at the same coverage means a sharper forecast.</p>" +
-      ((bt.calls || {}).gift ? tbl(["Red/green call, by basis and confidence", "Right", "Share of days"],
-          [["After the open gap is known (GIFT Nifty), very high", bt.calls.gift["very high"].hit_pct + "%", bt.calls.gift["very high"].share_pct + "%"],
-           ["After the open gap is known (GIFT Nifty), good", bt.calls.gift.good.hit_pct + "%", bt.calls.gift.good.share_pct + "%"],
-           ["After the open gap is known (GIFT Nifty), weak", bt.calls.gift.weak.hit_pct + "%", bt.calls.gift.weak.share_pct + "%"],
-           ["From the US close alone, strong", bt.calls.us.strong.hit_pct + "%", bt.calls.us.strong.share_pct + "%"],
-           ["From the US close alone, moderate", bt.calls.us.moderate.hit_pct + "%", bt.calls.us.moderate.share_pct + "%"],
-           ["From the US close alone, weak", bt.calls.us.weak.hit_pct + "%", bt.calls.us.weak.share_pct + "%"]]) +
-        "<p class=\"sub2\" style=\"margin:4px 0\">GIFT rows use the Nifty's real opening gap blurred by " + bt.calls.gift_noise_assumed_pct + "% of noise to mimic GIFT being only an approximation; the live error is being measured.</p>" : "") +
-      tbl(["Direction call", "Right", "Share of days"], (dir.tiers || []).map(t => [t.tier + " (" + t.rule + ")", t.hit_pct + "%", t.share_pct + "%"])) +
-      "<p class=\"sub2\" style=\"margin:4px 0\">Always guessing &ldquo;up&rdquo; is right " + dir.always_up_pct + "% of the time.</p>" +
-      tbl(["Model said", "Days", "Nifty rose"], (dir.reliability || []).map(r => [r.bin + " up", r.n.toLocaleString("en-IN"), r.actual_pct + "%"])) +
-      "<p class=\"sub2\" style=\"margin:4px 0\">This is a probability, not a prediction: even the strongest signal is wrong about one day in three.</p></details>"
+      "<p class=\"sub2\" style=\"margin:4px 0\">*A lower score is better. The new one is " + (bt.range.pinball_improvement_pct || 0) + "% better. A smaller range that is correct just as often is a better guess.</p>" +
+      ((bt.calls || {}).gift ? tbl(["Red or green, by source and how sure", "Right", "How often"],
+          [["Using GIFT Nifty before opening, very sure", bt.calls.gift["very high"].hit_pct + "%", bt.calls.gift["very high"].share_pct + "%"],
+           ["Using GIFT Nifty before opening, fairly sure", bt.calls.gift.good.hit_pct + "%", bt.calls.gift.good.share_pct + "%"],
+           ["Using GIFT Nifty before opening, not sure", bt.calls.gift.weak.hit_pct + "%", bt.calls.gift.weak.share_pct + "%"],
+           ["Using only the US market, fairly sure", bt.calls.us.strong.hit_pct + "%", bt.calls.us.strong.share_pct + "%"],
+           ["Using only the US market, a little sure", bt.calls.us.moderate.hit_pct + "%", bt.calls.us.moderate.share_pct + "%"],
+           ["Using only the US market, not sure", bt.calls.us.weak.hit_pct + "%", bt.calls.us.weak.share_pct + "%"]]) +
+        "<p class=\"sub2\" style=\"margin:4px 0\">There is no free past data for GIFT Nifty, so these rows use the Nifty's real opening price with " + bt.calls.gift_noise_assumed_pct + "% random error added. We are now measuring the real error.</p>" : "") +
+      tbl(["Up or down signal", "Right", "How often"], (dir.tiers || []).map(t => [({ "leans up / leans down": "clear sign", "slight tilt or stronger": "small sign or clearer", "every session": "every day" }[t.tier] || t.tier) + " (" + t.rule + ")", t.hit_pct + "%", t.share_pct + "%"])) +
+      "<p class=\"sub2\" style=\"margin:4px 0\">If you always guess &ldquo;up&rdquo;, you are right " + dir.always_up_pct + "% of the time.</p>" +
+      tbl(["We said", "Days", "Nifty went up"], (dir.reliability || []).map(r => [r.bin + " up", r.n.toLocaleString("en-IN"), r.actual_pct + "%"])) +
+      "<p class=\"sub2\" style=\"margin:4px 0\">This is a chance, not a promise. Even the strongest sign is wrong about 1 day in 3.</p></details>"
     : "";
 
-  box.innerHTML = '<div class="oh">Next session setup' + (Cc ? "" : ' <span class="chip ' + chip[0] + '">' + chip[1] + "</span>") + "</div>" + callBox + glance +
+  box.innerHTML = '<div class="oh">Next market day' + (Cc ? "" : ' <span class="chip ' + chip[0] + '">' + chip[1] + "</span>") + "</div>" + callBox + glance +
     '<div class="ou">Updated ' + upd + " IST · Nifty 50 last closed at " + pts(o.base_close) + " (" + d(o.base_close_date) + ")</div>" +
-    '<details class="omore"><summary>Ranges, track record and how this was tested</summary>' +
+    '<details class="omore"><summary>Price ranges, past results and how we tested</summary>' +
     '<div class="orow"><span class="ok">Likely range</span><span>Between <b>' + pts(N.typical[0]) + "</b> and <b>" + pts(N.typical[1]) + "</b> (" + sg(typPct[0]) + " to " + sg(typPct[1]) + ")" +
-      (p ? ", about <b>±" + inr(p.typical_rupees) + "</b> on your portfolio" : "") + ". About 7 in 10 sessions end inside" + (btNew.coverage70_pct ? " (backtest: " + btNew.coverage70_pct + "%)" : "") + ".</span></div>" +
-    '<div class="orow"><span class="ok">A wide day</span><span>Between ' + pts(N.wide[0]) + " and " + pts(N.wide[1]) + " (" + sg(widePct[0]) + " to " + sg(widePct[1]) + ")" +
-      (p ? ", about ±" + inr(p.wide_rupees) : "") + ". Covers about 19 in 20 sessions" + (btNew.coverage95_pct ? " (backtest: " + btNew.coverage95_pct + "%)" : "") + ".</span></div>" +
-    '<div class="orow"><span class="ok">Overnight lean</span><span>' + leanText + "</span></div>" + giftRow +
-    '<div class="orow"><span class="ok">Track record</span><span>' + recTxt + callRec + early + gRec + "</span></div>" + detail + "</details>";
+      (p ? ", about <b>±" + inr(p.typical_rupees) + "</b> for your money" : "") + ". About 7 of 10 days end inside this range" + (btNew.coverage70_pct ? " (in tests: " + btNew.coverage70_pct + "%)" : "") + ".</span></div>" +
+    '<div class="orow"><span class="ok">A big move day</span><span>Between ' + pts(N.wide[0]) + " and " + pts(N.wide[1]) + " (" + sg(widePct[0]) + " to " + sg(widePct[1]) + ")" +
+      (p ? ", about ±" + inr(p.wide_rupees) : "") + ". About 19 of 20 days end inside this range" + (btNew.coverage95_pct ? " (in tests: " + btNew.coverage95_pct + "%)" : "") + ".</span></div>" +
+    '<div class="orow"><span class="ok">US market effect</span><span>' + leanText + "</span></div>" + giftRow +
+    '<div class="orow"><span class="ok">Past results</span><span>' + recTxt + callRec + early + gRec + "</span></div>" + detail + "</details>";
 }
 async function loadOutlook() {
   [OUTLOOK, GIFT] = await Promise.all([fetch("data/outlook.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => OUTLOOK), loadJson("data/gift.json?t=" + Date.now(), isObj, GIFT)]);
@@ -1950,20 +1951,20 @@ function renderHeaderChips() {
   const M = MOOD && MOOD.mood;
   if (M && num(M.value)) {
     const z = String(M.zone || ""), k = /extreme fear/i.test(z) ? "red" : /fear/i.test(z) ? "amber" : /extreme greed/i.test(z) ? "deep" : "green", v = Math.max(0, Math.min(100, M.value));
-    chips.push('<a class="hchip hc" href="#valWrap" title="Market Mood Index: below 30 extreme fear, above 70 extreme greed. Tap for the full picture."><span class="ic t-' + k + '">' + ICON.gauge + '</span><span class="tx"><small>Market mood</small><span class="big"><span class="c-' + k + '">' + Math.round(v) +
+    chips.push('<a class="hchip hc" href="#valWrap" title="Market Mood Index: below 30 means people are very scared, above 70 means very greedy. Tap to see more."><span class="ic t-' + k + '">' + ICON.gauge + '</span><span class="tx"><small>Market mood</small><span class="big"><span class="c-' + k + '">' + Math.round(v) +
       '</span> · ' + esc(z) + '</span><span class="mbar"><i style="left:' + v.toFixed(0) + '%"></i></span></span></a>');
   }
   const C = OUTLOOK && OUTLOOK.call;
   if (C && C.colour && num(C.p_call)) {
     const g = C.colour === "green", wk = C.tier === "weak";
-    chips.push('<a class="hchip hc" href="#bOutlook" title="Chance the Nifty ends the next session higher (green) or lower (red). When the lean is weak it is close to a coin flip."><span class="ic ' + (wk ? "t-grey" : g ? "t-green" : "t-red") + '">' + (wk ? ICON.swap : g ? ICON.up : ICON.down) + '</span><span class="tx"><small>Next session</small><span class="big ' + (wk ? "" : g ? "c-green" : "c-red") + '">' +
-      (wk ? "Toss-up" : g ? "Green" : "Red") + ' <em>' + Math.round(C.p_call) + "% " + (g ? "up" : "down") + (wk ? " lean" : " likely") + "</em></span></span></a>");
+    chips.push('<a class="hchip hc" href="#bOutlook" title="The chance that the Nifty ends the next market day higher (green) or lower (red). When it is weak, it is almost like tossing a coin."><span class="ic ' + (wk ? "t-grey" : g ? "t-green" : "t-red") + '">' + (wk ? ICON.swap : g ? ICON.up : ICON.down) + '</span><span class="tx"><small>Next market day</small><span class="big ' + (wk ? "" : g ? "c-green" : "c-red") + '">' +
+      (wk ? "About 50-50" : g ? "Green" : "Red") + ' <em>' + Math.round(C.p_call) + "% chance " + (g ? "up" : "down") + "</em></span></span></a>");
   }
   const W = NEWS && NEWS.why, F = W && W.flows;
   if (F && (num(F.fii) || num(F.dii))) {
     const todayIso = istDate(istNow()), day = W.date && W.date !== todayIso ? new Date(W.date + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short" }) + " " : "";
     const line = (nm, v) => num(v) ? '<span class="ln ' + (v >= 0 ? "c-green" : "c-red") + '"><i>' + (v >= 0 ? "▲" : "▼") + "</i>" + nm + " " + cr(v) + "</span>" : "";
-    chips.push('<a class="hchip hc" href="#whyWrap" title="Net buying (+) or selling (−) by foreign portfolio investors (FPI, earlier called FII) and domestic institutions (DII), in ₹ crore"><span class="ic t-grey">' + ICON.swap + '</span><span class="tx"><small>' + day + "FPI and DII flows</small>" + line("FPI", F.fii) + line("DII", F.dii) + "</span></a>");
+    chips.push('<a class="hchip hc" href="#whyWrap" title="How much big investors bought (+) or sold (−) in ₹ crore. FPI = foreign investors. DII = big Indian investors."><span class="ic t-grey">' + ICON.swap + '</span><span class="tx"><small>' + "Big investors" + (day ? " (" + day.trim() + ")" : "") + "</small>" + line("Foreign", F.fii) + line("Indian", F.dii) + "</span></a>");
   }
   el.hidden = !chips.length;
   el.innerHTML = chips.join("");
@@ -2171,38 +2172,38 @@ function renderTax() {
 // the portfolio is doing, and what a bull market could mean -- from each fund's own
 // history, shown next to a rough year so it informs rather than just cheers.
 const QUOTES = [
-  "Markets reward patience far more than they reward cleverness.",
-  "Every SIP instalment is a small vote for your future self.",
-  "A fall in prices is a sale on the units your SIP is about to buy.",
-  "You don't need to predict the market, you need to keep showing up.",
-  "Wealth is built in the quiet months, when nothing seems to be happening.",
-  "Compounding does its best work in the years you're tempted to quit.",
-  "Time in the market beats timing the market.",
-  "The goal isn't a perfect month; it's a decade of good ones.",
-  "Corrections are the price of admission for long-term returns.",
-  "Stay invested, stay boring, get rich slowly.",
-  "Your future self is quietly grateful for today's discipline.",
-  "One red day is noise; ten years of SIPs is a signal.",
-  "The best time to invest was years ago; the next best is this month's SIP.",
-  "Fear sells at the bottom; patience buys there.",
-  "Small, regular investments beat big ones driven by emotion.",
-  "A slow year is often where the next strong one is being built.",
-  "Don't watch the daily number; watch the direction over years.",
-  "Discipline is the one edge every investor can have.",
-  "Let the market do the shouting; let your SIP do the work.",
-  "Progress, not perfection: another month invested.",
-  "Rich investors aren't smarter, they're just still invested.",
-  "Every bull market started out looking like a bad year.",
-  "The market tests your patience before it pays it.",
-  "Consistency turns ordinary amounts into extraordinary outcomes.",
-  "You are not behind; you are compounding.",
-  "Volatility is the fee you pay for growth; you're already paying it wisely.",
-  "Today's dip is tomorrow's cheaper entry.",
-  "Build the habit and the numbers will follow.",
-  "Calm hands win in the long run.",
-  "What you do in the down months decides the up months.",
-  "Your SIP doesn't need good news, it needs time.",
-  "Think in years, check in months, act in SIPs.",
+  "Being patient helps more than being clever.",
+  "Every SIP payment is a small gift to your future self.",
+  "When prices fall, your SIP buys more units for the same money.",
+  "You do not need to guess the market. Just keep investing.",
+  "Money grows quietly, even when nothing seems to happen.",
+  "Your money grows most if you do not stop in hard years.",
+  "Staying invested works better than trying to pick the right time.",
+  "One perfect month does not matter. Ten good years do.",
+  "Prices fall sometimes. That is normal when you invest for a long time.",
+  "Stay invested, keep it simple, and grow slowly.",
+  "Your future self will thank you for investing today.",
+  "One bad day means little. Ten years of SIPs mean a lot.",
+  "It was good to start years ago. The next best time is this month's SIP.",
+  "Fear makes people sell when prices are low. Patient people buy then.",
+  "Small, regular investing is better than big, emotional moves.",
+  "After a slow year, a strong year can come.",
+  "Do not watch every day. Watch how it grows over years.",
+  "Anyone can be a disciplined investor.",
+  "Let the market make noise. Let your SIP do the work.",
+  "Not perfect, but moving forward: one more month invested.",
+  "Successful investors are not smarter. They just stayed invested.",
+  "Many strong markets started after a bad year.",
+  "The market tests your patience before it rewards it.",
+  "Small amounts, invested regularly, can become big.",
+  "You are not late. Your money is growing.",
+  "Ups and downs are the price of growth.",
+  "When prices drop, you can buy cheaper.",
+  "Build the habit. The numbers will follow.",
+  "Calm people do well in the long run.",
+  "What you do in bad months matters for good months.",
+  "Your SIP does not need good news. It needs time.",
+  "Think in years, check in months, invest by SIP.",
 ];
 
 function renderBrief(funds, value, invested, impact, meta) {
@@ -2226,8 +2227,8 @@ function renderBrief(funds, value, invested, impact, meta) {
   const fd = prof.fd_rate_pct || 7, gain = value - invested, gainPct = invested ? gain / invested * 100 : 0;
 
   const score = (gain > 0 ? 1 : 0) + (have1y && y1 > b1 ? 1 : 0) + (have1y && y1 > fd ? 1 : 0);
-  const verdict = !have1y ? ["watch", "Building"] : score === 3 ? ["healthy", "On track — strong"] : score === 2 ? ["healthy", "On track"]
-    : score === 1 ? ["watch", "Steady — be patient"] : ["watch", "Patience needed"];
+  const verdict = !have1y ? ["watch", "Just starting"] : score === 3 ? ["healthy", "Doing very well"] : score === 2 ? ["healthy", "Doing well"]
+    : score === 1 ? ["watch", "Okay, be patient"] : ["watch", "Be patient"];
   $("bGreet").innerHTML = (hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening") + name +
     ' <span class="chip ' + verdict[0] + '">' + verdict[1] + "</span>";
   $("bSub").textContent = ist.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " · " + mk;
@@ -2240,21 +2241,21 @@ function renderBrief(funds, value, invested, impact, meta) {
   const gap = gapV ? gapW / gapV : 0;
 
   const pts = [];
-  pts.push(["Where you stand", gain >= 0
-    ? "You've put in " + inr(invested) + " and it's now worth <b>" + inr(value) + "</b> — up <b>" + inr(gain) + "</b> (" + sg(gainPct) + ")."
-    : "You've put in " + inr(invested) + " and it's currently " + inr(-gain) + " below that (" + sg(gainPct) + "). Dips like this are part of the journey."]);
-  if (have1y) pts.push(["The past year", "Your funds returned about <b>" + sg(y1) + "</b> against " + sg(b1) + " for their benchmarks" +
-    (y1 > b1 ? " — you're ahead of the market. " : " — a little behind the market. ") +
-    "A bank deposit would have given roughly " + fd + "%." +
-    (y1 < fd ? " Equity can trail a deposit in a correction year; it's judged over many years, not one." : "") +
-    (cover < 0.9 ? " (Newer funds, about " + Math.round((1 - cover) * 100) + "% of your money, don't have a full year yet.)" : "")]);
-  pts.push(["Your habit", "Your SIP of <b>" + inr(CFG.monthly_sip_total || 0) + "</b> a month adds about " + inr(sipYear) + " a year of new savings." +
-    (gap >= 1.5 ? " With prices about " + gap.toFixed(0) + "% below their recent highs, each month's SIP is buying about " + gap.toFixed(0) + "% more units than at the peak." : "")]);
-  pts.push(["Today", phase === "holiday" || closedAllDay() ? (closedAllDay() ? "Markets are closed, so nothing moved. A good day to let compounding do its work."
-      : preOpenNote() + "Until then your portfolio stays at its last close.")
-    : (impact >= 0 ? "Your portfolio is estimated up <b>" : "Your portfolio is estimated down <b>") + inr(impact) + "</b> today (" + sg(impact / value * 100, 2) + ")." +
+  pts.push(["Your money", gain >= 0
+    ? "You put in " + inr(invested) + ". It is now worth <b>" + inr(value) + "</b>. That is <b>" + inr(gain) + "</b> more (" + sg(gainPct) + ")."
+    : "You put in " + inr(invested) + ". Right now it is " + inr(-gain) + " less than that (" + sg(gainPct) + "). Falls like this happen when you invest."]);
+  if (have1y) pts.push(["Last 1 year", "Your funds grew about <b>" + sg(y1) + "</b>. The market groups they are compared with grew " + sg(b1) + ". " +
+    (y1 > b1 ? "So your funds did better than the market. " : "So your funds did a little worse than the market. ") +
+    "A bank fixed deposit would have given about " + fd + "%." +
+    (y1 < fd ? " In a bad year, shares can give less than a bank deposit. Judge them over many years, not one." : "") +
+    (cover < 0.9 ? " (Some newer funds, about " + Math.round((1 - cover) * 100) + "% of your money, are less than 1 year old.)" : "")]);
+  pts.push(["Your SIP", "You invest <b>" + inr(CFG.monthly_sip_total || 0) + "</b> every month. That is about " + inr(sipYear) + " in a year." +
+    (gap >= 1.5 ? " Prices are about " + gap.toFixed(0) + "% below their recent top, so each SIP now buys about " + gap.toFixed(0) + "% more units than at the top." : "")]);
+  pts.push(["Today", phase === "holiday" || closedAllDay() ? (closedAllDay() ? "The market is closed, so nothing changed. A good day to just wait and let your money grow."
+      : preOpenNote() + "Until then your money stays at the last close value.")
+    : (impact >= 0 ? "Today your money is up about <b>" : "Today your money is down about <b>") + inr(impact) + "</b> (" + sg(impact / value * 100, 2) + ")." +
       (MARKET.length ? " " + MARKET.slice(0, 2).map(m => m.name + " " + sg(m.move_pct, 2)).join(", ") + "." : "")]);
-  $("bPoints").innerHTML = pts.map(p => "<li" + (p[0] === "Where you stand" ? ' class="tot"' : "") + '><span class="bk">' + p[0] + "</span><span>" + p[1] + "</span></li>").join("");   // your totals fold away in office view
+  $("bPoints").innerHTML = pts.map(p => "<li" + (p[0] === "Your money" ? ' class="tot"' : "") + '><span class="bk">' + p[0] + "</span><span>" + p[1] + "</span></li>").join("");   // your totals fold away in office view
 
   // ---- if a bull market comes
   const sc = A.filter(f => f.scenarios);
@@ -2268,15 +2269,15 @@ function renderBrief(funds, value, invested, impact, meta) {
   };
   const first = sc[0].scenarios;
   const wasOpen = !!(document.querySelector("#bBull details") || {}).open;
-  $("bBull").innerHTML = '<details' + (wasOpen ? " open" : "") + '><summary>If a bull market comes — what a good year could mean (from your funds\' own history, not a forecast)</summary>' +
-    '<div class="scroll"><table><thead><tr><th>A year like…</th><th>Growth on today\'s value</th><th>Portfolio in 12 months, with your SIPs</th></tr></thead><tbody>' +
-    (rec > 0 ? '<tr><td>Prices simply recover to their recent highs <span class="sub2">no time frame</span></td><td class="pos">' + signed(rec) + ' <span class="sub2">(' + sg(rec / value * 100) + ")</span></td><td>—</td></tr>" : "") +
-    row("A rough year", "worst on record", "worst") + row("A typical year", "median", "median") +
-    row("A strong year", "better than 3 in 4", "p75") + row("An exceptional year", "the best on record", "best") + "</tbody></table></div>" +
-    '<p class="sub2" style="margin-top:8px">Built from every 1-year stretch each fund has actually had (Axis and Mirae since 2013' +
-    (sc.some(f => f.scenarios.basis === "benchmark") ? "; JioBlackRock is new, so the Nifty 500\'s history since 2005 stands in for it" : "") +
-    "). Equity was up in about " + Math.round(sc.reduce((s, f) => s + f.scenarios.share_positive, 0) / sc.length) +
-    "% of those years. Good years are not a promise, which is why the rough one is shown too.</p></details>";
+  $("bBull").innerHTML = '<details' + (wasOpen ? " open" : "") + '><summary>If the market goes up strongly: what a good year could mean (based on your funds\' past, not a promise)</summary>' +
+    '<div class="scroll"><table><thead><tr><th>A year like…</th><th>Change on today\'s value</th><th>Your money after 12 months, with SIPs</th></tr></thead><tbody>' +
+    (rec > 0 ? '<tr><td>Prices go back to their recent top <span class="sub2">we do not know when</span></td><td class="pos">' + signed(rec) + ' <span class="sub2">(' + sg(rec / value * 100) + ")</span></td><td>—</td></tr>" : "") +
+    row("A bad year", "the worst so far", "worst") + row("A normal year", "the middle one", "median") +
+    row("A good year", "better than 3 of 4 years", "p75") + row("A great year", "the best so far", "best") + "</tbody></table></div>" +
+    '<p class="sub2" style="margin-top:8px">Calculated from every 1-year period your funds have had (Axis and Mirae since 2013' +
+    (sc.some(f => f.scenarios.basis === "benchmark") ? "; JioBlackRock is new, so we use the Nifty 500 since 2005 instead" : "") +
+    "). Shares went up in about " + Math.round(sc.reduce((s, f) => s + f.scenarios.share_positive, 0) / sc.length) +
+    "% of those years. Good years are not promised, so the bad year is shown too.</p></details>";
 }
 
 // Top movers: per-session gainers/laggards ranked by rupee impact on your money.
@@ -2564,7 +2565,7 @@ function holidayToday() {
 function closedAllDay() { return (istNow().getDay() % 6 === 0 && !specialToday()) || holidayToday(); }
 function preOpenNote() {
   const mins = istNow().getHours() * 60 + istNow().getMinutes();
-  return marketOpen() ? "The market is open — today's first estimate arrives with the next update (within about 15 minutes). "
+  return marketOpen() ? "The market is open. Today's first estimate comes with the next update (in about 15 minutes). "
     : mins < 555 ? "The market opens at 09:15; today's estimate starts then. " : "";
 }
 
@@ -2580,7 +2581,7 @@ function marketStatus() {
   if (holidayToday()) return calHolidayToday() ? "Market closed · " + calHolidayToday() : "Market holiday today";
   if (marketOpen()) return "Market open";
   if (mins < 555) return "Market opens at 09:15";
-  return mins <= 960 ? "Market closed · final read pending" : "Market closed";
+  return mins <= 960 ? "Market closed · final numbers coming" : "Market closed";
 }
 
 function paintStamp() {
@@ -2594,12 +2595,12 @@ function paintStamp() {
   const mins = ist.getHours() * 60 + ist.getMinutes();
   // First update of the day is due ~09:22-09:40; don't blame the scheduler before then.
   const waiting = late && mins < 9 * 60 + 45 && age > 300 && !specialToday();
-  const fix = odToken() ? "press Refresh live to request one" : '<a href="#odBox" id="odFix">set up automatic updates</a>';
+  const fix = odToken() ? "press Refresh live to ask for one" : '<a href="#odBox" id="odFix">set up automatic updates</a>';
   $("stamp").innerHTML = marketStatus() + " · <b>" + clock + "</b>" +
-    (age != null ? " · data " + (age < 1 ? "just updated" : age < 90 ? age + " min old" : age < 2880 ? Math.round(age / 60) + " h old" : Math.round(age / 1440) + " days old") : "") +
+    (age != null ? " · numbers " + (age < 1 ? "just updated" : "updated " + (age < 90 ? age + " min" : age < 2880 ? Math.round(age / 60) + " hours" : Math.round(age / 1440) + " days") + " ago") : "") +
     (waiting ? " · waiting for today's first update (due about 09:30)"
-      : late && isObj(a.health) && a.health.status === "bad" ? ' · <span class="neg">estimate on hold (price data problem)</span>'   // held on purpose: the scheduler is not late
-      : late ? ' · <span class="neg">delayed — updates are running late; ' + fix + "</span>" : "") +
+      : late && isObj(a.health) && a.health.status === "bad" ? ' · <span class="neg">estimate paused (problem with share prices)</span>'   // held on purpose: the scheduler is not late
+      : late ? ' · <span class="neg">updates are late; ' + fix + "</span>" : "") +
     (marketOpen() && $("auto").getAttribute("aria-pressed") === "true" ? ' · <span class="autoon">● auto-updating</span>' : "");
   const tl = $("tkLab"); if (tl) tl.innerHTML = tickerLabel();
   const of = $("odFix"); if (of) of.onclick = () => { const b = $("odBox"); if (b) { b.open = true; b.scrollIntoView({ behavior: "smooth", block: "center" }); } return false; };
@@ -4137,13 +4138,13 @@ function renderRecap() {
   const lines = R.lines.filter(l => l && typeof l.t === "string" && l.t);
   if (!lines.length) { wrap.hidden = true; return; }
   wrap.hidden = false;
-  $("recapNote").textContent = dlong(R.date) + " · written after the funds published";
+  $("recapNote").textContent = dlong(R.date) + " · written after the fund prices came out";
   heroPill();
   $("recapHead").innerHTML = "<b>" + esc(typeof R.headline === "string" ? R.headline : "") + "</b>";
   const li = l => '<li class="k-' + esc(String(l.k || "").replace(/[^a-z]/g, "")) + '">' + esc(l.t) + "</li>";
   const main = lines.filter(l => ["result", "estimate", "health"].includes(l.k)), more = lines.filter(l => !main.includes(l));
   $("recapList").innerHTML = (main.length ? main : lines).map(li).join("");
-  $("recapMore").innerHTML = main.length && more.length ? '<details><summary>By fund, the market and what moved your money</summary><ul class="recap">' + more.map(li).join("") + "</ul></details>" : "";
+  $("recapMore").innerHTML = main.length && more.length ? '<details><summary>Each fund, the market, and the shares that mattered most</summary><ul class="recap">' + more.map(li).join("") + "</ul></details>" : "";
 }
 
 // ---- Fund changes watch (data/fund_changes.json from fund_meta.py, weekly): manager, cost and size, and what changed lately
@@ -4518,11 +4519,11 @@ const isObj = j => j && typeof j === "object" && !Array.isArray(j);
   render(CFG.funds.map(f => inferFund(f, {})), { priced: 0, requested: 0, blend: "" });
   $("pnl").textContent = "—";
   $("orbPct").textContent = "—";
-  $("orbWord").textContent = "Awaiting";
+  $("orbWord").textContent = "Waiting";
   $("hero").classList.remove("flat");
   HEROV = { pct: null, band: 0, rows: [] }; heroDial();
   $("movedNote").textContent = "";
-  $("sub").innerHTML = "Press <b>Refresh live</b> to price every stock underneath your funds and infer today's NAV move.";
+  $("sub").innerHTML = "Press <b>Refresh live</b> to get today's share prices and estimate how your funds moved.";
   setState(true);
 
   if (SOURCE === "batch" || SOURCE === "relay" || (SOURCE === "sheet" ? SHEET : PROXY)) run(); else showSetup(SOURCE_HELP);

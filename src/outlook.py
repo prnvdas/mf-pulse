@@ -194,10 +194,10 @@ def main() -> None:
         call_why = f"GIFT Nifty is {gift['gap'] * 100:+.2f}% from the Nifty's last close"
     elif lean.get("status") == "ok":
         call_p, call_basis = lean["p_up"] / 100.0, "us"
-        call_why = f"the S&P 500 moved {lean['sp_move_pct']:+.2f}% overnight"
+        call_why = f"the US market (S&P 500) moved {lean['sp_move_pct']:+.2f}% last night"
     else:
         call_p, call_basis = base_rate, "base"
-        call_why = "no overnight information yet, so this is just the everyday odds"
+        call_why = "no news from overnight yet, so this is only the chance on a normal day"
     call_tier = fc.call_tier(call_basis, call_p)
     bt_calls = (backtest.get("calls") or {}).get(call_basis if call_basis != "base" else "us", {})
     call_hit = (bt_calls.get(call_tier) or bt_calls.get("weak") or {}).get("hit_pct")
@@ -206,7 +206,7 @@ def main() -> None:
     call = {"colour": "green" if call_p >= 0.5 else "red", "p_up": round(call_p * 100, 1),
             "p_call": round(max(call_p, 1 - call_p) * 100, 1), "basis": call_basis, "tier": call_tier,
             "hit_pct": call_hit, "why": call_why, "provisional": not firm,
-            "note": ("Final pre-open reading." if firm else "Provisional: it firms up once GIFT Nifty's pre-open price is in (about 08:45 IST).") if call_basis != "base"
+            "note": ("This is the final reading before the market opens." if firm else "This may change. It becomes final when GIFT Nifty's early price comes in (about 08:45 IST).") if call_basis != "base"
                     else "Provisional: the US market hasn't closed yet."}
 
     # --- portfolio: its own volatility, scaled by how the new Nifty band compares with the old one

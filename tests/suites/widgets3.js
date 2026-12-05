@@ -240,6 +240,16 @@ const { chromium } = require('playwright'); let n=0,fail=0; const ok=(c,name,d)=
   ({t}=await run(-0.4,attr(-8000,-3000))); ok(/Same direction as the market, but bigger: .*2\.0 times as much/.test(t),'your side: moved more than the market',t);
   ({t}=await run(0.8,attr(-4000,-12000),j=>j.filter(r=>r.date!=='2026-10-09').concat([{date:'2026-10-09',fund_id:'a',actual_pct:0.5},{date:'2026-10-09',fund_id:'b',actual_pct:0.5}])));
   ok(/Your money: green \(\+₹5,000, \+0\.50%\)/.test(t)&&/final prices \(NAV\)/.test(t),'your side: published NAVs decide red or green over the estimate',t);
+  // one set of numbers: once the final prices are in, the tab below uses them too, and the estimate-only sentence goes
+  for (const final of [true,false]) {const {p,ctx,errs}=await page({news:j=>{news(0.8)(j);j.why.points=[{kind:'fact',text:'Estimate for your funds: A −0.40%. In total your money changed by about −₹4,000 (−0.40%).'}];j.why.portfolio=[];return j;},attribution:attr(-4000,-12000),
+      history:j=>{const rest=j.filter(r=>r.date!=='2026-10-09');const row=id=>({date:'2026-10-09',fund_id:id,predicted_pct:-0.4,actual_pct:0.5,error_pct:0.9,direction_hit:false});return final?rest.concat([row('a'),row('b')]):rest;}});
+    const all=await p.$eval('#whyBody',e=>e.innerText); await p.click('#whySeg button:has-text("Your shares")').catch(()=>{}); const shares=await p.$eval('#whyBody',e=>e.innerText);
+    if(final) ok(/Your money went up ₹5,000 \(\+0\.50%\)/.test(all)&&/Totals use your funds' final prices/.test(all)&&/\+₹17,000/.test(all)&&/\+0\.50% on this day/.test(all)&&!/−₹4,000/.test(all)&&!/Estimate for your funds/.test(shares),'why: with final prices in, the top and the tab show the same result',all.slice(0,900));
+    else ok(/Your money went down ₹4,000 \(−0\.40%\)/.test(all)&&/This is an estimate from share prices/.test(all)&&/Estimate for your funds/.test(shares),'why: before the final prices, the tab shows the estimate and says so',all.slice(0,900)+' || '+shares.slice(-300));
+    ok(!errs.length,'why final errs',errs[0]); await ctx.close();}
+  // tax: the note about unknown buying dates appears only when there really are folios with unknown dates
+  for (const folios of [true,false]) {const {p,ctx,errs}=await page({tax:j=>{j.sell_all.tax_if_newer_long=1000;j.funds.forEach(f=>f.lots.forEach(l=>{delete l.folio;delete l.kind;}));if(folios)Object.assign(j.funds[0].lots[0],{folio:'…1234',kind:'newer'});return j;}});
+    const t=await p.$eval('#taxWrap',e=>e.innerText); ok(/we do not know the exact dates/.test(t)===folios,'tax: the unknown-dates note '+(folios?'shows with a newer folio':'is gone when your order history gives the dates'),t.slice(-300)); ok(!errs.length,'tax note errs',errs[0]); await ctx.close();}
   ({t}=await run(0.8,j=>({days:[]}))); ok(!/Your money:/.test(t),'your side: nothing without that day\'s breakdown',t.slice(0,200));
   ({t}=await run(0.02,attr(-4000,-3000))); ok(/Nifty almost did not move/.test(t)&&/Your money: red/.test(t),'your side shows on a flat day too',t);}
  // the "why your funds moved" tab: only for the session the news explains, and only from numbers that are really there

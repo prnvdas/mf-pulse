@@ -1577,7 +1577,19 @@ function renderWhy() {
   const news = h => '<a href="' + esc(h.link) + '" target="_blank" rel="noopener noreferrer">' + esc(h.title) + '</a><span class="m"><b>' + esc(h.source) + "</b> · " + when(h.published) + "</span>";
   const more = (label, body) => body ? '<details class="whymore"><summary>' + label + "</summary>" + body + "</details>" : "";
   const S = (w.sectors || []).filter(x => x && typeof x.name === "string" && num(x.pct)), P = w.portfolio || [], H = w.headlines || [], R = w.reads || [];
-  const mine = (w.points || []).filter(p => /\byour\b|\byou\b/i.test(p.text)).map(p => esc(p.text));
+  // the day's breakdown for your funds. Once every fund's final price (NAV) is in, its totals replace the estimate, so
+  // "Your money" at the top and the tabs below can never show two different results for the same day.
+  const D = (() => {
+    const d = isObj(ATTR) && Array.isArray(ATTR.days) ? ATTR.days.find(d => isObj(d) && d.date === w.date && isObj(d.portfolio) && num(d.portfolio.impact) && Array.isArray(d.funds)) : null;
+    if (!d || !d.funds.length || !d.funds.every(f => isObj(f) && num(f.value))) return d || null;
+    const pub = d.funds.map(f => (Array.isArray(HIST) ? HIST : []).find(r => isObj(r) && r.date === w.date && r.fund_id === f.id && num(r.actual_pct)));
+    if (!pub.every(Boolean)) return d;
+    const funds = d.funds.map((f, i) => { const a = pub[i].actual_pct, b = isObj(f.benchmark) ? f.benchmark : {};
+      return { ...f, nav_move_pct: a, impact: f.value * a / 100, vs_benchmark_pp: num(f.vs_benchmark_pp) && num(b.move_pct) ? a - b.move_pct : null }; });
+    const T = d.portfolio, impact = funds.reduce((s, f) => s + f.impact, 0);
+    return { ...d, final: true, funds, portfolio: { ...T, impact, selection_rs: num(T.market_rs) ? impact - T.market_rs : T.selection_rs } };
+  })();
+  const mine = (w.points || []).filter(p => /\byour\b|\byou\b/i.test(p.text) && !(D && D.final && /^Estimate for your funds/.test(p.text))).map(p => esc(p.text));
 
   // pane 1: your stocks: the two lines that matter, four stocks with their latest headline, the rest folded
   const stock = m => { const hs = m.headlines || [];
@@ -1607,7 +1619,6 @@ function renderWhy() {
       '<ul class="hl cards">' + H.slice(4).map(card).join("") + R.map(read).join("") + "</ul>") : "");
 
   // pane 0: why your funds moved: plain arithmetic from the session's prices (market backdrop, your funds against their benchmarks, sectors, stocks)
-  const D = isObj(ATTR) && Array.isArray(ATTR.days) ? ATTR.days.find(d => isObj(d) && d.date === w.date && isObj(d.portfolio) && num(d.portfolio.impact) && Array.isArray(d.funds)) : null;
   const bar = (label, v, mx) => '<div class="sb ' + (v >= 0 ? "up" : "dn") + '"><span>' + label + '</span><span class="bar"><i style="width:' + Math.max(2, Math.round(Math.abs(v) / mx * 100)) + '%"></i></span><b>' + signed(v) + "</b></div>";
   const paneFunds = !D ? "" : (() => {
     const T = D.portfolio, up = T.impact >= 0, hasMk = num(T.market_rs) && num(T.selection_rs);
@@ -1620,7 +1631,7 @@ function renderWhy() {
     const bySector = picked.length ? '<div class="trk" style="margin:18px 0 8px">By type of business, all your funds</div><div class="sbars one">' + picked.map(x => bar(esc(x.sector), x.impact, mx2)).join("") + "</div>" : "";
     const fcard = f => { if (!isObj(f) || !num(f.nav_move_pct) || !num(f.impact)) return "";
       const b = isObj(f.benchmark) ? f.benchmark : {}, vs = num(f.vs_benchmark_pp) && num(b.move_pct) ? (f.vs_benchmark_pp >= 0 ? "better" : "worse") : "";
-      const line = vs ? "Fund " + sgn(f.nav_move_pct, 2) + ", " + esc(b.name || "its benchmark") + " " + sgn(b.move_pct, 2) + ": <b>" + Math.abs(f.vs_benchmark_pp).toFixed(2) + " points " + vs + "</b>." : sgn(f.nav_move_pct, 2) + " on this day.";
+      const line = vs ? "Fund " + sgn(f.nav_move_pct, 2) + ", " + esc(b.name || "its benchmark") + " " + sgn(b.move_pct, 2) + ": <b>" + (Math.abs(f.vs_benchmark_pp) < 0.005 ? "about the same" : Math.abs(f.vs_benchmark_pp).toFixed(2) + " points " + vs) + "</b>." : sgn(f.nav_move_pct, 2) + " on this day.";
       const sec = (Array.isArray(f.sectors) ? f.sectors : []).filter(x => isObj(x) && num(x.impact) && Math.abs(x.impact) >= 500).slice(0, 3).map(x => '<span class="wc"><b>' + esc(x.sector) + '</b> <span class="pv ' + (x.impact >= 0 ? "pos" : "neg") + '">' + signed(x.impact) + "</span></span>").join("");
       const st = (a, lab) => (Array.isArray(a) && a.length ? "<li>" + lab + " " + a.filter(isObj).map(x => esc(x.name) + " " + sgn(x.move_pct) + " (" + signed(x.impact) + ")").join("; ") + "</li>" : "");
       const rest = num(f.unpriced_rs) && num(f.cost_rs) ? f.unpriced_rs + f.cost_rs : null;
@@ -1628,7 +1639,8 @@ function renderWhy() {
         '<p class="whyp" style="margin:6px 0 8px">' + line + "</p>" + (sec ? '<div class="wchips" style="margin:0 0 8px">' + sec + "</div>" : "") +
         '<ul class="whyfacts">' + st(f.helped, "Helped most:") + st(f.hurt, "Hurt most:") + "</ul>" +
         (rest != null && Math.abs(rest) >= 500 ? '<p class="sub2" style="margin:6px 0 0">Shares we did not price one by one, and the fund fee: ' + signed(rest) + ".</p>" : "") + "</div>"; };
-    return lead + split + bySector + '<div class="trk" style="margin:22px 0 4px">Each fund</div>' + D.funds.map(fcard).join("");
+    const from = '<p class="sub2" style="margin:0 0 14px">' + (D.final ? "Totals use your funds\' final prices (NAV). Business types and shares are calculated from share prices, so they may not add up exactly." : "This is an estimate from share prices.") + "</p>";
+    return lead + from + split + bySector + '<div class="trk" style="margin:22px 0 4px">Each fund</div>' + D.funds.map(fcard).join("");
   })();
 
   const panes = [["funds", "Why your funds moved", paneFunds], ["stocks", "Your shares", P.length || mine.length ? paneStocks : ""], ["sectors", "Business types & money", S.length || chips.length ? paneSectors : ""], ["news", "News", H.length || R.length ? paneNews : ""]].filter(x => x[2]);
@@ -1639,9 +1651,7 @@ function renderWhy() {
     const nf = (w.broad || []).find(x => x && x.name === "Nifty 50" && num(x.pct));
     if (!D || !nf || !D.funds.length || !D.funds.every(isObj) || !num(D.portfolio.value) || !D.portfolio.value) return "";
     const T = D.portfolio, join = a => a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a[0];
-    const pub = D.funds.map(f => (Array.isArray(HIST) ? HIST : []).find(r => isObj(r) && r.date === w.date && r.fund_id === f.id && num(r.actual_pct)));
-    const published = pub.every(Boolean) && D.funds.every(f => num(f.value));
-    const imp = published ? D.funds.reduce((s, f, i) => s + f.value * pub[i].actual_pct / 100, 0) : T.impact, mine = imp / T.value * 100, m = nf.pct, pd = imp >= 0 ? 1 : -1;
+    const published = !!D.final, imp = T.impact, mine = imp / T.value * 100, m = nf.pct, pd = imp >= 0 ? 1 : -1;
     const up = v => v >= 0 ? "went up " : "went down ", pct = v => Math.abs(v).toFixed(2) + "%", r = Math.abs(mine / (m || 1));   // short, plain sentences: not everyone reads market English
     const niftyDid = "the Nifty " + up(m) + pct(m);
     const verdict = Math.abs(m) < 0.05 ? "The Nifty almost did not move (" + sgn(m, 2) + "). So your result came from the shares your funds own."
@@ -2152,7 +2162,7 @@ function renderTax() {
     h += '<div class="rr-sub">Your folios (each one is bought and taxed separately)</div><div class="scroll"><table><thead><tr><th>Folio</th><th>You put in</th><th>Value</th><th>Profit</th><th>Groww XIRR</th><th>Counted as</th></tr></thead><tbody>' +
       FL.map(l => "<tr><td>" + esc(l.fund.replace(" Direct Growth", "").replace(" Fund", "")) + " " + esc(l.folio) + "</td><td>" + inr(l.cost) + "</td><td>" + inr(l.value) + '</td><td class="' + (l.gain >= 0 ? "pos" : "neg") + '">' + signed(l.gain) + "</td><td>" + (l.xirr_pct != null ? pcs(l.xirr_pct, 2) : "—") + "</td><td>" + (l.kind === "newer" ? "<b>newer</b> (SIPs and one-time buys): mixed" : l.kind === "older" ? "<b>older</b> buys: long-term" : (l.term === "long" ? "long-term" : "short-term")) + "</td></tr>").join("") + "</tbody></table></div>";
   }
-  if (T.sell_all && T.sell_all.tax_if_newer_long != null) h += '<p class="sub2" style="margin:8px 0 0">Why it does not matter much that we do not know the exact dates: the newer folios have very little profit (Axis ' + signed((FL.find(l => l.kind === "newer" && /Axis/.test(l.fund)) || {}).gain || 0) + ", Mirae " + signed((FL.find(l => l.kind === "newer" && /Mirae/.test(l.fund)) || {}).gain || 0) + "). So the tax if you sell everything is " + inr(T.sell_all.tax) + " if they are all short-term, and " + inr(T.sell_all.tax_if_newer_long) + " if they are all long-term.</p>";
+  if (T.sell_all && T.sell_all.tax_if_newer_long != null && FL.some(l => l.kind === "newer")) h += '<p class="sub2" style="margin:8px 0 0">Why it does not matter much that we do not know the exact dates: the newer folios have very little profit (Axis ' + signed((FL.find(l => l.kind === "newer" && /Axis/.test(l.fund)) || {}).gain || 0) + ", Mirae " + signed((FL.find(l => l.kind === "newer" && /Mirae/.test(l.fund)) || {}).gain || 0) + "). So the tax if you sell everything is " + inr(T.sell_all.tax) + " if they are all short-term, and " + inr(T.sell_all.tax_if_newer_long) + " if they are all long-term.</p>";
   const LL = T.loss_lots || [];
   if (LL.length) {
     h += '<div class="hv" style="margin-top:16px"><b>Units that are in loss now:</b> ' + LL.map(l => esc(l.fund.replace(" Direct Growth", "").replace(" Fund", "")) + (l.folio ? " " + esc(l.folio) : "") + " (" + signed(l.loss) + ", " + (l.term === "long" ? "long-term" : "short-term") + ")").join("; ") +

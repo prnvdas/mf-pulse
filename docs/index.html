@@ -1283,14 +1283,14 @@ function render(funds, meta) {
   $("pnl").classList.toggle("tot", flat); $("eyebrow").classList.toggle("tot", flat);   // on a closed day the headline is your portfolio value
 
   const gainTxt = signed(value - invested) + " (" + pc(invested ? (value - invested) / invested * 100 : 0) + ")";
-  $("sub").title = meta.blend ? "Priced from " + meta.priced + " stocks (" + meta.blend + ")" : "";
+  $("sub").title = meta.blend ? "Prices for " + meta.priced + " shares (" + meta.blend + ")" : "";
   $("sub").innerHTML = waiting
     ? (marketOpen() ? "The market is open. Today's first estimate is coming (in about 15 minutes). " : "The market opens at 09:15. Today's estimate starts then. ") +
       '<span class="tot">At the last close your money was worth <b>' + inr(value) + "</b>. Your total profit so far is <b>" + gainTxt + "</b>.</span>"
     : flat
     ? (closedAllDay() ? "The market is closed today, so no share prices changed. " : preOpenNote() || "These are the numbers from the last close. ") +
       '<span class="tot">You put in <b>' + inr(invested) + "</b>. Your total profit so far is <b>" + gainTxt + "</b>.</span>"
-    : "Worked out from the prices of <b>" + meta.priced + "</b> shares. The final fund prices (NAV) tonight should be within about <b>±" + inr(band) + "</b> of this. " +
+    : "Worked out from the prices of <b>" + meta.priced + "</b>" + (meta.requested > meta.priced ? " of " + meta.requested : "") + " different shares in your funds. The final fund prices (NAV) tonight should be within about <b>±" + inr(band) + "</b> of this. " +
       '<span class="tot">If so, your money will be <b>' + inr(projectedValue) + "</b>, with a total profit of <b>" + signed(projectedReturns) + "</b> (" + pc(projectedReturnsPct) + "). </span>" +
       (marketOpen() ? "The market is open. This number keeps changing until 15:30." : "The market is closed. This is the final estimate for today.");
 
@@ -1322,7 +1322,7 @@ function render(funds, meta) {
     .sort((a, b) => Math.abs(b.contribution) - Math.abs(a.contribution)).slice(0, 10);
 
   $("movedNote").textContent = all.length
-    ? "prices for " + meta.priced + " shares · the 10 with the biggest effect" : "";
+    ? "prices for " + meta.priced + (meta.requested > meta.priced ? " of " + meta.requested : "") + " different shares · the 10 with the biggest effect" : "";
 
   if (all.length) {
     const max = Math.max.apply(null, all.map(c => Math.abs(c.contribution))) || 1;
@@ -3060,7 +3060,7 @@ function adaptLatest(d) {
       contribution: c.contribution_pct, fund: f.name.split(" ")[0]
     }))
   }; });
-  return { funds, priced: funds.reduce((s, f) => s + f.priced, 0),
+  return { funds, priced: num(d.tickers_resolved) ? d.tickers_resolved : funds.reduce((s, f) => s + f.priced, 0),   // different shares, each counted once (a share in two funds is one share)
            generated: d.generated_label, resolved: d.tickers_resolved,
            total: d.tickers_total, phase, health: d.health, market: d.market, commodities: d.commodities, generatedAt: d.generated_at, movers: d.movers };
 }

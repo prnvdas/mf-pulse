@@ -1285,7 +1285,9 @@ function render(funds, meta) {
   // shares priced, counted fund by fund as the "Each fund" rows do, and how many different shares those lists hold
   // (not the tickers fetched: those also include the market indices used for comparison)
   const listed = funds.reduce((s, f) => s + (f.total || 0), 0), got = funds.reduce((s, f) => s + (f.priced || 0), 0);
-  const differ = new Set(((CFG && CFG.funds) || []).flatMap(f => (f && Array.isArray(f.holdings) ? f.holdings : []).filter(h => h && h.t).map(h => h.t))).size;
+  // a saved estimate brings its own count: the share lists may have been renewed since it ran, and the two must not be mixed
+  const differ = "held" in meta ? meta.held
+    : new Set(((CFG && CFG.funds) || []).flatMap(f => (f && Array.isArray(f.holdings) ? f.holdings : []).filter(h => h && h.t).map(h => h.t))).size;
   const gainTxt = signed(value - invested) + " (" + pc(invested ? (value - invested) / invested * 100 : 0) + ")";
   $("sub").title = meta.blend ? "Prices for " + meta.priced + " shares (" + meta.blend + ")" : "";
   $("sub").innerHTML = waiting
@@ -2628,7 +2630,7 @@ async function applyBatch() {
   if (!latest || !latest.funds) throw new Error("latest.json has no funds");
   const a = adaptLatest(latest);
   LAST_BATCH = a;           // known before drawing, so the status helpers can see it
-  render(a.funds, { priced: a.priced, requested: a.total || a.priced,
+  render(a.funds, { priced: a.priced, requested: a.total || a.priced, held: a.held,
     blend: "estimate.py, " + a.resolved + "/" + a.total + " tickers", phase: a.phase });
   setupMoversPicker(a.movers);
   stampBatch(a);
@@ -3066,7 +3068,7 @@ function adaptLatest(d) {
   }; });
   return { funds, priced: funds.reduce((s, f) => s + f.priced, 0),
            generated: d.generated_label, resolved: d.tickers_resolved,
-           total: d.tickers_total, phase, health: d.health, market: d.market, commodities: d.commodities, generatedAt: d.generated_at, movers: d.movers };
+           total: d.tickers_total, held: d.tickers_held || 0, phase, health: d.health, market: d.market, commodities: d.commodities, generatedAt: d.generated_at, movers: d.movers };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -4487,7 +4489,7 @@ const isObj = j => j && typeof j === "object" && !Array.isArray(j);
   // The top of the page needs only config.json and latest.json (about 55 KB): draw it as soon as those two are in, then let everything else fill in.
   pLatest.then(latest => {
     if (!latest || LAST_BATCH) return;
-    try { const a = adaptLatest(latest); LAST_BATCH = a; render(a.funds, { priced: a.priced, requested: a.total || a.priced, blend: "estimate.py, " + a.resolved + "/" + a.total + " tickers", phase: a.phase }); }
+    try { const a = adaptLatest(latest); LAST_BATCH = a; render(a.funds, { priced: a.priced, requested: a.total || a.priced, held: a.held, blend: "estimate.py, " + a.resolved + "/" + a.total + " tickers", phase: a.phase }); }
     catch (e) { /* the full pass below draws it */ }
   });
   ACC = await pAcc;
@@ -4518,7 +4520,7 @@ const isObj = j => j && typeof j === "object" && !Array.isArray(j);
   if (latest && latest.funds) {
     const a = adaptLatest(latest);
     LAST_BATCH = a;
-    render(a.funds, { priced: a.priced, requested: a.total || a.priced,
+    render(a.funds, { priced: a.priced, requested: a.total || a.priced, held: a.held,
       blend: "estimate.py, " + a.resolved + "/" + a.total + " tickers", phase: a.phase });
     MOVERS = await pMovers;
     setupMoversPicker(latest.movers);

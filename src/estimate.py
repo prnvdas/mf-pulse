@@ -697,6 +697,7 @@ def main() -> None:
         "accuracy": read_json("accuracy.json", {"samples": 0}),
         "tickers_resolved": resolved,
         "tickers_total": len(moves),
+        "tickers_held": len(held),   # different shares in the lists this estimate used (the total above also has the indices)
     }
 
     write_json("latest.json", payload)

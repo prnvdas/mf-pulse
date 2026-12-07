@@ -19,6 +19,7 @@ import import_statement  # noqa: E402
 import housekeeping  # noqa: E402
 import import_transactions as itx  # noqa: E402
 import estimate  # noqa: E402
+import fetch_holdings  # noqa: E402
 import fund_meta  # noqa: E402
 import picks  # noqa: E402
 import recap  # noqa: E402
@@ -847,6 +848,31 @@ class Housekeeping(unittest.TestCase):
         old = housekeeping.older_deployments(deps, 3)
         self.assertEqual(sorted(d["id"] for d in old), list(range(1, 8)))
         self.assertEqual(housekeeping.older_deployments(deps, 50), [])
+
+
+class FundShareLists(unittest.TestCase):
+    ISINS = {"I1": "ETERNAL", "I2": "TIPSMUSIC", "I3": "VIPIND"}
+    NAMES = {"I1": "Eternal Limited", "I2": "Tips Music Limited", "I3": "VIP Industries Limited"}
+    RENAMED = [("ETERNAL", "Zomato Limited"), ("TIPSMUSIC", "Tips Industries Limited"), ("999XY27", "Some Bond Limited")]
+
+    def test_a_company_shown_under_its_old_name_is_still_matched(self):
+        match = fetch_holdings.build_matcher(self.ISINS, self.NAMES, self.RENAMED)
+        self.assertEqual(match("Zomato Ltd"), "ETERNAL")
+        self.assertEqual(match("Tips Industries Ltd"), "TIPSMUSIC")   # without the old name this was "close enough" to VIP Industries
+        self.assertIsNone(match("Some Bond Ltd"))                     # not a listed share
+
+    def test_an_unmatched_share_is_not_counted_as_cash(self):
+        rows = [{"company_name": n, "corpus_per": p, "nature_name": k} for n, p, k in
+                [("Zomato Ltd", 60, "EQUITY"), ("Unknown Co Ltd", 30, "EQUITY"), ("Others CBLO", 7, "DEBT"), ("Repo", 3, "CASH")]]
+        page = '<script id="__NEXT_DATA__">' + json.dumps({"holdings": rows}) + "</script>"
+        match = fetch_holdings.build_matcher(self.ISINS, self.NAMES, self.RENAMED)
+        with tempfile.TemporaryDirectory() as td, \
+                unittest.mock.patch.object(fetch_holdings, "HOLDINGS_DIR", pathlib.Path(td)), \
+                unittest.mock.patch.object(fetch_holdings.requests, "get", return_value=unittest.mock.Mock(text=page)):
+            self.assertTrue(fetch_holdings.fetch_fund({"id": "x", "groww_slug": "x"}, match))
+            doc = fetch_holdings.yaml.safe_load((pathlib.Path(td) / "x.yaml").read_text())
+        self.assertEqual([h["ticker"] for h in doc["holdings"]], ["ETERNAL.NS"])
+        self.assertEqual(doc["cash_pct"], 10)   # the other 30% is left for the index to move
 
 
 if __name__ == "__main__":

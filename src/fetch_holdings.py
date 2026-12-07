@@ -22,8 +22,10 @@ Two things worth knowing:
 from __future__ import annotations
 
 import argparse
+import csv
 import datetime as dt
 import difflib
+import io
 import json
 import re
 import sys
@@ -35,6 +37,7 @@ from common import HOLDINGS_DIR, load_portfolio
 from import_holdings import isin_to_symbol
 
 GROWW = "https://groww.in/mutual-funds/{slug}"
+NSE_NAME_CHANGES = "https://nsearchives.nseindia.com/content/equities/namechange.csv"
 UA = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
                   "(KHTML, like Gecko) Chrome/124.0 Safari/537.36",
@@ -107,23 +110,38 @@ def normalise(name: str) -> str:
     return re.sub(r"\s+", " ", n).strip()
 
 
-def build_matcher(mapping: dict[str, str], names: dict[str, str]):
-    """names: {ISIN: company name}. Returns fn(groww_name) -> symbol | None."""
+def build_matcher(mapping: dict[str, str], names: dict[str, str], renamed=()):
+    """names: {ISIN: company name}; renamed: (symbol, old name) pairs. Returns fn(groww_name) -> symbol | None."""
     index: dict[str, str] = {}
     for isin, company in names.items():
         sym = mapping.get(isin)
         if sym:
             index.setdefault(normalise(company), sym)
     keys = list(index)
+    listed = set(mapping.values())          # the change list also has bonds and delisted symbols: skip those
+    old = {normalise(company): sym for sym, company in renamed if sym in listed}
 
     def match(raw: str) -> str | None:
         n = normalise(raw)
         if n in index:
             return index[n]
+        if n in old:                        # exact old name only, never a close guess
+            return old[n]
         close = difflib.get_close_matches(n, keys, n=1, cutoff=0.88)
         return index[close[0]] if close else None
 
     return match
+
+
+def nse_name_changes() -> list[tuple[str, str]]:
+    """(symbol, old company name) from NSE: Groww often still shows a company's old name (Zomato for Eternal)."""
+    try:
+        r = requests.get(NSE_NAME_CHANGES, headers=UA, timeout=30)
+        r.raise_for_status()
+        return [(row["SYMBOL"].strip(), row["OLD NAME OF THE COMPANY"].strip()) for row in csv.DictReader(io.StringIO(r.text))]
+    except Exception as exc:  # noqa: BLE001
+        print(f"::warning::NSE name-change list not read ({exc}); renamed companies will follow the fund's index", file=sys.stderr)
+        return []
 
 
 def nse_company_names() -> dict[str, str]:
@@ -195,7 +213,10 @@ def fetch_fund(fund: dict, match) -> bool:
         sym = match(raw)
         if not sym:
             unmatched.append((raw, pct))
-            other_pct += pct
+            # An unmatched SHARE is left out of both lists, so the estimate moves it with the fund's index. Anything
+            # else (overnight lending, units of a liquid fund) is cash.
+            if str(row.get("nature_name")).upper() != "EQUITY":
+                other_pct += pct
             continue
 
         holdings.append({"name": raw[:48], "ticker": f"{sym}.NS",
@@ -218,7 +239,7 @@ def fetch_fund(fund: dict, match) -> bool:
     flag = "" if covered > 80 else "   <- low, check unmatched names"
     print(f"[ok] {fund['id']:24} {len(holdings):3} names  {covered:5.1f}% cover{flag}")
     if unmatched:
-        print(f"     {len(unmatched)} unmatched (counted as tail). Largest:")
+        print(f"     {len(unmatched)} unmatched (shares follow the index, the rest is cash). Largest:")
         for raw, pct in sorted(unmatched, key=lambda u: -u[1])[:5]:
             print(f"       {pct:5.2f}%  {raw}")
     return True
@@ -235,7 +256,7 @@ def main() -> None:
         raise SystemExit(f"No fund with id '{args.fund}'")
 
     print("[info] loading NSE symbol master")
-    match = build_matcher(isin_to_symbol(), nse_company_names())
+    match = build_matcher(isin_to_symbol(), nse_company_names(), nse_name_changes())
 
     if not sum(fetch_fund(f, match) for f in funds):
         raise SystemExit("Nothing fetched.")

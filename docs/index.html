@@ -1282,6 +1282,10 @@ function render(funds, meta) {
   if (flat) { $("pnl").textContent = inr(value); $("eyebrow").textContent = "Your money now · last market day"; heroPill(); } else heroDial();
   $("pnl").classList.toggle("tot", flat); $("eyebrow").classList.toggle("tot", flat);   // on a closed day the headline is your portfolio value
 
+  // shares priced, counted fund by fund as the "Each fund" rows do, and how many different shares those lists hold
+  // (not the tickers fetched: those also include the market indices used for comparison)
+  const listed = funds.reduce((s, f) => s + (f.total || 0), 0), got = funds.reduce((s, f) => s + (f.priced || 0), 0);
+  const differ = new Set(((CFG && CFG.funds) || []).flatMap(f => (f && Array.isArray(f.holdings) ? f.holdings : []).filter(h => h && h.t).map(h => h.t))).size;
   const gainTxt = signed(value - invested) + " (" + pc(invested ? (value - invested) / invested * 100 : 0) + ")";
   $("sub").title = meta.blend ? "Prices for " + meta.priced + " shares (" + meta.blend + ")" : "";
   $("sub").innerHTML = waiting
@@ -1290,7 +1294,7 @@ function render(funds, meta) {
     : flat
     ? (closedAllDay() ? "The market is closed today, so no share prices changed. " : preOpenNote() || "These are the numbers from the last close. ") +
       '<span class="tot">You put in <b>' + inr(invested) + "</b>. Your total profit so far is <b>" + gainTxt + "</b>.</span>"
-    : "Worked out from the prices of <b>" + meta.priced + "</b>" + (meta.requested > meta.priced ? " of " + meta.requested : "") + " different shares in your funds. The final fund prices (NAV) tonight should be within about <b>±" + inr(band) + "</b> of this. " +
+    : "We got prices for <b>" + got + (listed ? " of " + listed : "") + "</b> shares listed in your funds" + (differ && differ < listed ? " (" + differ + " different shares, as some are in more than one fund)" : "") + ". The final fund prices (NAV) tonight should be within about <b>±" + inr(band) + "</b> of this. " +
       '<span class="tot">If so, your money will be <b>' + inr(projectedValue) + "</b>, with a total profit of <b>" + signed(projectedReturns) + "</b> (" + pc(projectedReturnsPct) + "). </span>" +
       (marketOpen() ? "The market is open. This number keeps changing until 15:30." : "The market is closed. This is the final estimate for today.");
 
@@ -1322,7 +1326,7 @@ function render(funds, meta) {
     .sort((a, b) => Math.abs(b.contribution) - Math.abs(a.contribution)).slice(0, 10);
 
   $("movedNote").textContent = all.length
-    ? "prices for " + meta.priced + (meta.requested > meta.priced ? " of " + meta.requested : "") + " different shares · the 10 with the biggest effect" : "";
+    ? "prices for " + got + (listed ? " of " + listed : "") + " shares in your fund lists · the 10 with the biggest effect" : "";
 
   if (all.length) {
     const max = Math.max.apply(null, all.map(c => Math.abs(c.contribution))) || 1;
@@ -3060,7 +3064,7 @@ function adaptLatest(d) {
       contribution: c.contribution_pct, fund: f.name.split(" ")[0]
     }))
   }; });
-  return { funds, priced: num(d.tickers_resolved) ? d.tickers_resolved : funds.reduce((s, f) => s + f.priced, 0),   // different shares, each counted once (a share in two funds is one share)
+  return { funds, priced: funds.reduce((s, f) => s + f.priced, 0),
            generated: d.generated_label, resolved: d.tickers_resolved,
            total: d.tickers_total, phase, health: d.health, market: d.market, commodities: d.commodities, generatedAt: d.generated_at, movers: d.movers };
 }

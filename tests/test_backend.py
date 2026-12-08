@@ -861,6 +861,12 @@ class FundShareLists(unittest.TestCase):
         self.assertEqual(match("Tips Industries Ltd"), "TIPSMUSIC")   # without the old name this was "close enough" to VIP Industries
         self.assertIsNone(match("Some Bond Ltd"))                     # not a listed share
 
+    def test_the_whole_name_is_tried_before_the_shortened_one(self):
+        match = fetch_holdings.build_matcher({"I1": "WELCORP", "I2": "WELSPUNLIV"}, {"I1": "Welspun Corp Limited", "I2": "Welspun Living Limited"},
+                                             [("WELSPUNLIV", "Welspun India Limited")])
+        self.assertEqual(match("Welspun India Ltd"), "WELSPUNLIV")   # shortened, this was the same "welspun" as Welspun Corp
+        self.assertEqual(match("Welspun Corp Ltd"), "WELCORP")
+
     def test_an_unmatched_share_is_not_counted_as_cash(self):
         rows = [{"company_name": n, "corpus_per": p, "nature_name": k} for n, p, k in
                 [("Zomato Ltd", 60, "EQUITY"), ("Unknown Co Ltd", 30, "EQUITY"), ("Others CBLO", 7, "DEBT"), ("Repo", 3, "CASH")]]

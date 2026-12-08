@@ -110,6 +110,11 @@ def normalise(name: str) -> str:
     return re.sub(r"\s+", " ", n).strip()
 
 
+def full_name(name: str) -> str:
+    """The whole name, ignoring only punctuation and "Ltd"/"Limited"."""
+    return " ".join(w for w in re.sub(r"[^\w\s&]", " ", name.lower()).split() if w not in ("ltd", "limited"))
+
+
 def build_matcher(mapping: dict[str, str], names: dict[str, str], renamed=()):
     """names: {ISIN: company name}; renamed: (symbol, old name) pairs. Returns fn(groww_name) -> symbol | None."""
     index: dict[str, str] = {}
@@ -120,8 +125,13 @@ def build_matcher(mapping: dict[str, str], names: dict[str, str], renamed=()):
     keys = list(index)
     listed = set(mapping.values())          # the change list also has bonds and delisted symbols: skip those
     old = {normalise(company): sym for sym, company in renamed if sym in listed}
+    # The whole name is tried first: shortened, "Welspun India" (now Welspun Living) and "Welspun Corp" are both "welspun".
+    whole = {full_name(company): sym for sym, company in renamed if sym in listed}
+    whole.update({full_name(company): mapping[isin] for isin, company in names.items() if isin in mapping})   # today's names win
 
     def match(raw: str) -> str | None:
+        if full_name(raw) in whole:
+            return whole[full_name(raw)]
         n = normalise(raw)
         if n in index:
             return index[n]

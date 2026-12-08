@@ -1216,6 +1216,36 @@
     "call_tier": "good",
     "gift_gap_pct": 0.362,
     "gift_lo70_pct": -0.319,
-    "gift_hi70_pct": 0.999
+    "gift_hi70_pct": 0.999,
+    "actual_date": "2026-12-08",
+    "actual_pct": 0.05,
+    "inside_1s": true,
+    "inside_2s": true,
+    "inside_70": true,
+    "inside_95": true,
+    "actual_gap_pct": -0.139,
+    "gift_inside_70": true,
+    "call_hit": true,
+    "lean_hit": false
+  },
+  {
+    "base_date": "2026-12-08",
+    "made_at": "2026-12-08T15:56:00.004908+05:30",
+    "method": "gjr-v2",
+    "sigma_pct": 0.892,
+    "mu_pct": 0.0,
+    "lo70_pct": -0.768,
+    "hi70_pct": 0.769,
+    "lo95_pct": -1.36,
+    "hi95_pct": 1.585,
+    "lean": null,
+    "p_up": null,
+    "call_colour": "green",
+    "call_p_up": 81.4,
+    "call_basis": "gift",
+    "call_tier": "very high",
+    "gift_gap_pct": 0.905,
+    "gift_lo70_pct": 0.215,
+    "gift_hi70_pct": 1.486
   }
 ]

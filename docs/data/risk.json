@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-09T09:38:44.685074+05:30",
+  "generated_at": "2026-12-09T23:31:15.465852+05:30",
   "as_of": "2026-12-08",
-  "value": 11569850,
+  "value": 11578040,
   "risk_free_pct": 6.5,
   "fd_rate_pct": 7.000000000000001,
   "basis": "today's mix applied to each fund's real NAV history (3,435 sessions, since 2013-01-03)",
@@ -11,8 +11,8 @@
     "cagr_5y": 13.4,
     "cagr_all": 21.3,
     "nifty_cagr": {
-      "1y": -0.8,
-      "3y": 10.2,
+      "1y": -0.9,
+      "3y": 10.1,
       "5y": 7.7
     },
     "rolling": [
@@ -68,77 +68,77 @@
     "var95_pct": 1.54,
     "var99_pct": 2.57,
     "es95_pct": 2.26,
-    "var95_rupees": 178475,
-    "var99_rupees": 297074,
-    "es95_rupees": 261683,
+    "var95_rupees": 178613,
+    "var99_rupees": 297303,
+    "es95_rupees": 261870,
     "worst_day_pct": -12.8,
     "worst_week_pct": -12.7,
-    "worst_month_pct": -26.6
+    "worst_month_pct": -26.7
   },
   "stress": [
     {
       "nifty_pct": -10,
       "portfolio_pct": -11.6,
-      "rupees": -1342866,
+      "rupees": -1343775,
       "funds": [
         {
           "id": "axis-small-cap",
           "pct": -11.2,
-          "rupees": -637911
+          "rupees": -638868
         },
         {
           "id": "mirae-large-midcap",
           "pct": -12.0,
-          "rupees": -677317
+          "rupees": -677241
         },
         {
           "id": "jioblackrock-flexicap",
           "pct": -11.4,
-          "rupees": -26495
+          "rupees": -26523
         }
       ]
     },
     {
       "nifty_pct": -20,
       "portfolio_pct": -23.2,
-      "rupees": -2685731,
+      "rupees": -2687551,
       "funds": [
         {
           "id": "axis-small-cap",
           "pct": -22.3,
-          "rupees": -1275821
+          "rupees": -1277736
         },
         {
           "id": "mirae-large-midcap",
           "pct": -24.1,
-          "rupees": -1354634
+          "rupees": -1354482
         },
         {
           "id": "jioblackrock-flexicap",
           "pct": -22.8,
-          "rupees": -52989
+          "rupees": -53046
         }
       ]
     },
     {
       "nifty_pct": -30,
       "portfolio_pct": -34.8,
-      "rupees": -4028597,
+      "rupees": -4031326,
       "funds": [
         {
           "id": "axis-small-cap",
           "pct": -33.5,
-          "rupees": -1913732
+          "rupees": -1916604
         },
         {
           "id": "mirae-large-midcap",
           "pct": -36.1,
-          "rupees": -2031951
+          "rupees": -2031723
         },
         {
           "id": "jioblackrock-flexicap",
           "pct": -34.2,
-          "rupees": -79484
+          "rupees": -79569
         }
       ]
     }
@@ -151,7 +151,7 @@
       "depth_pct": -35.5,
       "days_to_trough": 32,
       "days_to_recover": 214,
-      "rupees_today": -4107297
+      "rupees_today": -4110204
     },
     {
       "peak": "2024-09-26",
@@ -160,7 +160,7 @@
       "depth_pct": -19.1,
       "days_to_trough": 155,
       "days_to_recover": 241,
-      "rupees_today": -2209841
+      "rupees_today": -2211406
     },
     {
       "peak": "2013-01-15",
@@ -169,7 +169,7 @@
       "depth_pct": -18.6,
       "days_to_trough": 225,
       "days_to_recover": 83,
-      "rupees_today": -2151992
+      "rupees_today": -2153515
     },
     {
       "peak": "2022-01-17",
@@ -178,7 +178,7 @@
       "depth_pct": -17.4,
       "days_to_trough": 154,
       "days_to_recover": 164,
-      "rupees_today": -2013154
+      "rupees_today": -2014579
     },
     {
       "peak": "2018-01-09",
@@ -187,7 +187,7 @@
       "depth_pct": -16.4,
       "days_to_trough": 273,
       "days_to_recover": 231,
-      "rupees_today": -1897455
+      "rupees_today": -1898799
     }
   ],
   "funds": [
@@ -195,7 +195,7 @@
       "id": "axis-small-cap",
       "name": "Axis Small Cap Fund Direct Growth",
       "weight_pct": 49.4,
-      "value": 5713749,
+      "value": 5722324,
       "vol_pct": 15.0,
       "max_drawdown_pct": -34.6,
       "beta": 0.9,
@@ -207,7 +207,7 @@
       "id": "mirae-large-midcap",
       "name": "Mirae Asset Large & Midcap Fund Direct Growth",
       "weight_pct": 48.6,
-      "value": 5623694,
+      "value": 5623061,
       "vol_pct": 14.7,
       "max_drawdown_pct": -36.9,
       "beta": 1.04,
@@ -219,7 +219,7 @@
       "id": "jioblackrock-flexicap",
       "name": "JioBlackRock Flexi Cap Fund Direct Growth",
       "weight_pct": 2.0,
-      "value": 232407,
+      "value": 232655,
       "vol_pct": 14.4,
       "max_drawdown_pct": -14.3,
       "beta": 0.94,
@@ -232,7 +232,7 @@
     "top": [
       {
         "name": "HDFC Bank Ltd",
-        "value": 441575,
+        "value": 441658,
         "pct": 3.8,
         "funds": [
           "Axis Small Cap",
@@ -242,7 +242,7 @@
       },
       {
         "name": "Laurus Labs Ltd",
-        "value": 310533,
+        "value": 310566,
         "pct": 2.7,
         "funds": [
           "Axis Small Cap",
@@ -251,7 +251,7 @@
       },
       {
         "name": "ICICI Bank Ltd",
-        "value": 250579,
+        "value": 250567,
         "pct": 2.2,
         "funds": [
           "JioBlackRock Flexi Cap",
@@ -260,7 +260,7 @@
       },
       {
         "name": "Reliance Industries Ltd",
-        "value": 222354,
+        "value": 222396,
         "pct": 1.9,
         "funds": [
           "Axis Small Cap",
@@ -270,7 +270,7 @@
       },
       {
         "name": "Axis Bank Ltd",
-        "value": 195705,
+        "value": 195683,
         "pct": 1.7,
         "funds": [
           "Mirae Asset Large & Midcap"
@@ -278,8 +278,8 @@
       },
       {
         "name": "State Bank of India",
-        "value": 179339,
-        "pct": 1.6,
+        "value": 179330,
+        "pct": 1.5,
         "funds": [
           "JioBlackRock Flexi Cap",
           "Mirae Asset Large & Midcap"
@@ -287,7 +287,7 @@
       },
       {
         "name": "Bharti Airtel Ltd",
-        "value": 168281,
+        "value": 168276,
         "pct": 1.5,
         "funds": [
           "JioBlackRock Flexi Cap",
@@ -296,7 +296,7 @@
       },
       {
         "name": "Narayana Hrudayalaya Ltd",
-        "value": 151428,
+        "value": 151501,
         "pct": 1.3,
         "funds": [
           "Axis Small Cap",
@@ -305,7 +305,7 @@
       },
       {
         "name": "Delhivery Ltd",
-        "value": 145882,
+        "value": 145930,
         "pct": 1.3,
         "funds": [
           "Axis Small Cap",
@@ -314,7 +314,7 @@
       },
       {
         "name": "Torrent Pharmaceuticals Ltd",
-        "value": 133530,
+        "value": 133731,
         "pct": 1.2,
         "funds": [
           "Axis Small Cap"

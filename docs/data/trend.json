@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-09T04:57:56.882134+05:30",
-  "as_of": "2026-12-07",
+  "generated_at": "2026-12-09T07:15:57.314361+05:30",
+  "as_of": "2026-12-08",
   "index": "Nifty 50",
-  "level": 25921.2,
-  "score": 1,
+  "level": 25935.35,
+  "score": 5,
   "of": 9,
   "regime": {
-    "code": "mixed",
-    "label": "Mixed"
+    "code": "up",
+    "label": "Uptrend"
   },
   "stretched": false,
   "drawdown_pct": -1.5,
@@ -22,14 +22,14 @@
     {
       "k": "cross",
       "label": "50-day average above the 200-day average",
-      "state": "bear",
-      "value": "no"
+      "state": "bull",
+      "value": "yes"
     },
     {
       "k": "rising200",
       "label": "200-day average going up",
-      "state": "bear",
-      "value": "-0.0% in a month"
+      "state": "bull",
+      "value": "+0.0% in a month"
     },
     {
       "k": "mom12",
@@ -41,7 +41,7 @@
       "k": "mom3",
       "label": "Higher than 3 months ago",
       "state": "bull",
-      "value": "+8.4%"
+      "value": "+8.6%"
     },
     {
       "k": "rsi",
@@ -69,7 +69,7 @@
     }
   ],
   "levels": {
-    "ma200": 24004,
+    "ma200": 24005,
     "high52": 26329,
     "bear_line": 21063
   },
@@ -103,7 +103,7 @@
   },
   "year": {
     "since": "2007-09-17",
-    "days": 4463,
+    "days": 4464,
     "years": 17.7,
     "up_pct": 77,
     "p10": -9.7,
@@ -111,14 +111,14 @@
     "p90": 34.0,
     "worst": -57.0,
     "best": 104.4,
-    "level_p10": 23417,
-    "level_p50": 28518,
-    "level_p90": 34742
+    "level_p10": 23431,
+    "level_p50": 28534,
+    "level_p90": 34760
   },
   "edge": {
     "since": "2008-09-22",
     "up": {
-      "days": 2710,
+      "days": 2711,
       "median": 8.7,
       "up_pct": 76
     },
@@ -136,7 +136,7 @@
   "pace": {
     "years": 3,
     "annual_pct": 2.9,
-    "level_12m": 26671
+    "level_12m": 26681
   },
   "earnings": {
     "as_of": "2026-11-30",
@@ -219,23 +219,23 @@
     }
   ],
   "view": {
-    "label": "Undecided",
-    "text": "The signs do not agree, so we cannot say if it is going up or down. It becomes clearer when the price moves well above or below its 200-day average."
+    "label": "Healthy uptrend",
+    "text": "More signs point up than down. It looks like a rise, but prices can fall at any time."
   },
   "signposts": [
     {
       "text": "Price goes back above its 200-day average",
-      "level": 24004,
+      "level": 24005,
       "done": true
     },
     {
       "text": "50-day average goes above the 200-day average",
       "level": null,
-      "done": false
+      "done": true
     },
     {
       "text": "Higher than one year ago",
-      "level": 26205,
+      "level": 26216,
       "done": false
     },
     {
@@ -245,10 +245,6 @@
     }
   ],
   "series": [
-    [
-      "2023-12-08",
-      20969
-    ],
     [
       "2023-12-15",
       21457
@@ -875,11 +871,11 @@
     ],
     [
       "2026-12-11",
-      25921
+      25935
     ],
     [
-      "2026-12-07",
-      25921
+      "2026-12-08",
+      25935
     ]
   ]
 }

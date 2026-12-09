@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-09T08:26:03.184715+05:30",
-  "as_of": "2026-12-08",
+  "generated_at": "2026-12-09T09:16:20.694726+05:30",
+  "as_of": "2026-12-09",
   "index": "Nifty 50",
-  "level": 25935.35,
+  "level": 25970.8,
   "score": 5,
   "of": 9,
   "regime": {
@@ -10,14 +10,14 @@
     "label": "Uptrend"
   },
   "stretched": false,
-  "drawdown_pct": -1.5,
+  "drawdown_pct": -1.4,
   "rsi": 65.0,
   "signals": [
     {
       "k": "above200",
       "label": "Price above its 200-day average",
       "state": "bull",
-      "value": "+8.0%"
+      "value": "+8.2%"
     },
     {
       "k": "cross",
@@ -35,13 +35,13 @@
       "k": "mom12",
       "label": "Higher than one year ago",
       "state": "bear",
-      "value": "-1.1%"
+      "value": "-0.9%"
     },
     {
       "k": "mom3",
       "label": "Higher than 3 months ago",
       "state": "bull",
-      "value": "+8.6%"
+      "value": "+8.7%"
     },
     {
       "k": "rsi",
@@ -59,7 +59,7 @@
       "k": "high",
       "label": "Within 10% of the highest price in 1 year",
       "state": "bull",
-      "value": "-1.5%"
+      "value": "-1.4%"
     },
     {
       "k": "n500",
@@ -69,7 +69,7 @@
     }
   ],
   "levels": {
-    "ma200": 24005,
+    "ma200": 24007,
     "high52": 26329,
     "bear_line": 21063
   },
@@ -103,7 +103,7 @@
   },
   "year": {
     "since": "2007-09-17",
-    "days": 4464,
+    "days": 4465,
     "years": 17.7,
     "up_pct": 77,
     "p10": -9.7,
@@ -111,14 +111,14 @@
     "p90": 34.0,
     "worst": -57.0,
     "best": 104.4,
-    "level_p10": 23431,
-    "level_p50": 28534,
-    "level_p90": 34760
+    "level_p10": 23463,
+    "level_p50": 28573,
+    "level_p90": 34807
   },
   "edge": {
     "since": "2008-09-22",
     "up": {
-      "days": 2711,
+      "days": 2712,
       "median": 8.7,
       "up_pct": 76
     },
@@ -136,7 +136,7 @@
   "pace": {
     "years": 3,
     "annual_pct": 2.9,
-    "level_12m": 26681
+    "level_12m": 26720
   },
   "earnings": {
     "as_of": "2026-11-30",
@@ -225,7 +225,7 @@
   "signposts": [
     {
       "text": "Price goes back above its 200-day average",
-      "level": 24005,
+      "level": 24007,
       "done": true
     },
     {
@@ -235,7 +235,7 @@
     },
     {
       "text": "Higher than one year ago",
-      "level": 26216,
+      "level": 26203,
       "done": false
     },
     {
@@ -871,11 +871,11 @@
     ],
     [
       "2026-12-11",
-      25935
+      25971
     ],
     [
-      "2026-12-08",
-      25935
+      "2026-12-09",
+      25971
     ]
   ]
 }

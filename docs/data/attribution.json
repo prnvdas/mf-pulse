@@ -2563,12 +2563,12 @@
     {
       "date": "2026-12-09",
       "phase": "final",
-      "generated_at": "2026-12-09T15:55:45.979362+05:30",
+      "generated_at": "2026-12-09T16:55:46.600324+05:30",
       "portfolio": {
         "value": 11569850,
-        "impact": 5838,
+        "impact": 5822,
         "market_rs": 10400,
-        "selection_rs": -4562,
+        "selection_rs": -4578,
         "sectors": [
           {
             "sector": "Consumer (discretionary)",
@@ -2603,12 +2603,12 @@
             "impact": -1380
           },
           {
-            "sector": "Energy",
-            "impact": -1177
+            "sector": "Consumer staples",
+            "impact": -1178
           },
           {
-            "sector": "Consumer staples",
-            "impact": -1161
+            "sector": "Energy",
+            "impact": -1177
           },
           {
             "sector": "Telecom & media",
@@ -2771,16 +2771,16 @@
           "id": "jioblackrock-flexicap",
           "name": "JioBlackRock Flexi Cap Fund Direct Growth",
           "value": 232407,
-          "impact": 135,
-          "nav_move_pct": 0.058,
+          "impact": 118,
+          "nav_move_pct": 0.051,
           "benchmark": {
             "ticker": "^CRSLDX",
             "name": null,
             "move_pct": 0.08
           },
-          "vs_benchmark_pp": -0.02,
+          "vs_benchmark_pp": -0.03,
           "market_rs": 193,
-          "selection_rs": -58,
+          "selection_rs": -74,
           "sectors": [
             {
               "sector": "Financials",
@@ -2803,17 +2803,17 @@
               "pp": -0.038
             },
             {
+              "sector": "Consumer staples",
+              "impact": -87,
+              "pp": -0.038
+            },
+            {
               "sector": "Energy",
               "impact": -82,
               "pp": -0.035
-            },
-            {
-              "sector": "Healthcare",
-              "impact": 72,
-              "pp": 0.031
             }
           ],
-          "other_sectors_rs": -132,
+          "other_sectors_rs": 11,
           "unpriced_rs": 0,
           "cost_rs": -7,
           "cash_pct": 0.98,

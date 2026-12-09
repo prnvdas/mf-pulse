@@ -3641,6 +3641,33 @@ function bucketMax(v) {
   for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; if (bucketCalc({ ...v, bkWd: mid }).empty) hi = mid; else lo = mid; }
   return Math.floor(lo / 1000) * 1000;
 }
+// The 3-bucket how-to: the types of fund for each bucket, and a dry run with the plan's own numbers (year 1, the refill at the start of year 2, and a year when shares fall).
+function bucketGuide(v, r) {
+  const q = r.rows, s = r.start, y = n => n + " year" + (n === 1 ? "" : "s"), wdAt = m => v.bkWd * Math.pow(1 + v.bkRise / 100, Math.floor(m / 12));
+  const funds = (CFG && CFG.funds) || [], shares = f => f && Array.isArray(f.holdings) && f.holdings.reduce((t, h) => t + (+(h && h.w) || 0), 0) >= 70;
+  const mine = funds.length && funds.every(shares) ? "<li><b>Your funds today:</b> all " + funds.length + " hold mostly shares (" + funds.map(f => esc(shortName(f.name))).join(", ") + "), so all your money is like bucket 3 now. To start, you would move about " + cl(s[0] + s[1]) +
+    ' into funds like those of bucket 1 and 2. Selling share funds can bring tax: see "Tax if you sell" on this page.</li>' : "";
+  const types = '<div class="note" style="margin-top:14px"><b>Types of funds for each bucket</b> <span class="sub2">(examples of fund types, not advice)</span><ul style="margin:8px 0 0 18px;line-height:1.6">' +
+    "<li><b>Bucket 1, safe (" + cl(s[0]) + "):</b> liquid fund, overnight fund, money market fund or arbitrage fund. The price hardly moves, and you get your money in about 1 working day.</li>" +
+    "<li><b>Bucket 2, steady (" + cl(s[1]) + "):</b> short duration fund, corporate bond fund, banking and PSU fund, conservative hybrid fund or equity savings fund. The price moves a little, and it can fall for a while when interest rates rise.</li>" +
+    "<li><b>Bucket 3, growing (" + cl(s[2]) + "):</b> flexi cap fund, large and mid cap fund, or an index fund (Nifty 50 or Nifty 500). The price can fall 30% or more in a bad year. That is why you do not touch it in a bad year.</li>" + mine +
+    "</ul><p class=\"sub2\" style=\"margin:8px 0 0\">Look at each fund's risk label, cost and tax before you buy. Debt funds, arbitrage funds and share funds are taxed in different ways.</p></div>";
+  const a = q[0], b = q[1], st = [];
+  st.push("<li><b>Day 1: split the money.</b> Put " + cl(s[0]) + " in bucket 1 (" + y(v.bk1Yrs) + " of spending), " + cl(s[1]) + " in bucket 2 (the next " + y(v.bk2Yrs) + ") and " + cl(s[2]) + " in bucket 3 (the rest).</li>");
+  st.push("<li><b>Every month of year 1:</b> set up an SWP (a standing order to the fund) that sends <b>" + cl(a.wd) + "</b> from the bucket 1 fund to your bank. After that you do nothing by hand.</li>");
+  st.push("<li><b>After 12 months</b> the plan shows bucket 1 at " + cl(a.b1) + ", bucket 2 at " + cl(a.b2) + " and bucket 3 at " + cl(a.b3) + ". Bucket 1 went down by what you took out. The buckets grew by the growth numbers above.</li>");
+  if (b) st.push("<li><b>Start of year 2: refill day.</b> Bucket 1 must hold " + y(v.bk1Yrs) + " of spending again" + (b.to1 ? ": move <b>" + cl(b.to1) + "</b> into it, from bucket 2 first. " : ": it already does, so move nothing there. ") +
+    (b.to2 ? "Then fill bucket 2 up to the next " + y(v.bk2Yrs) + ": move <b>" + cl(b.to2) + "</b> from bucket 3 (sell some of the share fund and buy the short-term fund). " : "Bucket 2 needs nothing from bucket 3 this year. ") +
+    "Then change the SWP to <b>" + cl(b.wd) + " a month</b>" + (v.bkRise ? " (" + v.bkRise + "% more)" : "") + ".</li>");
+  if (b) st.push("<li><b>Every year after that,</b> do the same refill and raise the SWP. The table below shows how much to move each year.</li>");
+  let left = a.b1 + a.b2, m = 0; while (left > 0 && m < 1200) { left -= wdAt(12 + m); m++; }
+  const most = bucketMax(v);
+  st.push(s[2] <= 0 ? "<li><b>If shares fall:</b> in this plan bucket 3 is " + cl(0) + ", so nothing is in shares. There is nothing to fall and nothing to refill from, and the money runs out sooner (see above)." +
+      (most > 0 ? " With about <b>" + cl(most) + " a month</b> instead, money stays in shares and all the steps above apply." : "") + "</li>"
+    : "<li><b>If shares fall,</b> for example 20% in year 1, bucket 3 would be " + cl(s[2] * 0.8) + " instead of " + cl(a.b3) + ". Do not sell it then. Buckets 1 and 2 hold " + cl(a.b1 + a.b2) + ", enough to pay for about <b>" + (m / 12).toFixed(1) +
+    " years</b> of spending without touching shares. Skip the move from bucket 3, live from buckets 1 and 2, and refill from bucket 3 only after prices come back.</li>");
+  return types + '<div class="note" style="margin-top:14px"><b>How to do it: a dry run with your numbers</b><ol style="margin:8px 0 0 18px;line-height:1.6">' + st.join("") + "</ol></div>";
+}
 // Goal: how far you are, what your SIP reaches by the age you pick, and the least monthly SIP that reaches the goal by then (same monthly model as the SIP tab).
 function goalCalc(v) {
   const n = v.goalAge - v.npsAge;
@@ -3752,12 +3779,8 @@ function calcResult() {
       '<div class="kgrid">' + tile("Bucket 1: safe", cl(r.start[0]), v.bk1Yrs + " years of spending, in liquid or arbitrage funds") + tile("Bucket 2: steady", cl(r.start[1]), "the next " + v.bk2Yrs + " years, in short-term debt or conservative hybrid funds") +
         tile("Bucket 3: growing", cl(r.start[2]), "the rest, in share (equity) funds") + tile(cl(v.bkWd) + " a month lasts", m ? dur : "past 100", m ? "to about age " + Math.floor(age + m / 12) : "") + "</div>" +
       bar([["Bucket 1", r.start[0], "#a7aaad"], ["Bucket 2", r.start[1], "#5f8a15"], ["Bucket 3", r.start[2], "#86bc25"]]) +
-      '<div class="note" style="margin-top:14px"><b>How to do it</b><ol style="margin:8px 0 0 18px;line-height:1.6">' +
-        "<li>Every month, take " + cl(v.bkWd) + " from bucket 1 (set up an SWP from the liquid or arbitrage fund)" + (v.bkRise ? ", and take " + v.bkRise + "% more each year" : "") + ".</li>" +
-        "<li>Once a year, fill bucket 1 again to " + v.bk1Yrs + " years of spending, using money from bucket 2.</li>" +
-        "<li>Then fill bucket 2 again to the next " + v.bk2Yrs + " years, using money from bucket 3 (shares). The table below shows how much each year.</li>" +
-        "<li>If shares have fallen that year, skip step 3 and live from bucket 2. Fill it later when shares come back. The point of 3 buckets is that you do not have to sell shares when prices crash.</li></ol></div>" +
-      '<p class="sub2" style="margin-top:12px">We assume each bucket grows at the same rate every year. So here shares never fall and step 4 is never needed. In real life you will need it. ' +
+      bucketGuide(v, r) +
+      '<p class="sub2" style="margin-top:12px">We assume each bucket grows at the same rate every year. So here shares never fall, and the "If shares fall" step is never needed. In real life you will need it. ' +
         "The growth numbers are guesses you can change. Tax is not counted.</p>" +
       '<details class="csched"><summary>Year by year: how much to move</summary><div class="scroll"><table class="mini"><thead><tr><th>Year</th><th>Take a month</th><th>Move 2 → 1</th><th>Move 3 → 2</th><th>Bucket 1</th><th>Bucket 2</th><th>Bucket 3</th></tr></thead><tbody>' +
         r.rows.map(q => "<tr><td>" + (y0 + q.y) + ' <span class="sub2">age ' + (age + q.y) + "</span></td><td>" + cl(q.wd) + "</td><td>" + (q.to1 ? cl(q.to1) : "—") + "</td><td>" + (q.to2 ? cl(q.to2) : "—") + "</td><td>" + cl(q.b1) + "</td><td>" + cl(q.b2) + "</td><td>" + cl(q.b3) + "</td></tr>").join("") +

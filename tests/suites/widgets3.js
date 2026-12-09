@@ -516,6 +516,24 @@ const { chromium } = require('playwright'); let n=0,fail=0; const ok=(c,name,d)=
   await p.clock.fastForward(5*60000+2000); await p.waitForTimeout(500);
   const f2=await p.evaluate(()=>window.__f.filter(x=>/index\.html/.test(x[0])).map(x=>x[1]));
   ok(f2.includes('no-cache'),'later version checks ask the server whether the page changed',JSON.stringify(f2)); await ctx.close();}
+ // 3 buckets: the types of fund for each bucket, and a dry run written from the plan's own numbers
+ {const {p,ctx,errs}=await page(); await (await p.$('#calcWrap')).scrollIntoViewIfNeeded(); await p.click('#calcSeg button[data-k="bucket"]'); const g=()=>p.$eval('#calcOut',e=>e.innerText);
+  await p.locator('#calcIn input[data-k="bkWd"]').fill('100000'); await p.waitForTimeout(250); let t=await g();
+  const m=await p.evaluate(()=>{const v=CALC.v, r=bucketCalc(v), w=k=>v.bkWd*Math.pow(1+v.bkRise/100,Math.floor(k/12)); let left=r.rows[0].b1+r.rows[0].b2,k=0; while(left>0&&k<1200){left-=w(12+k);k++;}
+    return {s:r.start.map(cl),b:[r.rows[0].b1,r.rows[0].b2,r.rows[0].b3].map(cl),to1:cl(r.rows[1].to1),to2:cl(r.rows[1].to2),wd2:cl(r.rows[1].wd),crash:cl(r.start[2]*0.8),years:(k/12).toFixed(1),both:cl(r.rows[0].b1+r.rows[0].b2),zero:r.start[2]<=0};});
+  ok(!m.zero&&/Types of funds for each bucket/.test(t)&&/liquid fund, overnight fund, money market fund or arbitrage fund/.test(t)&&/short duration fund, corporate bond fund/.test(t)&&/flexi cap fund, large and mid cap fund/.test(t)&&/not advice/.test(t),'3 buckets: the types of fund for each bucket',t.slice(0,200));
+  ok(/Your funds today: all \d+ hold mostly shares/.test(t)&&/Tax if you sell/.test(t),'3 buckets: it says your own funds are share funds, and warns about tax');
+  const day1=t.match(/Day 1: split the money\.[^\n]*/)[0], y2=t.match(/Start of year 2: refill day\.[^\n]*/)[0], fall=t.match(/If shares fall,[^\n]*/)[0], after=t.match(/After 12 months[^\n]*/)[0];
+  ok(/How to do it: a dry run with your numbers/.test(t)&&day1.includes(m.s[0])&&day1.includes(m.s[1])&&day1.includes(m.s[2]),'3 buckets: the dry run starts with the split of your money',day1+' | '+m.s);
+  ok(after.includes(m.b[0])&&after.includes(m.b[1])&&after.includes(m.b[2])&&y2.includes(m.to1)&&y2.includes(m.to2)&&y2.includes(m.wd2),'3 buckets: the dry run gives the balances after a year, what to move at the start of year 2, and the new SWP',after+' | '+y2+' | '+JSON.stringify(m));
+  ok(fall.includes(m.crash)&&fall.includes(m.both)&&fall.includes('about '+m.years+' years'),'3 buckets: the dry run shows a year when shares fall, with how long buckets 1 and 2 pay',fall+' | '+m.crash+' '+m.both+' '+m.years);
+  await p.locator('#calcIn input[data-k="bkWd"]').fill('300000'); await p.waitForTimeout(250); t=await g();
+  ok(/If shares fall:[^\n]*bucket 3 is ₹0[^\n]*a month instead/.test(t)&&!/₹0 instead of/.test(t),'3 buckets: with no money in shares the dry run says so, and gives an amount that leaves some',t.match(/If shares fall:[^\n]*/)&&t.match(/If shares fall:[^\n]*/)[0]);
+  await p.locator('#calcIn input[data-k="bkCorpus"]').fill('100000'); await p.waitForTimeout(250); t=await g();
+  ok(!/NaN|undefined|\[object|Infinity/.test(t)&&/Day 1/.test(t),'3 buckets: a tiny amount never breaks the dry run',t.slice(-200));
+  await p.setViewportSize({width:320,height:900}); await p.waitForTimeout(250);
+  const fit=await p.evaluate(()=>({doc:document.documentElement.scrollWidth,iw:innerWidth,o:document.getElementById('calcOut').scrollWidth,c:document.getElementById('calcOut').clientWidth}));
+  ok(fit.doc<=fit.iw+1&&fit.o<=fit.c+1,'3 buckets: the guide fits a 320px phone',JSON.stringify(fit)); ok(!errs.length,'3 buckets guide errs',errs[0]); await ctx.close();}
  // statement bar copy
  {const {p,ctx}=await page({analytics:j=>j});ok(true,'noop');await ctx.close();}
  console.log(`${n-fail}/${n} passed`);await b.close();process.exit(fail?1:0);})();

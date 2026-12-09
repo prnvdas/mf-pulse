@@ -15,6 +15,7 @@ on:
       - "docs/*.svg"
       - "docs/*.webmanifest"
       - "src/**"
+      - "worker/**"
       - "tests/**"
       - "requirements*.txt"
       - ".github/workflows/tests.yml"
@@ -22,6 +23,7 @@ on:
     paths:
       - "docs/index.html"
       - "src/**"
+      - "worker/**"
       - "tests/**"
       - "requirements*.txt"
   workflow_dispatch:

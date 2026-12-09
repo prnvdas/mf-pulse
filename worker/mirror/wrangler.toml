@@ -1,0 +1,7 @@
+name = "mf-pulse"
+main = "mirror.js"
+compatibility_date = "2026-01-01"
+
+# Deploy:  cd worker/mirror && npx wrangler login && npx wrangler deploy
+# You get https://mf-pulse.<subdomain>.workers.dev : open it instead of the GitHub Pages address.
+# (Or paste mirror.js into the Cloudflare dashboard: the steps are at the top of that file.)

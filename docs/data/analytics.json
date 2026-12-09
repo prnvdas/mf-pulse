@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T23:30:58.906254+05:30",
+  "generated_at": "2026-12-10T03:30:48.335343+05:30",
   "risk_free_pct": 6.5,
   "portfolio_xirr_pct": 14.5,
   "portfolio_returns": {
@@ -848,68 +848,20 @@
         "value": 5722324,
         "gain_pct": 35.45
       },
-      "returns": {
-        "1M": {
-          "fund": 6.22,
-          "bench": 4.5,
-          "diff": 1.72
-        },
-        "3M": {
-          "fund": 1.03,
-          "bench": -1.94,
-          "diff": 2.97
-        },
-        "6M": {
-          "fund": 12.45,
-          "bench": 7.01,
-          "diff": 5.44
-        },
-        "1Y": {
-          "fund": 17.15,
-          "bench": 12.7,
-          "diff": 4.45
-        }
-      },
-      "risk": {
-        "window_days": 364,
-        "beta": 0.84,
-        "alpha_pct": 4.64,
-        "vol_pct": 15.6,
-        "bench_vol_pct": 18.2,
-        "sharpe": 0.65,
-        "max_drawdown_pct": -12.7,
-        "bench_max_drawdown_pct": -15.5
-      },
+      "returns": null,
+      "risk": null,
       "valuation": {
         "fund_pe": 30.9,
         "fund_pe_cover_pct": 100.0,
         "fund_pb": 3.7,
         "bench_pe": 25.7
       },
-      "history_days": 4751,
-      "as_of": "2026-12-08",
-      "scenarios": {
-        "basis": "fund",
-        "since": "2013-12-05",
-        "years": 13.0,
-        "worst": -14.8,
-        "p25": 6.8,
-        "median": 16.0,
-        "p75": 31.1,
-        "best": 100.7,
-        "share_positive": 89
-      },
-      "recovery": {
-        "nav_last": 139.92,
-        "nav_peak_6m": 139.92,
-        "gap_pct": 0.0,
-        "peak_date": "2026-12-08"
-      },
+      "history_days": null,
       "xirr": {
         "pct": 15.3,
         "source": "transactions",
         "since": "2021-01-08",
-        "bench_pct": 12.7
+        "bench_pct": null
       },
       "folios": [
         {
@@ -1089,7 +1041,7 @@
         "pct": 6.9,
         "source": "transactions",
         "since": "2025-10-13",
-        "bench_pct": 8.7
+        "bench_pct": 8.6
       },
       "folios": [
         {

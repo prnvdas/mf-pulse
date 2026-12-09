@@ -455,6 +455,67 @@ const { chromium } = require('playwright'); let n=0,fail=0; const ok=(c,name,d)=
   const fit=await p.evaluate(()=>({doc:document.documentElement.scrollWidth,iw:innerWidth,over:[...document.querySelectorAll('#calcOut .cs-r')].filter(e=>e.scrollWidth>e.clientWidth+1).length}));
   ok(fit.doc<=fit.iw+1&&!fit.over,'the schedule fits a 320px phone',JSON.stringify(fit)); await (await p.$('#calcWrap')).screenshot({path:'calc-sched-320.png'});
   ok(!errs.length,'schedule errs',errs[0]); await ctx.close();}
+ // Goal calculator: the least monthly SIP that reaches the goal, checked against the closed formula and against the SIP maths itself
+ {const {p,ctx,errs}=await page();
+  const m=await p.evaluate(()=>{const base={start:0,sip:0,stepPct:0,stepAmt:0,ret:12,inf:6,npsAge:30,goalAge:40,goalAmt:10000000}, mk=o=>({...base,...o}), i=Math.pow(1.12,1/12)-1, G=1e7;
+   const a=goalCalc(mk({})), c=goalCalc(mk({start:2000000,sip:1000})), long=sipCalc(mk({start:2000000,sip:1000,yrs:60})).months;
+   return {a:a&&{need:a.need,real:a.goalReal,n:a.n}, formula:G*i/((Math.pow(1+i,120)-1)*(1+i)), at:sipCalc(mk({sip:a.need,yrs:10})).total, below:sipCalc(mk({sip:a.need*0.999,yrs:10})).total,
+     own:goalCalc(mk({start:G})), c:c&&{need:c.need,m:c.atMonth,before:long[c.atMonth-2][1],on:long[c.atMonth-1][1],share:c.share}, none:[goalCalc(mk({goalAmt:0})),goalCalc(mk({goalAge:30})),goalCalc(mk({goalAge:20}))],
+     step:goalCalc(mk({sip:5000,stepPct:10}))&&sipCalc(mk({sip:goalCalc(mk({sip:5000,stepPct:10})).need,stepPct:10,yrs:10})).total};});
+  ok(Math.abs(m.a.need-m.formula)<0.01&&m.a.n===10&&Math.abs(m.a.real-1e7/Math.pow(1.06,10))<1e-6,'goal: the SIP needed matches the closed formula, and the goal in today\'s money',JSON.stringify(m.a)+' vs '+m.formula);
+  ok(m.at>=1e7-1&&m.below<1e7,'goal: that SIP reaches the goal and 0.1% less does not',m.at+' / '+m.below);
+  ok(m.own.need===0&&m.own.atMonth===1&&m.own.share===1,'goal: money that is already the goal needs no SIP',JSON.stringify(m.own));
+  ok(m.c.need>0&&m.c.on>=1e7&&m.c.before<1e7&&Math.abs(m.c.share-0.2)<1e-9,'goal: the month it is reached at your SIP is the first month it is above the goal',JSON.stringify(m.c));
+  ok(m.none.every(x=>x===null),'goal: no goal, or an age that is not above your age now, gives no result');
+  ok(m.step>=1e7-1,'goal: with a yearly raise the SIP needed still reaches the goal',String(m.step));
+  ok(!errs.length,'goal maths errs',errs[0]); await ctx.close();}
+ // Goal calculator on the page: asks first, never fills in a goal, remembers it, tells you what it is
+ {const {p,ctx,errs}=await page(); await (await p.$('#calcWrap')).scrollIntoViewIfNeeded(); await p.click('#calcSeg button[data-k="goal"]'); const g=()=>p.$eval('#calcOut',e=>e.innerText);
+  const box=k=>p.$eval('#calcIn input[data-k="'+k+'"]',e=>e.value);
+  ok(/Type your goal/.test(await g())&&await box('goalAmt')===''&&await box('goalAge')==='','goal tab: asks for the goal first and never fills one in',await g());
+  ok(await box('start')!==''&&+await box('npsAge')===37,'goal tab: your money and your age come from your data',await box('start')+' '+await box('npsAge'));
+  await p.locator('#calcIn input[data-k="goalAmt"]').fill('50000000'); await p.locator('#calcIn input[data-k="goalAge"]').fill('50'); await p.waitForTimeout(200); let t=await g();
+  ok(/of your goal of ₹5 Cr/.test(t)&&await p.$$eval('#calcOut .sbar',x=>x.length)===2&&/extrapolation, not a prediction/.test(t)&&(t.match(/in today's money/g)||[]).length>=2&&await p.$$eval('#calcOut details.cy',x=>x.length)===13,'goal tab: progress bars, today\'s money, the honest note and one row per year',t.slice(0,300));
+  await p.locator('#calcIn input[data-k="goalAmt"]').fill('10000000000'); await p.waitForTimeout(200); t=await g();
+  const need=await p.evaluate(()=>goalCalc(CALC.v).need), sip=await p.evaluate(()=>CALC.v.sip);
+  ok(need>sip&&/To reach it by age 50 you could put in about/.test(t)&&/SIP needed a month/.test(t),'goal tab: a goal that is out of reach says what SIP would reach it',Math.round(need)+' vs '+sip+' | '+t.slice(0,260));
+  await p.locator('#calcIn input[data-k="goalAge"]').fill('30'); await p.waitForTimeout(200); ok(/must be above your age now/.test(await g()),'goal tab: an age below your age now is explained, not calculated');
+  await p.locator('#calcIn input[data-k="goalAge"]').fill('45'); await p.waitForTimeout(150);
+  await p.reload({waitUntil:'networkidle'}); await p.waitForTimeout(400); await (await p.$('#calcWrap')).scrollIntoViewIfNeeded(); await p.click('#calcSeg button[data-k="goal"]');
+  ok(await box('goalAmt')==='10000000000'&&await box('goalAge')==='45','goal tab: your goal is remembered in this browser',await box('goalAmt')+' '+await box('goalAge'));
+  await p.setViewportSize({width:320,height:900}); await p.waitForTimeout(250);
+  const fit=await p.evaluate(()=>({doc:document.documentElement.scrollWidth,iw:innerWidth,t:document.getElementById('calcOut').scrollWidth,c:document.getElementById('calcOut').clientWidth}));
+  ok(fit.doc<=fit.iw+1&&fit.t<=fit.c+1,'goal tab: fits a 320px phone',JSON.stringify(fit)); ok(!errs.length&&!/NaN|undefined|\[object/.test(await g()),'goal tab errs',errs[0]); await ctx.close();}
+ // Today overview: a card for each fund, your money since the start, what moved you (percentages only)
+ {const {p,ctx,errs}=await page({latest:j=>{j.generated_at='2026-10-14T09:50:00+05:30';j.phase='live';return j;}},[],'2026-10-14T04:30:00Z'); const o=await p.evaluate(()=>({vis:!document.getElementById('glanceWrap').hidden,cards:[...document.querySelectorAll('.fcard')].map(c=>({name:c.querySelector('h3').textContent,big:c.querySelector('.big').textContent,days:c.querySelectorAll('.fdays i').length})),
+    nFunds:LAST_BATCH.funds.length,share:[...document.querySelectorAll('.fcard small')].filter(s=>/of your money/.test(s.textContent)).map(s=>parseFloat(s.textContent)),svg:!!document.querySelector('#jChart svg'),title:document.getElementById('jTitle').textContent,
+    years:document.getElementById('jYears').innerText.split('\n'),bars:[...document.querySelectorAll('#mvBars .sb b')].map(b=>b.textContent),text:document.getElementById('glanceWrap').innerText,tot:document.getElementById('jText').classList.contains('tot')}));
+  ok(o.vis&&o.cards.length===o.nFunds&&o.cards.every(c=>/^[+−]\d+\.\d\d%$/.test(c.big)&&c.days>0&&c.days<=10),'overview: a card for each fund, with today\'s change and up to 10 days',JSON.stringify(o.cards));
+  ok(Math.abs(o.share.reduce((a,b)=>a+b,0)-100)<0.2,'overview: the funds\' shares of your money add up to 100%',JSON.stringify(o.share));
+  ok(o.svg&&/^Your money since \d{4}$/.test(o.title)&&o.years[0]===o.title.slice(-4)&&o.bars.length>=1&&o.bars.length<=8&&o.bars.every(b=>/^([+−]\d+\.\d\d%|0\.00%)$/.test(b)),'overview: the journey chart and what moved you',JSON.stringify([o.title,o.years,o.bars]));
+  ok(!/₹/.test(o.text)&&o.tot,'overview: percentages only, and the profit line hides with the totals in office view');
+  await (await p.$('#jChart')).scrollIntoViewIfNeeded(); const bb=await p.$eval('#jChart svg',e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height]}); const def=await p.$eval('#jText',e=>e.textContent);
+  await p.mouse.move(bb[0]+bb[2]*0.7,bb[1]+bb[3]/2); await p.waitForTimeout(150); const hov=await p.$eval('#jText',e=>e.textContent);
+  await p.mouse.move(5,5); await p.waitForTimeout(150);
+  ok(/\d{4}: profit [+−]\d+\.\d%$/.test(hov)&&await p.$eval('#jText',e=>e.textContent)===def,'overview: pointing at the chart shows the profit on that date, leaving restores the line',hov);
+  ok(!errs.length,'overview errs',errs[0]); await p.setViewportSize({width:320,height:900}); await p.waitForTimeout(250);
+  ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overview: fits a 320px phone'); await ctx.close();}
+ {const {p,ctx,errs}=await page({history:j=>'x',attribution:j=>({days:'x'}),portfolio_history:j=>({points:[{d:'2026-01-01',v:1,i:1}]})});
+  ok(!errs.length&&!/NaN|undefined|\[object/.test(await p.$eval('#glanceWrap',e=>e.innerText))&&await p.$eval('#glJourney',e=>e.hidden)&&await p.$eval('#glMoved',e=>e.hidden),'overview: odd history, attribution and money files never break it',errs[0]); await ctx.close();}
+ {const {p,ctx}=await page({latest:j=>{j.generated_at='2026-10-13T23:53:00+05:30';j.phase='final';return j;}},[],'2026-10-14T02:40:00Z');
+  ok((await p.$$eval('.fcard .big',x=>x.map(e=>e.textContent))).every(s=>s==='—'),'overview: before the first estimate of the day the cards show a dash, not yesterday\'s change'); await ctx.close();}
+ // fewer downloads: news and outlook once while the page starts; the version stamp from the copy just loaded, later checks ask "has it changed?"
+ {const ctx=await b.newContext({viewport:{width:1200,height:900}}); const p=await ctx.newPage(), seen=[];
+  p.on('request',r=>seen.push(r.url().split('?')[0].split('/').pop()));
+  await p.addInitScript(()=>{window.__f=[];const f=window.fetch;window.fetch=function(u,o){window.__f.push([String(u),(o||{}).cache||'']);return f.apply(this,arguments)}});
+  await p.clock.install({time:new Date('2026-10-12T08:30:00Z')});
+  await p.goto(process.env.BASE||'http://localhost:8000/index.html',{waitUntil:'networkidle'}); await p.waitForTimeout(600); await p.clock.fastForward(5000); await p.waitForTimeout(300);
+  ok(seen.filter(x=>x==='news.json').length===1&&seen.filter(x=>x==='outlook.json').length===1,'the news and the outlook are asked for once while the page starts',seen.filter(x=>/news|outlook/.test(x)).join());
+  const f=await p.evaluate(()=>window.__f.filter(x=>/\/(index\.html)?$/.test(x[0].split('?')[0])||/index\.html/.test(x[0])));
+  ok(f.length>=1&&f[0][1]==='force-cache'&&f.every(x=>!/[?&]v=/.test(x[0])),'the first version stamp comes from the copy just loaded, with no ?v= download',JSON.stringify(f));
+  await p.clock.fastForward(5*60000+2000); await p.waitForTimeout(500);
+  const f2=await p.evaluate(()=>window.__f.filter(x=>/index\.html/.test(x[0])).map(x=>x[1]));
+  ok(f2.includes('no-cache'),'later version checks ask the server whether the page changed',JSON.stringify(f2)); await ctx.close();}
  // statement bar copy
  {const {p,ctx}=await page({analytics:j=>j});ok(true,'noop');await ctx.close();}
  console.log(`${n-fail}/${n} passed`);await b.close();process.exit(fail?1:0);})();

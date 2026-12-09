@@ -573,6 +573,20 @@
   .kgrid,.acc,.hcards,.cardsrow{gap:10px;background:none}                 /* flat: separate filled tiles, no frame */
   .kgrid>*,.acc>*,.hcards>*,.cardsrow>*{border-radius:var(--r)}
   .gbar,.gbar i,.row .bw,.sb .bar,.sbar i,.cover .track,.cover .fill,.pick .sc,.pick .sc i{border-radius:4px}
+  /* the Today overview: a card for each fund, your money since the start, and what moved it on the last market day */
+  .fcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0 24px}
+  .fcard{background:var(--wash);border-radius:var(--r);padding:16px 18px;min-width:0}
+  .fcard h3{font-size:15px;font-weight:600;margin:0}.fcard small{display:block;font-size:12px;color:var(--grey)}
+  .fcard .big{font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1.25;margin-top:4px;font-variant-numeric:tabular-nums}
+  .fcard .big.pos{color:var(--green-deep)}.fcard .big.neg{color:var(--red)}
+  .fdays{display:flex;gap:4px;align-items:center;height:42px;margin:10px 0 4px}.fdays i{flex:1;min-height:3px;border-radius:2px;background:var(--green-deep)}.fdays i.dn{background:var(--red)}
+  .glance2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px 32px}
+  @media(max-width:860px){.glance2{grid-template-columns:minmax(0,1fr);gap:26px}}
+  #jChart{position:relative;margin-top:8px;cursor:crosshair;touch-action:pan-y}#jChart svg{display:block;width:100%;height:190px}
+  .jyears{position:relative;height:16px;font-size:11px;color:var(--grey-light);margin-top:4px}.jyears span{position:absolute;white-space:nowrap}
+  #mvBars .sb{grid-template-columns:minmax(70px,150px) 1fr 62px}#mvBars .sb .bar{height:12px}
+  #mvBars .sb .bar::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--grey-light)}
+  #mvBars .sb .bar i{left:50%;transform:scaleX(.5);transform-origin:left;border-radius:0}#mvBars .sb.dn .bar i{left:auto;right:50%;transform-origin:right}
   .mark{letter-spacing:-.03em}
   /* the same on every device: native light controls, no iPhone zoom when a box is tapped, no browser-default button chrome */
   :root{color-scheme:light}
@@ -676,6 +690,22 @@
     <div class="stat"><div class="k">Profit in %</div><div class="v pos" id="trp">—</div><div class="x" id="trx"></div></div>
   </div>
 
+  <section id="glanceWrap" hidden>
+    <h2>My funds <span>today's estimate, and the last days with a final price</span></h2>
+    <div class="fcards" id="fundCards"></div>
+    <div class="glance2">
+      <div id="glJourney" hidden>
+        <div class="trk" id="jTitle">Journey</div>
+        <p class="sub2 tot" id="jText" style="margin:6px 0 0"></p>
+        <div id="jChart"></div><div class="jyears" id="jYears"></div>
+      </div>
+      <div id="glMoved" hidden>
+        <div class="trk">What moved you</div>
+        <p class="sub2" id="mvNote" style="margin:6px 0 10px"></p>
+        <div class="sbars one" id="mvBars"></div>
+      </div>
+    </div>
+  </section>
   <section id="briefWrap" class="brief" hidden>
     <div class="bgreet" id="bGreet"></div>
     <div class="bsub" id="bSub"></div>
@@ -1324,6 +1354,7 @@ function render(funds, meta) {
       Math.min(100, f.coverage) + '%"></div></div><em>' + Math.round(f.coverage) + '%</em></div></td></tr>';
   }).join("");
 
+  safe(() => renderGlance(funds, value, waiting), "glanceWrap");
   const all = funds.flatMap(f => f.contributors)
     .sort((a, b) => Math.abs(b.contribution) - Math.abs(a.contribution)).slice(0, 10);
 
@@ -1792,7 +1823,9 @@ function renderTicker() {                                                       
   INDEX_TICKER.render((Array.isArray(COMMS) ? COMMS : []).map(lv).concat(gt ? [gt] : [], (Array.isArray(MARKET) ? MARKET : []).map(lv), btc ? [btc] : []).filter(ok));
 }
 
+let NEWS_AT = 0, OUTLOOK_AT = 0;                   // the page asks for these twice while it starts: the second ask is skipped
 async function loadNews() {
+  if (Date.now() - NEWS_AT < 20000) return; NEWS_AT = Date.now();
   NEWS = await fetch("data/news.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => NEWS);
   renderWhy(); renderHeaderChips();
 }
@@ -1943,6 +1976,7 @@ function renderOutlook() {
     '<div class="orow"><span class="ok">Past results</span><span>' + recTxt + callRec + early + gRec + "</span></div>" + detail + "</details>";
 }
 async function loadOutlook() {
+  if (Date.now() - OUTLOOK_AT < 20000) return; OUTLOOK_AT = Date.now();
   [OUTLOOK, GIFT] = await Promise.all([fetch("data/outlook.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => OUTLOOK), loadJson("data/gift.json?t=" + Date.now(), isObj, GIFT)]);
   renderOutlook(); renderHeaderChips(); renderTicker();
 }
@@ -3209,6 +3243,51 @@ function drawMoneyChart(pts) {
 }
 window.addEventListener("resize", () => { if (!$("moneyWrap").hidden) safe(() => drawMoneyChart(MONEY.pts || histPoints()), "moneyWrap"); });
 
+// ---- Today overview: a card for each fund, your money since the start, and what moved it on the last market day. Percentages only, no rupee amounts.
+function renderGlance(funds, value, waiting) {
+  const wrap = $("glanceWrap"), list = (Array.isArray(funds) ? funds : []).filter(f => f && typeof f.name === "string" && num(f.navMove) && num(f.value));
+  if (!list.length) { wrap.hidden = true; return; }
+  wrap.hidden = false;
+  $("fundCards").innerHTML = list.map(f => {
+    const days = (Array.isArray(HIST) ? HIST : []).filter(h => h && h.fund_id === f.id && typeof h.date === "string" && num(h.actual_pct)).sort((a, b) => a.date.localeCompare(b.date)).slice(-10);
+    const top = Math.max(0.5, ...days.map(h => Math.abs(h.actual_pct)));
+    return '<div class="fcard"><h3>' + esc(shortName(f.name)) + "</h3>" + (value > 0 ? "<small>" + (f.value / value * 100).toFixed(1) + "% of your money</small>" : "") +
+      '<div class="big' + (waiting ? "" : f.navMove >= 0 ? " pos" : " neg") + '">' + (waiting ? "—" : pc(f.navMove)) + "</div>" +
+      (days.length ? '<div class="fdays" role="img" aria-label="The last ' + days.length + ' days with a final price">' + days.map(h => '<i class="' + (h.actual_pct < 0 ? "dn" : "") + '" style="height:' + (Math.abs(h.actual_pct) / top * 100).toFixed(0) + '%" title="' + esc(dmon(h.date) + ": " + pc(h.actual_pct)) + '"></i>').join("") + "</div><small>The last " + days.length + " days with a final price</small>" : "") + "</div>";
+  }).join("");
+
+  // your money since the start: the line is what it is worth, the grey line what you put in; point at it to see the profit on any date
+  const all = histPoints(), box = $("glJourney"); box.hidden = all.length < 2;
+  if (all.length >= 2) {
+    const step = Math.ceil(all.length / 180), pts = all.filter((p, k) => k % step === 0 || k === all.length - 1), W = 600, H = 190;
+    const ms = d => Date.parse(d + "T00:00:00Z"), t0 = ms(pts[0].d), t1 = ms(pts[pts.length - 1].d), top = Math.max(...pts.map(p => Math.max(p.v, p.i))) * 1.05 || 1;
+    const X = d => (ms(d) - t0) / ((t1 - t0) || 1) * W, Y = v => H - 4 - v / top * (H - 12), line = c => pts.map((p, k) => (k ? "L" : "M") + X(p.d).toFixed(1) + " " + Y(p[c]).toFixed(1)).join("");
+    const def = "The green line is what your money is worth. The grey line is what you put in. Point at the chart to see the profit on a date.", dt = d => new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+    $("jTitle").textContent = "Your money since " + pts[0].d.slice(0, 4); $("jText").textContent = def;
+    $("jChart").innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" role="img" aria-label="What your money is worth and what you put in, since ' + pts[0].d.slice(0, 4) + '">' +
+      '<defs><linearGradient id="jg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--green)" stop-opacity=".3"/><stop offset="1" style="stop-color:var(--green)" stop-opacity="0"/></linearGradient></defs>' +
+      '<path d="' + line("v") + "L" + W + " " + H + "L0 " + H + 'Z" fill="url(#jg)"/><path d="' + line("i") + '" fill="none" style="stroke:var(--grey-light)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>' +
+      '<path d="' + line("v") + '" fill="none" style="stroke:var(--green-deep)" stroke-width="2.4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><line id="jGuide" y1="0" y2="' + H + '" style="stroke:var(--grey)" vector-effect="non-scaling-stroke" visibility="hidden"/></svg>';
+    const svg = $("jChart").firstChild, guide = $("jGuide");
+    svg.addEventListener("pointermove", e => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W; let b = 0; pts.forEach((p, k) => { if (Math.abs(X(p.d) - x) < Math.abs(X(pts[b].d) - x)) b = k; });
+      const p = pts[b]; guide.setAttribute("x1", X(p.d)); guide.setAttribute("x2", X(p.d)); guide.setAttribute("visibility", "visible"); $("jText").textContent = dt(p.d) + ": profit " + pc((p.v / p.i - 1) * 100, 1); });
+    svg.addEventListener("pointerleave", () => { guide.setAttribute("visibility", "hidden"); $("jText").textContent = def; });
+    const yrs = [...new Set(pts.map(p => p.d.slice(0, 4)))], every = Math.max(1, Math.ceil(yrs.length / Math.max(2, Math.floor(($("jChart").clientWidth || 300) / 52))));
+    $("jYears").innerHTML = yrs.filter((y, k) => k % every === 0).map(y => '<span style="left:min(' + Math.max(0, (ms(y + "-01-01") - t0) / ((t1 - t0) || 1) * 100).toFixed(2) + "%, calc(100% - 30px));" + '">' + y + "</span>").join("");
+  }
+
+  // what moved your money on the last market day, by type of business, as a share of your whole money (from share prices: an estimate)
+  const day = ATTR && Array.isArray(ATTR.days) ? ATTR.days[ATTR.days.length - 1] : null, T = day && isObj(day.portfolio) ? day.portfolio : null;
+  let secs = T && num(T.value) && T.value > 0 && Array.isArray(T.sectors) ? T.sectors.filter(x => isObj(x) && typeof x.sector === "string" && num(x.impact)).map(x => ({ n: x.sector, p: x.impact / T.value * 100 })).sort((a, b) => b.p - a.p) : [];
+  if (secs.length > 8) secs = secs.slice(0, 4).concat(secs.slice(-4));
+  $("glMoved").hidden = !secs.length;
+  if (secs.length) {
+    const mx = Math.max(...secs.map(s => Math.abs(s.p))) || 1;
+    $("mvNote").textContent = "Each type of business, as its effect on all your money, on " + dmon(day.date) + ". From share prices, so it is an estimate.";
+    $("mvBars").innerHTML = secs.map(s => '<div class="sb ' + (s.p >= 0 ? "up" : "dn") + '"><span>' + esc(s.n) + '</span><span class="bar"><i style="width:' + Math.max(2, Math.round(Math.abs(s.p) / mx * 100)) + '%"></i></span><b>' + (Math.abs(s.p) < 0.005 ? "0.00%" : pc(s.p)) + "</b></div>").join("");
+  }
+}
+
 // ---- 2. Estimate vs actual NAV
 function renderScore() {
   const wrap = $("scoreWrap"), cfgFunds = (CFG && CFG.funds) || [];
@@ -3437,7 +3516,8 @@ function renderSectors() {
 const CALC = { tab: "sip", v: null, touched: {} }, CALC_AUTO = ["start", "sip", "corpus", "wd", "npsBal", "infAmt", "bkCorpus"];
 const CALC_TABS = { sip: ["SIP", "Invest every month, added to the money you already have."], swp: ["SWP", "Take out some money every month. The rest stays invested."], epf: ["EPF", "How big your provident fund could be when you retire."], nps: ["NPS", "How big your NPS (pension account) could be when you retire, and the monthly pension it could give."],
   infl: ["Inflation", "How prices rise: what things cost later, and what money later is worth today."],
-  bucket: ["3 buckets", "Split your money into 3 buckets: safe, steady and growing. Take money from the first bucket and fill it again once a year."] };
+  bucket: ["3 buckets", "Split your money into 3 buckets: safe, steady and growing. Take money from the first bucket and fill it again once a year."],
+  goal: ["Goal", "How close you are to a money goal, and the monthly SIP that could take you there."] };
 const CALC_INF = ["inf", "Price rise a year (inflation)", "%", "a guess; the RBI wants 4%"];
 const CALC_F = {
   sip: [["start", "Money you start with", "₹", "your funds today"], ["sip", "Monthly SIP", "₹", "your SIPs today"], ["stepPct", "Raise SIP every year by", "%", "0 = no raise"], ["stepAmt", "Or raise it by an amount", "₹", "added to the monthly SIP each year"], ["ret", "Expected growth a year", "%"], ["yrs", "Years", "yr"], CALC_INF],
@@ -3449,8 +3529,15 @@ const CALC_F = {
   infl: [["infAmt", "Amount", "₹", "your planned monthly spending, from settings"], ["infYrs", "Years from now", "yr", "until you are 60"], CALC_INF],
   bucket: [["bkCorpus", "Total money", "₹", "your number, from settings"], ["bkWd", "Money taken out a month", "₹", "in the first year"], ["bkRise", "Take more every year by", "%", "to match rising prices"],
     ["bk1Yrs", "Bucket 1 holds", "yr", "years of spending"], ["bk1Ret", "Bucket 1 growth a year", "%", "liquid or arbitrage funds"], ["bk2Yrs", "Bucket 2 holds", "yr", "the years after that"],
-    ["bk2Ret", "Bucket 2 growth a year", "%", "short-term debt or conservative hybrid funds"], ["bk3Ret", "Bucket 3 growth a year", "%", "share (equity) funds"], CALC_INF]
+    ["bk2Ret", "Bucket 2 growth a year", "%", "short-term debt or conservative hybrid funds"], ["bk3Ret", "Bucket 3 growth a year", "%", "share (equity) funds"], CALC_INF],
+  goal: [["goalAmt", "Your goal", "₹", "type the amount you want, in the money of that year"], ["npsAge", "Your age now", "yr"], ["goalAge", "Reach it by age", "yr"], ["start", "Money you have now", "₹", "your funds today"], ["sip", "Monthly SIP", "₹", "your SIPs today"],
+    ["stepPct", "Raise SIP every year by", "%", "0 = no raise"], ["stepAmt", "Or raise it by an amount", "₹", "added to the monthly SIP each year"], ["ret", "Expected growth a year", "%"], CALC_INF]
 };
+// Your goal and the age you want it by are remembered in this browser only (nothing is guessed: until you type them, the tab asks).
+function loadGoal() {
+  try { const g = JSON.parse(localStorage.getItem("mfp_goal") || "{}"); return { goalAmt: num(g.goalAmt) && g.goalAmt > 0 ? g.goalAmt : 0, goalAge: num(g.goalAge) && g.goalAge > 0 ? g.goalAge : 0 }; } catch (e) { return { goalAmt: 0, goalAge: 0 }; }
+}
+function saveGoal(v) { try { localStorage.setItem("mfp_goal", JSON.stringify({ goalAmt: v.goalAmt, goalAge: v.goalAge })); } catch (e) { /* not remembered */ } }
 function calcDefaults(value) {
   const nps = (CFG.profile || {}).nps || {}, born = /^(\d{4})-(\d{2})$/.exec(nps.born || ""), now = new Date();
   const age = born ? Math.floor(((now.getFullYear() - born[1]) * 12 + now.getMonth() + 1 - born[2]) / 12) : 30;
@@ -3461,7 +3548,7 @@ function calcDefaults(value) {
     npsEq: nps.equity_pct ?? 75, npsEqRet: ((CFG.projection || {}).scenarios_pct || [12])[0], npsCRet: 8, npsAnn: 20, npsAnnRate: 6,
     infAmt: Math.round(nps.monthly_withdrawal || 100000), infYrs: Math.max(1, 60 - age),
     bkCorpus: Math.round((CFG.profile || {}).bucket_corpus || value), bkWd: Math.round(nps.monthly_withdrawal || 100000), bkRise: 6, bk1Yrs: 2, bk1Ret: 7, bk2Yrs: 5, bk2Ret: 8, bk3Ret: ((CFG.projection || {}).scenarios_pct || [12])[0],
-    npsEpf: 0, npsWd: Math.round(nps.monthly_withdrawal || 100000), npsWdRise: 6, npsSwpRet: ((CFG.projection || {}).scenarios_pct || [12])[0] };
+    npsEpf: 0, npsWd: Math.round(nps.monthly_withdrawal || 100000), npsWdRise: 6, npsSwpRet: ((CFG.projection || {}).scenarios_pct || [12])[0], ...loadGoal() };
 }
 const deflate = (x, inf, yrs) => x / Math.pow(1 + inf / 100, yrs);
 // Step-up: once a year the monthly amount goes up by pct %, then by amt rupees (use either; 0 and 0 keep it flat).
@@ -3554,6 +3641,16 @@ function bucketMax(v) {
   for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; if (bucketCalc({ ...v, bkWd: mid }).empty) hi = mid; else lo = mid; }
   return Math.floor(lo / 1000) * 1000;
 }
+// Goal: how far you are, what your SIP reaches by the age you pick, and the least monthly SIP that reaches the goal by then (same monthly model as the SIP tab).
+function goalCalc(v) {
+  const n = v.goalAge - v.npsAge;
+  if (!(v.goalAmt > 0) || !(n > 0)) return null;
+  const at = sip => sipCalc({ ...v, sip, yrs: n }), r = at(v.sip);
+  let need = 0;
+  if (at(0).total < v.goalAmt) { let lo = 0, hi = v.goalAmt; for (let k = 0; k < 60; k++) { const mid = (lo + hi) / 2; if (at(mid).total >= v.goalAmt) hi = mid; else lo = mid; } need = hi; }
+  const m = sipCalc({ ...v, yrs: 60 }).months.findIndex(x => x[1] >= v.goalAmt);
+  return { n, r, need, atMonth: m < 0 ? 0 : m + 1, share: v.start / v.goalAmt, goalReal: deflate(v.goalAmt, v.inf, n) };
+}
 function renderCalc(value) {
   const wrap = $("calcWrap"); wrap.hidden = false;
   const fresh = calcDefaults(num(value) && value > 0 ? value : 0);
@@ -3567,10 +3664,11 @@ function drawCalc() {
   $("calcWhat").textContent = CALC_TABS[CALC.tab][1];
   if (!CALC.touched.npsEpf) CALC.v.npsEpf = Math.round(epfCalc(CALC.v).bal);   // follows the EPF tab until you type over it
   const masked = k => HIDE && CALC_AUTO.includes(k) && !CALC.touched[k];   // with amounts hidden, your portfolio's figures stay out of the boxes
+  const hint = k => masked(k) ? "••••" : k === "goalAmt" ? "e.g. 50000000" : k === "goalAge" ? "e.g. 50" : "";
   $("calcIn").innerHTML = CALC_F[CALC.tab].map(([k, label, u]) => '<label class="cf"><span>' + label + '</span><span class="cfi">' + (u === "₹" ? "<i>₹</i>" : "") +
-    '<input type="number" min="0" step="any" inputmode="decimal" data-k="' + k + '" data-max="' + (u === "₹" ? 1e12 : 100) + '" value="' + (masked(k) ? "" : CALC.v[k]) + '"' + (masked(k) ? ' placeholder="••••"' : "") + ">" +
+    '<input type="number" min="0" step="any" inputmode="decimal" data-k="' + k + '" data-max="' + (u === "₹" ? 1e12 : 100) + '" value="' + (masked(k) || (k.startsWith("goal") && !CALC.v[k]) ? "" : CALC.v[k]) + '"' + (hint(k) ? ' placeholder="' + hint(k) + '"' : "") + ">" +
     (u !== "₹" ? "<i>" + u + "</i>" : "") + '</span><small id="cfh-' + k + '"></small></label>').join("");
-  $("calcIn").querySelectorAll("input").forEach(e => e.oninput = () => { const x = parseFloat(e.value); if (x >= 0 && x <= +e.dataset.max) CALC.v[e.dataset.k] = x; CALC.touched[e.dataset.k] = true; calcResult(); });   // blank, negative or absurd: keep the last good number
+  $("calcIn").querySelectorAll("input").forEach(e => e.oninput = () => { const x = parseFloat(e.value); if (x >= 0 && x <= +e.dataset.max) CALC.v[e.dataset.k] = x; CALC.touched[e.dataset.k] = true; if (e.dataset.k.startsWith("goal")) saveGoal(CALC.v); calcResult(); });   // blank, negative or absurd: keep the last good number
   calcResult();
 }
 // Year by year, each year opening to its months. cols: [heading, "sum" for money that flows in the period | "last" for a balance at its end].
@@ -3595,7 +3693,7 @@ function calcResult() {
   const bar = parts => { parts = parts.filter(p => p[1] > 0); const t = parts.reduce((s, p) => s + p[1], 0) || 1;
     return '<div class="sbar" style="margin-top:14px" role="img" aria-label="' + parts.map(p => p[0]).join(", ") + '">' + parts.map(p => '<i style="width:' + (p[1] / t * 100).toFixed(2) + "%;background:" + p[2] + '"></i>').join("") +
       '</div><div class="slegend">' + parts.map(p => '<span><i style="background:' + p[2] + '"></i>' + p[0] + " <b>" + cl(p[1]) + "</b></span>").join("") + "</div>"; };
-  CALC_F[CALC.tab].forEach(([k, , u, src]) => { const h = $("cfh-" + k); if (h) h.textContent = u === "₹" ? cl(v[k]) + (src && !CALC.touched[k] ? " · " + src : "") : (src || ""); });
+  CALC_F[CALC.tab].forEach(([k, , u, src]) => { const h = $("cfh-" + k); if (h) h.textContent = u === "₹" ? (k === "goalAmt" && !v[k] ? src : cl(v[k]) + (src && !CALC.touched[k] ? " · " + src : "")) : (src || ""); });
   let html;
   if (CALC.tab === "sip") {
     const r = sipCalc(v);
@@ -3616,6 +3714,25 @@ function calcResult() {
       bar([["Taken out", r.out, "#a7aaad"], ["Left at the end", r.final, "#86bc25"]]) +
       '<p class="sub2" style="margin-top:12px">Each month you take the money first, then the rest grows by a monthly rate that equals your yearly growth. Groww divides the yearly rate by 12, so its result is a bit higher. '+ (v.wdRise ? "The amount you take goes up " + v.wdRise + "% once a year. " : "The amount you take stays the same every year. ") + 'Tax on the money you take out is not counted.</p>' +
       calcSchedule(r.months, [["Taken out", "sum"], ["Growth", "sum"], ["Left", "last"]]);
+  } else if (CALC.tab === "goal") {
+    const g = goalCalc(v), ym = m => m >= 12 ? yr(Math.floor(m / 12)) + (m % 12 ? " " + (m % 12) + " month" + (m % 12 === 1 ? "" : "s") : "") : m + " month" + (m === 1 ? "" : "s");
+    if (!g) html = '<p class="note">Type your goal and the age you want to reach it by. Your goal is the amount you want in the money of that year, and that age must be above your age now.</p>';
+    else {
+      const r = g.r, goal = v.goalAmt, hit = r.total >= goal, done = v.start >= goal, pct = Math.min(100, g.share * 100), ageHit = Math.floor(v.npsAge + g.atMonth / 12);
+      const l1 = done ? "You already have <b>" + cl(v.start) + "</b>, which is your goal of <b>" + cl(goal) + "</b>." : "You have <b>" + cl(v.start) + "</b> today. That is <b>" + pct.toFixed(1) + "%</b> of your goal of <b>" + cl(goal) + "</b>.";
+      const l2 = done ? "" : hit ? " With your SIP you could reach it at about age <b>" + ageHit + "</b> (in " + ym(g.atMonth) + "), by age " + v.goalAge + "."
+        : g.atMonth ? " With your SIP you could reach it at about age <b>" + ageHit + "</b>, which is later than age " + v.goalAge + "." : " With your SIP you do not reach it within 60 years.";
+      const l3 = done ? "" : g.need <= 0 ? " Your money alone could reach it by age " + v.goalAge + ", with no SIP."
+        : g.need <= v.sip ? " Your SIP of " + cl(v.sip) + " a month is already enough: about <b>" + cl(g.need) + " a month</b> is the least you need."
+        : " To reach it by age " + v.goalAge + " you could put in about <b>" + cl(g.need) + " a month</b>. Now you put in " + cl(v.sip) + ".";
+      html = '<p class="scoreline" style="margin-top:0">' + l1 + l2 + l3 + "</p>" +
+        '<div class="kgrid">' + tile("You have today", cl(v.start), pct.toFixed(1) + "% of your goal") + tile("Your goal", cl(goal), "worth " + cl(g.goalReal) + " in today's money") +
+          tile("At your SIP, by age " + v.goalAge, cl(r.total), "worth " + cl(r.real) + " in today's money") + tile("SIP needed a month", cl(g.need), g.need <= 0 ? "your money alone is enough" : "to reach the goal by age " + v.goalAge) + "</div>" +
+        '<p class="sub2" style="margin:14px 0 0">Today</p>' + bar([["You have", Math.min(v.start, goal), "#86bc25"], ["Still to go", Math.max(0, goal - v.start), "#d3d5d7"]]) +
+        '<p class="sub2" style="margin:10px 0 0">At your SIP, by age ' + v.goalAge + "</p>" + bar(hit ? [["Your goal", goal, "#86bc25"], ["More than the goal", r.total - goal, "#5f8a15"]] : [["You could have", r.total, "#86bc25"], ["Still missing", goal - r.total, "#d3d5d7"]]) +
+        '<p class="sub2" style="margin-top:12px">' + stepNote(v.stepPct, v.stepAmt, r.lastSip, "SIP") + "This uses one steady growth of " + v.ret + "% a year, so it is an extrapolation, not a prediction. Real markets go up and down, and you may reach the goal earlier or later. \"Today's money\" counts prices rising " + v.inf + "% a year. Each SIP goes in at the start of the month, as in the SIP tab.</p>" +
+        calcSchedule(r.months, [["Put in", "last"], ["Value", "last"], ["In today's money", "last"]], v.npsAge);
+    }
   } else if (CALC.tab === "infl") {
     const r = inflCalc(v), y0 = new Date().getFullYear(), then = y0 + r.n, age = v.npsAge;
     html = !(r.n > 0) ? '<p class="note">Enter at least 1 year.</p>'
@@ -3959,8 +4076,9 @@ function bitcoinTick() {
 // ---- "a newer version of this page exists": a tab left open for days keeps running the code it loaded with (an old tape, old
 // bugs). Every 5 minutes, and whenever the tab comes back into view, compare the published page with the one running.
 let PAGE_SIG = null;
-async function pageSig() {
-  const r = await fetch(location.href.split("#")[0].split("?")[0] + "?v=" + Date.now(), { cache: "no-store" });
+// The first stamp is read from the copy the browser has just downloaded (free). Later checks ask the server "has it changed?": a short "no" while the page is the same.
+async function pageSig(first) {
+  const r = await fetch(location.href.split("#")[0].split("?")[0], { cache: first ? "force-cache" : "no-cache" });
   if (!r.ok) throw new Error("HTTP " + r.status);
   const t = await r.text(); let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
   return t.length + ":" + h;
@@ -3976,7 +4094,7 @@ function showNewVersion() {
   document.body.appendChild(d); $("newVerBtn").onclick = () => location.reload();
 }
 function startVersionWatch() {
-  pageSig().then(s => { PAGE_SIG = s; }).catch(() => {});
+  pageSig(true).then(s => { PAGE_SIG = s; }).catch(() => {});
   setInterval(checkNewVersion, 5 * 60000);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkNewVersion(); });
 }

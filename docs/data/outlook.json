@@ -1,50 +1,69 @@
 {
-  "generated_at": "2026-12-10T09:15:40.619735+05:30",
-  "base_close_date": "2026-12-09",
-  "base_close": 25963.35,
-  "sigma_pct": 0.86,
+  "generated_at": "2026-12-10T15:55:58.769089+05:30",
+  "base_close_date": "2026-12-10",
+  "base_close": 25719.45,
+  "sigma_pct": 0.91,
   "nifty": {
     "typical": [
-      25779.6,
-      26164.2
+      25516.8,
+      25920.8
     ],
     "wide": [
-      25630.9,
-      26368.8
+      25363.1,
+      26134.8
     ],
     "typical_pct": [
-      -0.71,
-      0.77
+      -0.79,
+      0.78
     ],
     "wide_pct": [
-      -1.28,
-      1.56
+      -1.39,
+      1.61
     ],
-    "centre_pct": 0.03
+    "centre_pct": 0.0,
+    "gift_adjusted": {
+      "gap_pct": 0.36,
+      "last": 25811.0,
+      "quote_time": "10-Dec-2026 15:49:08",
+      "centre_pct": 0.33,
+      "typical": [
+        25638.0,
+        25971.9
+      ],
+      "wide": [
+        25510.9,
+        26148.9
+      ],
+      "typical_pct": [
+        -0.32,
+        0.98
+      ],
+      "wide_pct": [
+        -0.81,
+        1.67
+      ],
+      "validated": false,
+      "assumptions": "gap passes through x0.94; intraday vol 0.81x; GIFT-to-open noise 0.15%"
+    }
   },
   "portfolio": {
     "value": 11578040,
     "sigma_pct": 0.74,
-    "typical_rupees": 62776,
-    "wide_rupees": 120458
+    "typical_rupees": 66847,
+    "wide_rupees": 127693
   },
   "lean": {
-    "status": "ok",
-    "label": "no clear lean",
-    "p_up": 52.7,
-    "mu_pct": 0.03,
-    "sp_date": "2026-12-09",
-    "sp_move_pct": 0.01,
-    "us_sessions": 1
+    "status": "pending",
+    "reason": "The US market hasn't closed since the last Nifty close yet; this updates around 07:15 IST."
   },
   "call": {
     "colour": "green",
-    "p_up": 52.7,
-    "p_call": 52.7,
-    "basis": "us",
-    "tier": "weak",
-    "hit_pct": 55.7,
-    "why": "the US market (S&P 500) moved +0.01% last night",
+    "p_up": 63.8,
+    "p_call": 63.8,
+    "basis": "gift",
+    "tier": "good",
+    "hit_pct": 72.0,
+    "why": "GIFT Nifty is +0.36% from the Nifty's last close",
     "provisional": true,
     "note": "This may change. It becomes final when GIFT Nifty's early price comes in (about 08:45 IST)."
   },
@@ -52,8 +71,8 @@
     "volatility": "GJR-GARCH(1,1) with Student-t errors",
     "signal": "S&P 500 last US session (ridge for the centre, logistic for P(up))",
     "band_errors_from": "model's own out-of-sample errors, last 5 years",
-    "fitted_sessions": 4644,
-    "ewma_sigma_pct": 1.01
+    "fitted_sessions": 4645,
+    "ewma_sigma_pct": 1.0
   },
   "backtest": {
     "generated_at": "2026-12-03T07:39:35.292331+05:30",
@@ -213,8 +232,8 @@
     "n": 2932
   },
   "record": {
-    "sessions": 40,
-    "range_70_pct": 58.0,
+    "sessions": 41,
+    "range_70_pct": 56.0,
     "range_95_pct": 85.0,
     "calls": 24,
     "lean_hit_pct": 46.0,
@@ -223,16 +242,16 @@
       "range_1s_pct": 20.0
     },
     "calls_all": {
-      "sessions": 40,
-      "hit_pct": 62.0,
+      "sessions": 41,
+      "hit_pct": 63.0,
       "gift": {
-        "sessions": 40,
-        "hit_pct": 62.0
+        "sessions": 41,
+        "hit_pct": 63.0
       }
     },
     "gift": {
-      "sessions": 40,
-      "range_70_pct": 50.0
+      "sessions": 41,
+      "range_70_pct": 49.0
     }
   }
 }

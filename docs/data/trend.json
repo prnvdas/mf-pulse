@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-11T23:31:32.147047+05:30",
-  "as_of": "2026-12-11",
+  "generated_at": "2026-12-12T00:12:30.034846+05:30",
+  "as_of": "2026-12-10",
   "index": "Nifty 50",
-  "level": 25921.8,
+  "level": 25719.45,
   "score": 5,
   "of": 9,
   "regime": {
@@ -10,14 +10,14 @@
     "label": "Uptrend"
   },
   "stretched": false,
-  "drawdown_pct": -1.5,
-  "rsi": 62.0,
+  "drawdown_pct": -2.3,
+  "rsi": 60.0,
   "signals": [
     {
       "k": "above200",
       "label": "Price above its 200-day average",
       "state": "bull",
-      "value": "+8.0%"
+      "value": "+7.1%"
     },
     {
       "k": "cross",
@@ -29,25 +29,25 @@
       "k": "rising200",
       "label": "200-day average going up",
       "state": "bull",
-      "value": "+0.1% in a month"
+      "value": "+0.0% in a month"
     },
     {
       "k": "mom12",
       "label": "Higher than one year ago",
       "state": "bear",
-      "value": "-0.4%"
+      "value": "-1.7%"
     },
     {
       "k": "mom3",
       "label": "Higher than 3 months ago",
       "state": "bull",
-      "value": "+9.7%"
+      "value": "+8.2%"
     },
     {
       "k": "rsi",
       "label": "Recent buying strength (RSI) above 50",
       "state": "bull",
-      "value": "62"
+      "value": "60"
     },
     {
       "k": "macd",
@@ -59,7 +59,7 @@
       "k": "high",
       "label": "Within 10% of the highest price in 1 year",
       "state": "bull",
-      "value": "-1.5%"
+      "value": "-2.3%"
     },
     {
       "k": "n500",
@@ -69,7 +69,7 @@
     }
   ],
   "levels": {
-    "ma200": 24008,
+    "ma200": 24007,
     "high52": 26329,
     "bear_line": 21063
   },
@@ -84,7 +84,7 @@
         "start": "2020-03-23",
         "end": "2026-01-02",
         "gain_pct": 246,
-        "now_pct": 241,
+        "now_pct": 238,
         "ongoing": true
       }
     },
@@ -103,22 +103,22 @@
   },
   "year": {
     "since": "2007-09-17",
-    "days": 4467,
+    "days": 4466,
     "years": 17.7,
     "up_pct": 77,
-    "p10": -9.6,
+    "p10": -9.7,
     "p50": 10.0,
     "p90": 34.0,
     "worst": -57.0,
     "best": 104.4,
-    "level_p10": 23421,
-    "level_p50": 28516,
-    "level_p90": 34740
+    "level_p10": 23237,
+    "level_p50": 28295,
+    "level_p90": 34469
   },
   "edge": {
     "since": "2008-09-22",
     "up": {
-      "days": 2714,
+      "days": 2713,
       "median": 8.7,
       "up_pct": 76
     },
@@ -136,7 +136,7 @@
   "pace": {
     "years": 3,
     "annual_pct": 2.9,
-    "level_12m": 26668
+    "level_12m": 26464
   },
   "earnings": {
     "as_of": "2026-11-30",
@@ -225,7 +225,7 @@
   "signposts": [
     {
       "text": "Price goes back above its 200-day average",
-      "level": 24008,
+      "level": 24007,
       "done": true
     },
     {
@@ -235,7 +235,7 @@
     },
     {
       "text": "Higher than one year ago",
-      "level": 26032,
+      "level": 26176,
       "done": false
     },
     {
@@ -871,7 +871,11 @@
     ],
     [
       "2026-12-11",
-      25922
+      25719
+    ],
+    [
+      "2026-12-10",
+      25719
     ]
   ]
 }

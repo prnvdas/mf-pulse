@@ -8,7 +8,7 @@
   "chips": [
     {
       "label": "Market mood",
-      "value": "71 \u00b7 extreme greed",
+      "value": "59 \u00b7 greed",
       "effect": "-"
     },
     {
@@ -28,28 +28,28 @@
     },
     {
       "label": "Direction",
-      "value": "4.9% above average",
+      "value": "4.2% above average",
       "effect": "+"
     }
   ],
-  "generated_at": "2026-12-11T07:16:17.730775+05:30",
-  "mood_as_of": "2026-12-10",
+  "generated_at": "2026-12-11T09:15:59.451411+05:30",
+  "mood_as_of": "2026-12-11",
   "stance": "Do not sell. Keep your SIPs going",
   "stance_key": "hold",
   "headline": "You do not need to do anything today. Keep your SIPs going and do not sell.",
   "score": {
-    "mood": -1.5,
+    "mood": -0.5,
     "valuation": 0.3,
     "trend": 0.3,
-    "total": -0.9
+    "total": 0.1
   },
   "reasons": [
     {
       "key": "mood",
       "title": "Market mood",
-      "value": "71 \u00b7 Extreme greed",
+      "value": "59 \u00b7 Greed",
       "effect": "-",
-      "text": "The Market Mood Index (Tickertape Market Mood Index) is 71 out of 100: extreme greed. One month ago it was 80. One year ago it was 65. People are often most scared when prices are low, and most confident when prices are high. So fear is usually a better time to invest, and greed is a time to be careful. This often happens, but not always."
+      "text": "The Market Mood Index (Tickertape Market Mood Index) is 59 out of 100: greed. One month ago it was 78. One year ago it was 63. People are often most scared when prices are low, and most confident when prices are high. So fear is usually a better time to invest, and greed is a time to be careful. This often happens, but not always."
     },
     {
       "key": "val_axis-small-cap",
@@ -75,9 +75,16 @@
     {
       "key": "trend",
       "title": "Direction",
-      "value": "Nifty +4.9% vs its long average",
+      "value": "Nifty +4.2% vs its long average",
       "effect": "+",
-      "text": "The Nifty (25,719) is 4.9% above its long-term average (24,527) and 1.2% above its short-term average."
+      "text": "The Nifty (25,590) is 4.2% above its long-term average (24,559) and 0.6% above its short-term average."
+    },
+    {
+      "key": "flows",
+      "title": "Who is buying and selling",
+      "value": "foreign investors bought \u20b94,986 crore \u00b7 big Indian investors bought \u20b93,944 crore",
+      "effect": "=",
+      "text": "On the last market day, foreign investors bought \u20b94,986 crore and big Indian investors bought \u20b93,944 crore. When foreign investors sell a lot, prices often feel pressure, and Indian investors may buy those shares. This helps explain the mood. It does not tell you what happens next."
     },
     {
       "key": "you",
@@ -89,7 +96,7 @@
     {
       "key": "tomorrow",
       "title": "Next market day",
-      "value": "RED \u00b7 59% chance",
+      "value": "RED \u00b7 72% chance",
       "effect": "=",
       "text": "The guess for the next market day is only a chance, not much better than a coin toss. It may help a person who trades daily. It does not matter if you invest for many years. Do not buy or sell because of it."
     }
@@ -152,7 +159,7 @@
   "watch": [
     "If the Market Mood goes above 70 (extreme greed) and small companies look costly compared with their past, stop adding big amounts and think about taking some profit.",
     "If it stays below 30, nothing changes: keep investing a little at a time. After a time of fear, prices usually take months, not days, to come back.",
-    "If the Nifty closes above its long-term average (24,527) again, the direction has changed: invest any remaining parts."
+    "If the Nifty closes above its long-term average (24,559) again, the direction has changed: invest any remaining parts."
   ],
   "evidence": "How much can you trust this? We looked at the Nifty 50 since 2012. After months when it looked cheap, it usually gave 11.8% a year over the next 3 years. After months when it looked costly, it gave 15.7%. So cheap or costly did not tell much about the usual return. But it did tell about bad cases: the worst next year after cheap months was -8%, and after costly months -26%. So use these signs to be patient and to invest new money slowly. They do not predict the future.",
   "disclaimer": "This is general information from public market data. It is not personal advice and not from a SEBI-registered adviser. It does not know your goals, your timeline or your income. Shares can stay cheap or costly for a long time."

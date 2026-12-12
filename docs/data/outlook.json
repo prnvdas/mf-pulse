@@ -1,69 +1,50 @@
 {
-  "generated_at": "2026-12-11T23:30:17.750501+05:30",
+  "generated_at": "2026-12-12T09:16:57.643587+05:30",
   "base_close_date": "2026-12-11",
   "base_close": 25921.8,
   "sigma_pct": 0.88,
   "nifty": {
     "typical": [
-      25724.0,
-      26118.9
+      25749.8,
+      26144.8
     ],
     "wide": [
-      25573.8,
-      26327.3
+      25599.7,
+      26353.2
     ],
     "typical_pct": [
-      -0.76,
-      0.76
+      -0.66,
+      0.86
     ],
     "wide_pct": [
-      -1.34,
-      1.56
+      -1.24,
+      1.66
     ],
-    "centre_pct": 0.0,
-    "gift_adjusted": {
-      "gap_pct": 0.63,
-      "last": 26086.0,
-      "quote_time": "11-Dec-2026 23:30:01",
-      "centre_pct": 0.6,
-      "typical": [
-        25912.4,
-        26239.3
-      ],
-      "wide": [
-        25788.1,
-        26411.8
-      ],
-      "typical_pct": [
-        -0.04,
-        1.22
-      ],
-      "wide_pct": [
-        -0.52,
-        1.89
-      ],
-      "validated": false,
-      "assumptions": "gap passes through x0.94; intraday vol 0.81x; GIFT-to-open noise 0.15%"
-    }
+    "centre_pct": 0.1
   },
   "portfolio": {
-    "value": 11502764,
+    "value": 11534154,
     "sigma_pct": 0.73,
-    "typical_rupees": 64741,
-    "wide_rupees": 123506
+    "typical_rupees": 64930,
+    "wide_rupees": 123867
   },
   "lean": {
-    "status": "pending",
-    "reason": "The US market hasn't closed since the last Nifty close yet; this updates around 07:15 IST."
+    "status": "ok",
+    "label": "slight tilt up",
+    "p_up": 55.0,
+    "mu_pct": 0.1,
+    "sp_date": "2026-12-11",
+    "sp_move_pct": 0.28,
+    "us_sessions": 1
   },
   "call": {
     "colour": "green",
-    "p_up": 73.6,
-    "p_call": 73.6,
-    "basis": "gift",
-    "tier": "good",
-    "hit_pct": 72.0,
-    "why": "GIFT Nifty is +0.63% from the Nifty's last close",
+    "p_up": 55.0,
+    "p_call": 55.0,
+    "basis": "us",
+    "tier": "moderate",
+    "hit_pct": 61.3,
+    "why": "the US market (S&P 500) moved +0.28% last night",
     "provisional": true,
     "note": "This may change. It becomes final when GIFT Nifty's early price comes in (about 08:45 IST)."
   },

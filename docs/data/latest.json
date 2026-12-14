@@ -1,17 +1,17 @@
 {
-  "generated_at": "2026-12-12T10:00:05.783778+05:30",
-  "generated_label": "12 Dec 2026, 10:00 IST",
-  "stale": true,
-  "phase": "holiday",
-  "market_open": false,
+  "generated_at": "2026-12-14T09:20:40.640966+05:30",
+  "generated_label": "14 Dec 2026, 09:20 IST",
+  "stale": false,
+  "phase": "live",
+  "market_open": true,
   "totals": {
     "current_value": 11534154.44,
     "invested": 8621990.62,
     "total_returns": 2912163.82,
     "total_returns_pct": 33.78,
-    "today_impact": 0.0,
-    "today_pct": 0.0,
-    "band_rupees": 0.0
+    "today_impact": 1948.64,
+    "today_pct": 0.017,
+    "band_rupees": 8451.0
   },
   "funds": [
     {
@@ -19,95 +19,532 @@
       "name": "Axis Small Cap Fund Direct Growth",
       "current_value": 5681896.97,
       "invested": 4224788.88,
-      "nav_move_pct": 0.0,
-      "rupee_impact": 0.0,
+      "nav_move_pct": 0.045,
+      "rupee_impact": 2552.1,
       "last_nav": 139.14,
-      "projected_nav": 139.14,
-      "band_rupees": 0.0,
-      "coverage_pct": 0.0,
-      "cash_pct": 9.5,
-      "tail_pct": 90.5,
-      "tail_move_pct": 0.0,
-      "holdings_as_of": "2026-12-08",
+      "projected_nav": 139.2025,
+      "band_rupees": 6279.0,
+      "coverage_pct": 91.7,
+      "cash_pct": 6.62,
+      "tail_pct": 1.6,
+      "tail_move_pct": 0.06,
+      "holdings_as_of": "2026-12-12",
       "holdings_count": 127,
-      "priced_count": 0,
-      "top_contributors": []
+      "priced_count": 126,
+      "top_contributors": [
+        {
+          "name": "Union Bank of India",
+          "ticker": "UNIONBANK.NS",
+          "weight_pct": 0.83,
+          "move_pct": -4.54,
+          "contribution_pct": -0.0376
+        },
+        {
+          "name": "Welspun Corp Ltd",
+          "ticker": "WELCORP.NS",
+          "weight_pct": 1.25,
+          "move_pct": -2.66,
+          "contribution_pct": -0.0331
+        },
+        {
+          "name": "Multi Commodity Exchange Of India Ltd",
+          "ticker": "MCX.NS",
+          "weight_pct": 1.3,
+          "move_pct": -2.53,
+          "contribution_pct": -0.0328
+        },
+        {
+          "name": "Neogen Chemicals Ltd",
+          "ticker": "NEOGEN.NS",
+          "weight_pct": 0.84,
+          "move_pct": -3.82,
+          "contribution_pct": -0.0322
+        },
+        {
+          "name": "Minda Corporation Ltd",
+          "ticker": "MINDACORP.NS",
+          "weight_pct": 1.31,
+          "move_pct": 2.38,
+          "contribution_pct": 0.0311
+        },
+        {
+          "name": "Alembic Pharmaceuticals Ltd",
+          "ticker": "APLLTD.NS",
+          "weight_pct": 0.46,
+          "move_pct": 5.98,
+          "contribution_pct": 0.0278
+        },
+        {
+          "name": "Gokaldas Exports Ltd",
+          "ticker": "GOKEX.NS",
+          "weight_pct": 0.51,
+          "move_pct": 5.33,
+          "contribution_pct": 0.0273
+        },
+        {
+          "name": "Torrent Pharmaceuticals Ltd",
+          "ticker": "TORNTPHARM.NS",
+          "weight_pct": 2.41,
+          "move_pct": 0.93,
+          "contribution_pct": 0.0225
+        }
+      ]
     },
     {
       "id": "mirae-large-midcap",
       "name": "Mirae Asset Large & Midcap Fund Direct Growth",
       "current_value": 5621252.45,
       "invested": 4174862.85,
-      "nav_move_pct": 0.0,
-      "rupee_impact": 0.0,
+      "nav_move_pct": -0.001,
+      "rupee_impact": -33.94,
       "last_nav": 186.49,
-      "projected_nav": 186.49,
-      "band_rupees": 0.0,
-      "coverage_pct": 0.0,
-      "cash_pct": 1.0,
-      "tail_pct": 99.0,
-      "tail_move_pct": 0.0,
-      "holdings_as_of": "2026-12-08",
-      "holdings_count": 80,
-      "priced_count": 0,
-      "top_contributors": []
+      "projected_nav": 186.4889,
+      "band_rupees": 5651.0,
+      "coverage_pct": 98.6,
+      "cash_pct": 1.34,
+      "tail_pct": 0.1,
+      "tail_move_pct": -0.04,
+      "holdings_as_of": "2026-12-12",
+      "holdings_count": 82,
+      "priced_count": 82,
+      "top_contributors": [
+        {
+          "name": "Hero Motocorp Ltd",
+          "ticker": "HEROMOTOCO.NS",
+          "weight_pct": 2.03,
+          "move_pct": -5.5,
+          "contribution_pct": -0.1116
+        },
+        {
+          "name": "State Bank of India",
+          "ticker": "SBIN.NS",
+          "weight_pct": 3.26,
+          "move_pct": -1.45,
+          "contribution_pct": -0.0472
+        },
+        {
+          "name": "HDFC Bank Ltd",
+          "ticker": "HDFCBANK.NS",
+          "weight_pct": 7.3,
+          "move_pct": 0.62,
+          "contribution_pct": 0.045
+        },
+        {
+          "name": "Tata Communications Ltd",
+          "ticker": "TATACOMM.NS",
+          "weight_pct": 1.49,
+          "move_pct": 2.43,
+          "contribution_pct": 0.0363
+        },
+        {
+          "name": "Sun Pharmaceutical Industries Ltd",
+          "ticker": "SUNPHARMA.NS",
+          "weight_pct": 1.29,
+          "move_pct": 2.67,
+          "contribution_pct": 0.0345
+        },
+        {
+          "name": "Bharti Airtel Ltd",
+          "ticker": "BHARTIARTL.NS",
+          "weight_pct": 2.41,
+          "move_pct": -1.34,
+          "contribution_pct": -0.0322
+        },
+        {
+          "name": "Prestige Estates Projects Ltd",
+          "ticker": "PRESTIGE.NS",
+          "weight_pct": 1.71,
+          "move_pct": 1.59,
+          "contribution_pct": 0.027
+        },
+        {
+          "name": "Indusind Bank Ltd",
+          "ticker": "INDUSINDBK.NS",
+          "weight_pct": 1.34,
+          "move_pct": 1.66,
+          "contribution_pct": 0.0223
+        }
+      ]
     },
     {
       "id": "jioblackrock-flexicap",
       "name": "JioBlackRock Flexi Cap Fund Direct Growth",
       "current_value": 231005.02,
       "invested": 222338.89,
-      "nav_move_pct": 0.0,
-      "rupee_impact": 0.0,
+      "nav_move_pct": -0.247,
+      "rupee_impact": -569.52,
       "last_nav": 10.2635,
-      "projected_nav": 10.2635,
-      "band_rupees": 0.0,
-      "coverage_pct": 0.0,
-      "cash_pct": 0.98,
-      "tail_pct": 99.0,
-      "tail_move_pct": 0.0,
-      "holdings_as_of": "2026-12-08",
-      "holdings_count": 128,
-      "priced_count": 0,
-      "top_contributors": []
+      "projected_nav": 10.2382,
+      "band_rupees": 230.0,
+      "coverage_pct": 99.1,
+      "cash_pct": 0.99,
+      "tail_pct": 0.0,
+      "tail_move_pct": -0.03,
+      "holdings_as_of": "2026-12-12",
+      "holdings_count": 122,
+      "priced_count": 122,
+      "top_contributors": [
+        {
+          "name": "Hero Motocorp Ltd",
+          "ticker": "HEROMOTOCO.NS",
+          "weight_pct": 1.7,
+          "move_pct": -5.5,
+          "contribution_pct": -0.0933
+        },
+        {
+          "name": "Punjab National Bank",
+          "ticker": "PNB.NS",
+          "weight_pct": 2.06,
+          "move_pct": -3.81,
+          "contribution_pct": -0.0783
+        },
+        {
+          "name": "Bharti Airtel Ltd",
+          "ticker": "BHARTIARTL.NS",
+          "weight_pct": 5.14,
+          "move_pct": -1.34,
+          "contribution_pct": -0.0689
+        },
+        {
+          "name": "State Bank of India",
+          "ticker": "SBIN.NS",
+          "weight_pct": 4.29,
+          "move_pct": -1.45,
+          "contribution_pct": -0.062
+        },
+        {
+          "name": "GAIL (India) Ltd",
+          "ticker": "GAIL.NS",
+          "weight_pct": 2.03,
+          "move_pct": -2.34,
+          "contribution_pct": -0.0475
+        },
+        {
+          "name": "Bank of India",
+          "ticker": "BANKINDIA.NS",
+          "weight_pct": 1.25,
+          "move_pct": -2.77,
+          "contribution_pct": -0.0347
+        },
+        {
+          "name": "HDFC Bank Ltd",
+          "ticker": "HDFCBANK.NS",
+          "weight_pct": 5.01,
+          "move_pct": 0.62,
+          "contribution_pct": 0.0309
+        },
+        {
+          "name": "Welspun India Ltd",
+          "ticker": "WELSPUNLIV.NS",
+          "weight_pct": 1.46,
+          "move_pct": 2.08,
+          "contribution_pct": 0.0303
+        }
+      ]
     }
   ],
-  "movers": null,
-  "market": [
-    {
-      "name": "Sensex",
-      "ticker": "^BSESN",
-      "level": 84605.19,
-      "change": 765.41,
-      "move_pct": 0.91,
-      "as_of": "2026-12-11T15:42:25+05:30",
-      "prev_close": 83839.77
+  "movers": {
+    "date": "2026-12-14",
+    "gainers": [
+      {
+        "name": "HDFC Bank Ltd",
+        "ticker": "HDFCBANK.NS",
+        "move_pct": 0.62,
+        "exposure": 507325,
+        "impact": 3128,
+        "funds": [
+          "Axis Small Cap",
+          "Mirae Asset Large & Midcap",
+          "JioBlackRock Flexi Cap"
+        ]
+      },
+      {
+        "name": "Tata Communications Ltd",
+        "ticker": "TATACOMM.NS",
+        "move_pct": 2.43,
+        "exposure": 83925,
+        "impact": 2042,
+        "funds": [
+          "Mirae Asset Large & Midcap"
+        ]
+      },
+      {
+        "name": "Sun Pharmaceutical Industries Ltd",
+        "ticker": "SUNPHARMA.NS",
+        "move_pct": 2.67,
+        "exposure": 73444,
+        "impact": 1959,
+        "funds": [
+          "Mirae Asset Large & Midcap",
+          "JioBlackRock Flexi Cap"
+        ]
+      },
+      {
+        "name": "Minda Corporation Ltd",
+        "ticker": "MINDACORP.NS",
+        "move_pct": 2.38,
+        "exposure": 75057,
+        "impact": 1784,
+        "funds": [
+          "Axis Small Cap",
+          "JioBlackRock Flexi Cap"
+        ]
+      },
+      {
+        "name": "Narayana Hrudayalaya Ltd",
+        "ticker": "NH.NS",
+        "move_pct": 1.01,
+        "exposure": 158647,
+        "impact": 1599,
+        "funds": [
+          "Axis Small Cap",
+          "Mirae Asset Large & Midcap"
+        ]
+      },
+      {
+        "name": "Alembic Pharmaceuticals Ltd",
+        "ticker": "APLLTD.NS",
+        "move_pct": 5.98,
+        "exposure": 26364,
+        "impact": 1577,
+        "funds": [
+          "Axis Small Cap"
+        ]
+      },
+      {
+        "name": "Gokaldas Exports Ltd",
+        "ticker": "GOKEX.NS",
+        "move_pct": 5.33,
+        "exposure": 29091,
+        "impact": 1552,
+        "funds": [
+          "Axis Small Cap"
+        ]
+      },
+      {
+        "name": "Prestige Estates Projects Ltd",
+        "ticker": "PRESTIGE.NS",
+        "move_pct": 1.59,
+        "exposure": 95842,
+        "impact": 1520,
+        "funds": [
+          "Mirae Asset Large & Midcap"
+        ]
+      },
+      {
+        "name": "Torrent Pharmaceuticals Ltd",
+        "ticker": "TORNTPHARM.NS",
+        "move_pct": 0.93,
+        "exposure": 146770,
+        "impact": 1368,
+        "funds": [
+          "Axis Small Cap",
+          "Mirae Asset Large & Midcap"
+        ]
+      },
+      {
+        "name": "Indusind Bank Ltd",
+        "ticker": "INDUSINDBK.NS",
+        "move_pct": 1.66,
+        "exposure": 75493,
+        "impact": 1255,
+        "funds": [
+          "Mirae Asset Large & Midcap"
+        ]
+      }
+    ],
+    "laggards": [
+      {
+        "name": "Hero Motocorp Ltd",
+        "ticker": "HEROMOTOCO.NS",
+        "move_pct": -5.5,
+        "exposure": 118034,
+        "impact": -6489,
+        "funds": [
+          "Mirae Asset Large & Midcap",
+          "JioBlackRock Flexi Cap"
+        ]
+      },
+      {
+        "name": "State Bank of India",
+        "ticker": "SBIN.NS",
+        "move_pct": -1.45,
+        "exposure": 193379,
+        "impact": -2796,
+        "funds": [
+          "Mirae Asset Large & Midcap",
+          "JioBlackRock Flexi Cap"
+        ]
+      },
+      {
+        "name": "Multi Commodity Exchange Of India Ltd",
+        "ticker": "MCX.NS",
+        "move_pct": -2.53,
+        "exposure": 107759,
+        "impact": -2721,
+        "funds": [
+          "Axis Small Cap",
+          "Mirae Asset Large & Midcap"
+        ]
+      },
+      {
+        "name": "Union Bank of India",
+        "ticker": "UNIONBANK.NS",
+        "move_pct": -4.54,
+        "exposure": 47046,
+        "impact": -2135,
+        "funds": [
+          "Axis Small Cap"
+        ]
+      },
+      {
+        "name": "Bharti Airtel Ltd",
+        "ticker": "BHARTIARTL.NS",
+        "move_pct": -1.34,
+        "exposure": 147184,
+        "impact": -1971,
+        "funds": [
+          "Mirae Asset Large & Midcap",
+          "JioBlackRock Flexi Cap"
+        ]
+      },
+      {
+        "name": "Welspun Corp Ltd",
+        "ticker": "WELCORP.NS",
+        "move_pct": -2.66,
+        "exposure": 72017,
+        "impact": -1916,
+        "funds": [
+          "Axis Small Cap",
+          "JioBlackRock Flexi Cap"
+        ]
+      },
+      {
+        "name": "Neogen Chemicals Ltd",
+        "ticker": "NEOGEN.NS",
+        "move_pct": -3.82,
+        "exposure": 47898,
+        "impact": -1830,
+        "funds": [
+          "Axis Small Cap"
+        ]
+      },
+      {
+        "name": "Gujarat Fluorochemicals Ltd",
+        "ticker": "FLUOROCHEM.NS",
+        "move_pct": -2.03,
+        "exposure": 78013,
+        "impact": -1584,
+        "funds": [
+          "Axis Small Cap",
+          "Mirae Asset Large & Midcap"
+        ]
+      },
+      {
+        "name": "Karur Vysya Bank Ltd",
+        "ticker": "KARURVYSYA.NS",
+        "move_pct": -1.64,
+        "exposure": 76698,
+        "impact": -1260,
+        "funds": [
+          "Axis Small Cap",
+          "JioBlackRock Flexi Cap"
+        ]
+      },
+      {
+        "name": "PNB Housing Finance Ltd",
+        "ticker": "PNBHOUSING.NS",
+        "move_pct": -1.43,
+        "exposure": 83297,
+        "impact": -1194,
+        "funds": [
+          "Axis Small Cap"
+        ]
+      }
+    ],
+    "market": [
+      {
+        "name": "Nifty 50",
+        "ticker": "^NSEI",
+        "level": 25924.95,
+        "change": 3.15,
+        "move_pct": 0.01,
+        "as_of": "2026-12-14T09:20:45+05:30",
+        "prev_close": 25921.8
+      },
+      {
+        "name": "Nifty Smallcap 250",
+        "ticker": "NIFTYSMLCAP250.NS",
+        "level": 18095.45,
+        "change": 8.5,
+        "move_pct": 0.05,
+        "as_of": "2026-12-14T09:20:48+05:30",
+        "prev_close": 18086.95
+      },
+      {
+        "name": "Nifty LargeMidcap 250",
+        "ticker": "NIFTY_LARGEMID250.NS",
+        "level": 17109.9,
+        "change": -5.8,
+        "move_pct": -0.03,
+        "as_of": "2026-12-14T09:20:48+05:30",
+        "prev_close": 17115.7
+      }
+    ],
+    "breadth": {
+      "up": 148,
+      "down": 126,
+      "total": 277
     },
+    "portfolio_pct": 0.017,
+    "portfolio_impact": 1949,
+    "funds": [
+      {
+        "id": "axis-small-cap",
+        "name": "Axis Small Cap Fund Direct Growth",
+        "nav_move_pct": 0.045,
+        "impact": 2552
+      },
+      {
+        "id": "mirae-large-midcap",
+        "name": "Mirae Asset Large & Midcap Fund Direct Growth",
+        "nav_move_pct": -0.001,
+        "impact": -34
+      },
+      {
+        "id": "jioblackrock-flexicap",
+        "name": "JioBlackRock Flexi Cap Fund Direct Growth",
+        "nav_move_pct": -0.247,
+        "impact": -570
+      }
+    ]
+  },
+  "market": [
     {
       "name": "Nifty 50",
       "ticker": "^NSEI",
-      "level": 25921.8,
-      "change": 0.0,
-      "move_pct": 0.0,
-      "as_of": "2026-12-11T15:41:01+05:30",
+      "level": 25924.95,
+      "change": 3.15,
+      "move_pct": 0.01,
+      "as_of": "2026-12-14T09:20:45+05:30",
       "prev_close": 25921.8
     },
     {
       "name": "Nifty Smallcap 250",
       "ticker": "NIFTYSMLCAP250.NS",
-      "level": 18086.95,
-      "change": -0.0,
-      "move_pct": -0.0,
-      "as_of": "2026-12-11T15:41:01+05:30",
+      "level": 18095.45,
+      "change": 8.5,
+      "move_pct": 0.05,
+      "as_of": "2026-12-14T09:20:48+05:30",
       "prev_close": 18086.95
     },
     {
       "name": "Nifty LargeMidcap 250",
       "ticker": "NIFTY_LARGEMID250.NS",
-      "level": 17115.7,
-      "change": -0.0,
-      "move_pct": -0.0,
-      "as_of": "2026-12-11T15:41:01+05:30",
+      "level": 17109.9,
+      "change": -5.8,
+      "move_pct": -0.03,
+      "as_of": "2026-12-14T09:20:48+05:30",
       "prev_close": 17115.7
     }
   ],
@@ -116,19 +553,23 @@
       "name": "Brent crude",
       "ticker": "BZ=F",
       "unit": "$",
-      "level": 82.74,
-      "change": -5.31,
-      "move_pct": -6.03,
-      "as_of": "2026-12-12T03:29:33+05:30"
+      "level": 83.65,
+      "change": 0.61,
+      "move_pct": 0.73,
+      "as_of": "2026-12-14T09:09:51+05:30"
     }
   ],
-  "breadth": null,
+  "breadth": {
+    "up": 148,
+    "down": 126,
+    "total": 277
+  },
   "health": {
     "status": "ok",
     "issues": [],
-    "checked_at": "2026-12-12T10:00:14.316321+05:30",
+    "checked_at": "2026-12-14T09:20:49.256913+05:30",
     "repaired": 0,
-    "gap": 0,
+    "gap": 1,
     "ignored": 0
   },
   "accuracy": {
@@ -157,7 +598,7 @@
       }
     }
   },
-  "tickers_resolved": 0,
-  "tickers_total": 284,
-  "tickers_held": 281
+  "tickers_resolved": 280,
+  "tickers_total": 281,
+  "tickers_held": 278
 }

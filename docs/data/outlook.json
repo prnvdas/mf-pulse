@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T21:05:48.510656+05:30",
+  "generated_at": "2026-12-14T22:44:22.765941+05:30",
   "base_close_date": "2026-12-14",
   "base_close": 25931.5,
   "sigma_pct": 0.85,
@@ -22,25 +22,25 @@
     ],
     "centre_pct": 0.0,
     "gift_adjusted": {
-      "gap_pct": 0.25,
-      "last": 25997.5,
-      "quote_time": "14-Dec-2026 21:05:04",
-      "centre_pct": 0.24,
+      "gap_pct": 0.21,
+      "last": 25987.0,
+      "quote_time": "14-Dec-2026 22:43:37",
+      "centre_pct": 0.2,
       "typical": [
-        25835.2,
-        26151.2
+        25825.3,
+        26141.4
       ],
       "wide": [
-        25715.0,
-        26318.1
+        25705.1,
+        26308.3
       ],
       "typical_pct": [
-        -0.37,
-        0.85
+        -0.41,
+        0.81
       ],
       "wide_pct": [
-        -0.84,
-        1.49
+        -0.87,
+        1.45
       ],
       "validated": false,
       "assumptions": "gap passes through x0.94; intraday vol 0.81x; GIFT-to-open noise 0.15%"
@@ -58,12 +58,12 @@
   },
   "call": {
     "colour": "green",
-    "p_up": 59.6,
-    "p_call": 59.6,
+    "p_up": 58.0,
+    "p_call": 58.0,
     "basis": "gift",
     "tier": "weak",
     "hit_pct": 54.8,
-    "why": "GIFT Nifty is +0.25% from the Nifty's last close",
+    "why": "GIFT Nifty is +0.21% from the Nifty's last close",
     "provisional": true,
     "note": "This may change. It becomes final when GIFT Nifty's early price comes in (about 08:45 IST)."
   },

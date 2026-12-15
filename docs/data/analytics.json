@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-15T23:30:38.216350+05:30",
+  "generated_at": "2026-12-16T03:30:40.672277+05:30",
   "risk_free_pct": 6.5,
   "portfolio_xirr_pct": 14.3,
   "portfolio_returns": {
@@ -909,7 +909,7 @@
         "pct": 14.8,
         "source": "transactions",
         "since": "2021-01-08",
-        "bench_pct": 12.1
+        "bench_pct": 12.2
       },
       "folios": [
         {
@@ -1028,68 +1028,20 @@
         "value": 229891,
         "gain_pct": 3.4
       },
-      "returns": {
-        "1M": {
-          "fund": 0.4,
-          "bench": 2.06,
-          "diff": -1.66
-        },
-        "3M": {
-          "fund": 3.51,
-          "bench": 5.93,
-          "diff": -2.42
-        },
-        "6M": {
-          "fund": 4.65,
-          "bench": 5.82,
-          "diff": -1.17
-        },
-        "1Y": {
-          "fund": 0.59,
-          "bench": 2.09,
-          "diff": -1.5
-        }
-      },
-      "risk": {
-        "window_days": 364,
-        "beta": 0.98,
-        "alpha_pct": -1.8,
-        "vol_pct": 15.2,
-        "bench_vol_pct": 15.2,
-        "sharpe": -0.31,
-        "max_drawdown_pct": -14.3,
-        "bench_max_drawdown_pct": -14.8
-      },
+      "returns": null,
+      "risk": null,
       "valuation": {
         "fund_pe": 17.2,
         "fund_pe_cover_pct": 100.0,
         "fund_pb": 2.7,
         "bench_pe": 22.6
       },
-      "history_days": 423,
-      "as_of": "2026-12-14",
-      "scenarios": {
-        "basis": "benchmark",
-        "since": "2005-09-27",
-        "years": 21.2,
-        "worst": -60.3,
-        "p25": 0.5,
-        "median": 9.4,
-        "p75": 26.6,
-        "best": 116.3,
-        "share_positive": 77
-      },
-      "recovery": {
-        "nav_last": 10.2298,
-        "nav_peak_6m": 10.3368,
-        "gap_pct": 1.0,
-        "peak_date": "2026-12-09"
-      },
+      "history_days": null,
       "xirr": {
         "pct": 4.9,
         "source": "transactions",
         "since": "2025-10-13",
-        "bench_pct": 7.8
+        "bench_pct": null
       },
       "folios": [
         {

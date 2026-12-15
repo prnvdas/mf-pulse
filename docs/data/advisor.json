@@ -8,8 +8,8 @@
   "chips": [
     {
       "label": "Market mood",
-      "value": "52 \u00b7 greed",
-      "effect": "="
+      "value": "55 \u00b7 greed",
+      "effect": "-"
     },
     {
       "label": "Small companies",
@@ -28,28 +28,28 @@
     },
     {
       "label": "Direction",
-      "value": "5.5% above average",
+      "value": "5.2% above average",
       "effect": "+"
     }
   ],
-  "generated_at": "2026-12-15T09:15:46.477216+05:30",
+  "generated_at": "2026-12-15T15:28:56.260220+05:30",
   "mood_as_of": "2026-12-15",
   "stance": "Do not sell. Keep your SIPs going",
   "stance_key": "hold",
   "headline": "You do not need to do anything today. Keep your SIPs going and do not sell.",
   "score": {
-    "mood": 0.0,
+    "mood": -0.5,
     "valuation": 0.3,
     "trend": 0.3,
-    "total": 0.6
+    "total": 0.1
   },
   "reasons": [
     {
       "key": "mood",
       "title": "Market mood",
-      "value": "52 \u00b7 Greed",
-      "effect": "=",
-      "text": "The Market Mood Index (Tickertape Market Mood Index) is 52 out of 100: greed. One month ago it was 82. One year ago it was 57. People are often most scared when prices are low, and most confident when prices are high. So fear is usually a better time to invest, and greed is a time to be careful. This often happens, but not always."
+      "value": "55 \u00b7 Greed",
+      "effect": "-",
+      "text": "The Market Mood Index (Tickertape Market Mood Index) is 55 out of 100: greed. One month ago it was 82. One year ago it was 57. People are often most scared when prices are low, and most confident when prices are high. So fear is usually a better time to invest, and greed is a time to be careful. This often happens, but not always."
     },
     {
       "key": "val_axis-small-cap",
@@ -75,16 +75,9 @@
     {
       "key": "trend",
       "title": "Direction",
-      "value": "Nifty +5.5% vs its long average",
+      "value": "Nifty +5.2% vs its long average",
       "effect": "+",
-      "text": "The Nifty (26,017) is 5.5% above its long-term average (24,651) and 1.8% above its short-term average."
-    },
-    {
-      "key": "flows",
-      "title": "Who is buying and selling",
-      "value": "foreign investors bought \u20b91,742 crore \u00b7 big Indian investors bought \u20b9812 crore",
-      "effect": "=",
-      "text": "On the last market day, foreign investors bought \u20b91,742 crore and big Indian investors bought \u20b9812 crore. When foreign investors sell a lot, prices often feel pressure, and Indian investors may buy those shares. This helps explain the mood. It does not tell you what happens next."
+      "text": "The Nifty (25,931) is 5.2% above its long-term average (24,649) and 1.5% above its short-term average."
     },
     {
       "key": "you",
@@ -159,7 +152,7 @@
   "watch": [
     "If the Market Mood goes above 70 (extreme greed) and small companies look costly compared with their past, stop adding big amounts and think about taking some profit.",
     "If it stays below 30, nothing changes: keep investing a little at a time. After a time of fear, prices usually take months, not days, to come back.",
-    "If the Nifty closes above its long-term average (24,651) again, the direction has changed: invest any remaining parts."
+    "If the Nifty closes above its long-term average (24,649) again, the direction has changed: invest any remaining parts."
   ],
   "evidence": "How much can you trust this? We looked at the Nifty 50 since 2012. After months when it looked cheap, it usually gave 11.8% a year over the next 3 years. After months when it looked costly, it gave 15.7%. So cheap or costly did not tell much about the usual return. But it did tell about bad cases: the worst next year after cheap months was -8%, and after costly months -26%. So use these signs to be patient and to invest new money slowly. They do not predict the future.",
   "disclaimer": "This is general information from public market data. It is not personal advice and not from a SEBI-registered adviser. It does not know your goals, your timeline or your income. Shares can stay cheap or costly for a long time."

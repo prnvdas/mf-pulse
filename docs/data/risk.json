@@ -1,24 +1,24 @@
 {
-  "generated_at": "2026-12-16T03:30:55.871492+05:30",
-  "as_of": "2026-12-14",
+  "generated_at": "2026-12-16T13:40:31.142005+05:30",
+  "as_of": "2026-12-15",
   "value": 11547229,
   "risk_free_pct": 6.5,
   "fd_rate_pct": 7.000000000000001,
-  "basis": "today's mix applied to each fund's real NAV history (3,439 sessions, since 2013-01-03)",
+  "basis": "today's mix applied to each fund's real NAV history (3,440 sessions, since 2013-01-03)",
   "reward": {
-    "cagr_1y": 10.7,
-    "cagr_3y": 13.8,
-    "cagr_5y": 13.3,
-    "cagr_all": 21.3,
+    "cagr_1y": 11.2,
+    "cagr_3y": 13.5,
+    "cagr_5y": 13.2,
+    "cagr_all": 21.2,
     "nifty_cagr": {
-      "1y": -0.2,
-      "3y": 9.5,
-      "5y": 7.7
+      "1y": -1.2,
+      "3y": 9.3,
+      "5y": 7.3
     },
     "rolling": [
       {
         "years": 1,
-        "windows": 3187,
+        "windows": 3188,
         "worst": -20.2,
         "p5": -2.8,
         "p25": 6.1,
@@ -30,11 +30,11 @@
       },
       {
         "years": 3,
-        "windows": 2683,
+        "windows": 2684,
         "worst": 0.1,
         "p5": 9.5,
         "p25": 16.3,
-        "median": 21.3,
+        "median": 21.2,
         "p75": 28.3,
         "best": 46.8,
         "positive_pct": 100.0,
@@ -42,7 +42,7 @@
       },
       {
         "years": 5,
-        "windows": 2179,
+        "windows": 2180,
         "worst": 5.9,
         "p5": 12.6,
         "p25": 17.4,
@@ -58,10 +58,10 @@
     "vol_1y_pct": 14.8,
     "vol_3y_pct": 14.4,
     "max_drawdown_pct": -35.5,
-    "current_drawdown_pct": -0.2,
-    "sharpe": 0.51,
-    "sortino": 0.68,
-    "calmar": 0.39,
+    "current_drawdown_pct": -0.3,
+    "sharpe": 0.48,
+    "sortino": 0.65,
+    "calmar": 0.38,
     "beta": 0.97,
     "downside_beta": 1.16,
     "correlation": 0.85,
@@ -79,66 +79,66 @@
     {
       "nifty_pct": -10,
       "portfolio_pct": -11.6,
-      "rupees": -1338220,
+      "rupees": -1343700,
       "funds": [
         {
           "id": "axis-small-cap",
-          "pct": -11.1,
-          "rupees": -632387
+          "pct": -11.2,
+          "rupees": -634121
         },
         {
           "id": "mirae-large-midcap",
-          "pct": -12.0,
-          "rupees": -678547
+          "pct": -12.1,
+          "rupees": -682268
         },
         {
           "id": "jioblackrock-flexicap",
           "pct": -11.4,
-          "rupees": -26208
+          "rupees": -26243
         }
       ]
     },
     {
       "nifty_pct": -20,
-      "portfolio_pct": -23.2,
-      "rupees": -2676441,
+      "portfolio_pct": -23.3,
+      "rupees": -2687399,
       "funds": [
         {
           "id": "axis-small-cap",
           "pct": -22.3,
-          "rupees": -1264775
+          "rupees": -1268241
         },
         {
           "id": "mirae-large-midcap",
-          "pct": -24.1,
-          "rupees": -1357094
+          "pct": -24.2,
+          "rupees": -1364537
         },
         {
           "id": "jioblackrock-flexicap",
           "pct": -22.8,
-          "rupees": -52416
+          "rupees": -52487
         }
       ]
     },
     {
       "nifty_pct": -30,
-      "portfolio_pct": -34.8,
-      "rupees": -4014661,
+      "portfolio_pct": -34.9,
+      "rupees": -4031099,
       "funds": [
         {
           "id": "axis-small-cap",
-          "pct": -33.4,
-          "rupees": -1897162
+          "pct": -33.5,
+          "rupees": -1902362
         },
         {
           "id": "mirae-large-midcap",
-          "pct": -36.1,
-          "rupees": -2035641
+          "pct": -36.3,
+          "rupees": -2046805
         },
         {
           "id": "jioblackrock-flexicap",
           "pct": -34.2,
-          "rupees": -78624
+          "rupees": -78730
         }
       ]
     }
@@ -199,7 +199,7 @@
       "vol_pct": 15.0,
       "max_drawdown_pct": -34.6,
       "beta": 0.9,
-      "downside_beta": 1.11,
+      "downside_beta": 1.12,
       "risk_share_pct": 50.0,
       "history_years": 12.7
     },
@@ -211,7 +211,7 @@
       "vol_pct": 14.7,
       "max_drawdown_pct": -36.9,
       "beta": 1.04,
-      "downside_beta": 1.2,
+      "downside_beta": 1.21,
       "risk_share_pct": 48.0,
       "history_years": 13.6
     },
@@ -220,9 +220,9 @@
       "name": "JioBlackRock Flexi Cap Fund Direct Growth",
       "weight_pct": 2.0,
       "value": 229891,
-      "vol_pct": 14.4,
+      "vol_pct": 14.3,
       "max_drawdown_pct": -14.3,
-      "beta": 0.94,
+      "beta": 0.93,
       "downside_beta": 1.14,
       "risk_share_pct": null,
       "history_years": 1.1

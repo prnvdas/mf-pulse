@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T20:11:10.111910+05:30",
+  "generated_at": "2026-12-16T20:26:48.173522+05:30",
   "market": [
     {
       "title": "European luxury stocks hit four-year lows as 2027 recovery hopes fade",
@@ -44,7 +44,7 @@
       "published": "2026-12-16T13:20:36+00:00"
     },
     {
-      "title": "Dow Jones Live Updates: US stocks rebound as AI trade recovers ahead of economic data",
+      "title": "Dow Jones Live Updates: Nasdaq rebounds 1% at open as markets assess flat retail sales data",
       "link": "https://economictimes.indiatimes.com/markets/us-stocks/wall-street-guide/dow-jones-today-live-updates-us-stock-market-nasdaq-sp-500-nvidia-oracle-anthropic-meta-microsoft-chip-ai-golman-sachs-inflation-gold-brent-crude-oil-prices-december-16-2026/liveblog/136792000.cms",
       "source": "Economic Times",
       "published": "2026-12-16T13:02:52+00:00"
@@ -187,7 +187,7 @@
     "date": "2026-12-16",
     "direction": "down",
     "title": "Why the market went down today",
-    "summary": "The Nifty went down \u22121.02%. These went down the most: PSU banks (\u22123.8%), IT (\u22122.7%). FMCG (+0.3%) did well.",
+    "summary": "The Nifty went down \u22121.02%. These went down the most: PSU banks (\u22123.8%), IT (\u22122.7%). FMCG (+0.3%) did well. Foreign investors bought \u20b91,984 cr and Big Indian investors sold \u20b9426 cr (early numbers from Moneycontrol).",
     "points": [
       {
         "kind": "fact",
@@ -363,7 +363,13 @@
       }
     ],
     "breadth": null,
-    "flows": null,
+    "flows": {
+      "date": "2026-12-16",
+      "source": "Moneycontrol",
+      "fii": 1984.0,
+      "dii": -426.0,
+      "fii_index_futures": -1588.0
+    },
     "macro": [
       {
         "name": "S&P 500 (overnight)",
@@ -381,6 +387,15 @@
         "unit": "",
         "notable": false,
         "z": -0.1,
+        "date": "2026-12-16"
+      },
+      {
+        "name": "Hang Seng",
+        "level": 21956.81,
+        "pct": -0.77,
+        "unit": "",
+        "notable": false,
+        "z": -0.8,
         "date": "2026-12-16"
       },
       {
@@ -431,7 +446,20 @@
           "Mirae Asset Large & Midcap",
           "JioBlackRock Flexi Cap"
         ],
-        "headlines": []
+        "headlines": [
+          {
+            "title": "Cipla, Laurus: 5 pharma stocks trading in 'overbought' zone; what next?",
+            "source": "Business Standard",
+            "link": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxNR0pqVnctSnlDUjRBVlE4dDFzNFR1NW9LS05RQkUtbFBhQTk4YXhYUGV3MVRoR2tKSXFKSmQ1UTBLczJQYS1YMTRJeWtNdE5OUjRqTFdwdlQzMFFyVDM2NVVuZFdRZVFjRHRfOWdRcTAtSW5PX1VZMl93OFkzUU5BdlNEQjF0aTNtQjlzZXFOWV9jcjV5TGUwMDVVRV9iY3VQR1IwUjZzUHZjWUdmZE02LVNncEFtNmNSRU4ydHd3ZXVMSm1zUjlESkxkU0dQRW9wWldHQmd2SkFtNEtmRFVFVEY2cU1kcDZFMERyOdIB8gFBVV95cUxNNXVvZjc5QnZFTnp5RHczdGtJMG9zaGItVnlqNnN3UHgxN0dLR3VtcnFBUGEtSEtsSTFoYU9SYlFJUEo3bXY1TlFkeDFWallsZ0FTRzBjNkdYc3hhNkxqam5tY1lrQ04ya3FweDBSazRON1NKZU5PVzhxZjFvdjlUZFd5cTcwZ3A5YnkxSmRpTjJwRFU5XzJNbkJQdU9IWDZlSlN5NVRpQ29aTXBiUGpBMXdkYXd1ZWZJLTAxeTF5cU1sRXFqblhMU1ZrZGZHZnRZUFExaEVkT2lEaVhUNHREb0ZFNGpoRXJyWFJKUGtzNDlEUQ?oc=5",
+            "published": "2026-12-16T05:40:51+00:00"
+          },
+          {
+            "title": "Ather Energy, Laurus Labs, L&T top stock ideas by Motilal Oswal; here's why",
+            "source": "Business Standard",
+            "link": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxNN3JLYWVVUVMtWFlJTm1YSXVadHV5X2RUYVBhaTZ4X3NiSEFXQ05jemRGSmJrX0VhY1p3amVyelBMNHlBbzlCNkFKSGk0c0tTTE56NWt0TVBkSmlVZkFuSXVHSUVoUlV6V3JZWWpBQ1otTF94SUtqLTc1bVFGOVZIWVpsbGFObGQwb2pORXVVRVdLeTlLQkFjbWVObmY4Y0dMOVZzcUF4eGZzVjRHdk5nakVkQl9qS1JlMlN0M2lYeEdwNWZCNkZjd1hmRHRYdjFid0laMVlB0gHbAUFVX3lxTE1SWlRGUllRdzJqMzVrRWpPbXZSVmYwSXBZdElZMWhjczhmaFVJaWZoLWREalB6ZlVRUE5sU04xaTRNd004SUtUOXNOekZBQzFWRTk3dW5RLXJsSVpjX1VPc3BHX2M3bHg3UVNYVDhxcW5ERmdmYU5kU1NqZVd6c1Exbzlwd0dWcEVMczFlUmRnZFlvVFpkX2RpNmNsU2c3MG5WYlVSa0tMdkVRd2JRQXFnOGZJcUpSZ2p4YmlKRkl0M2pPZDhELWp0cUF0b2FOelRBQzgyVGFtTUdodw?oc=5",
+            "published": "2026-12-16T02:23:35+00:00"
+          }
+        ]
       },
       {
         "name": "State Bank of India",
@@ -537,7 +565,20 @@
         "funds": [
           "Mirae Asset Large & Midcap"
         ],
-        "headlines": []
+        "headlines": [
+          {
+            "title": "Can delivering a Rs 200 meal ever be profitable? Zomato and Swiggy are betting differently",
+            "source": "The Economic Times",
+            "link": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxNTnhiWE4xNEJyX0Z2bzRTMVFjcko2X2dGNVhXUGpjazB6alVUZDNOSG94NThOcnk3SjVza0YzZUZkei04YUpDektfaTJQallmazJfeHU4N000V09KWVpMaTRsX20xbGpqTVNYejBHSEFMVGlSZzNpQm1BQU9OVjhWRTM4d2hScmVOSUZSV2hXaS1ZTkdDalRYVG84ZjlETkRBWlczY1FiTjhYQ0tBaTVZX3JTbndETHlCWWlLN1M0Zm1yZnJjRHhISGpoTTRNWktjbEUwQTY0eko5T25yQTdJa2FDOXJ6VE5NMUtHelhFdUhQa19PZHfSAfsBQVVfeXFMTWhTbmozazJzNHNpendJWjdkUWlWbnZPTXNiMkduZFdWbjM0UWhHQUMxc29Bd2REOUktX0lIOWVsQk9iTGJHbmo1MnJIaHNFV1RhejdVTVoyVHczODBwTkw4Ylg5OWktRTBxTmhIbUl1LXJac3c3STVkQUk4dWIxeGtkcGdwTHhaRm0wdDJXd19mRFBnbTFoZE1CWkp4RU1KLWF5UEhKV2RqVVFkV3BITTlha1N3ZWxIbFNZelNnTnNpem9HNVdsTkdrdUVyNklIdEJYakpqRVNUay1mZUJvWHAtdUdzVTlnbWU5V3duVEFfdjhOM2VmVTB5b28?oc=5",
+            "published": "2026-12-16T04:17:56+00:00"
+          },
+          {
+            "title": "Swiggy's $1 billion rally needs profit proof to sustain its revival",
+            "source": "Business Standard",
+            "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNS1QtM0o4bGJaOFdLZlEyajZmOTgwWGtMeGJZUVVSVWxadVVMNGg1b2FUbjI2clA0alp0VkVKX3k1TWRIRHZuN1hrd3pXczc5dzZ6X244Z0lyUHhTYXhsay1OX1dvTjBLRk1fQkk0alZkekdha2dpSE1UUnJtX2k0VTV5ZFJTNFYtRmdwSzZlOGtLSXlvYTVySkhSMThRcjVIRWI5QXVWQWpGLURPeThXRGJIa2o4cU1LVHVoN1hTSmJ4cmtiUXR4bV84NHBxTHF00gHWAUFVX3lxTE5XekMxZmVvdGRWWlJ6dklIVUFVRDNmOS13NEpvdWY1WTFwWlNMWDF1UTJINFFGVFY4blZva3ZJdUtNX1lqRnZnUlROY2VqSVdDWkhOenJUa2dkT1V2ZVZPdm9kR0tWaHdraUo4cXhZOFE5WGlMSWJLbkpyYlExZkJVczBoSU96ODV5a2U0VXpwYW9WczRsQlJYd19XZnVYMnlJc3poTm9hMEZmUi1WQ0ZRd3ptaXBfNU5Fb2ZPd3JFRUVfb2VsMHZkNXpSSlB4V2lxTlVfa0E?oc=5",
+            "published": "2026-12-16T03:47:08+00:00"
+          }
+        ]
       }
     ],
     "headlines": [
@@ -562,7 +603,7 @@
       {
         "title": "Sensex tanks 1000 pts intraday, Nifty below 25,650: Top factors behind fall",
         "source": "Business Standard",
-        "link": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxPckVjbzJXMDloOUZOTkZQM2E0allGdlZoOE0tT1ZTeVFuSkN6MWg3VG1Na2dZTl9oaVctOGJNMW02ZTNBUlN2YnlYNFV4QzRSSlczX2NkcHJtZGxrajVxUl9jb1lYRXJtRTgyYVhpMHNmTHh2M1dWZ0RTcS0xVldBTVdJd1B1UE9QWG8tWUdYRVJrS205TU1vTFZhcmxPRDhrUV9TWHl5NVZmV1RXdkN1bU1COXdiUGhrbDNCX0g5al9meWdEdUdBZzVCNGJvcWMwSnpDMS1R0gHbAUFVX3lxTFBmdDQ0bmV0UUxOS2ttMHVEaDVwNHBTYnAwV0hJRWFJVnU5MW1KNFFyTktoQ1Q1MzRlNFRETVBLeE0xT0JRLTNOM1JEanRfMHRGVXgzVXAwdDFoaHZkUS1JX2dxMEZDZkExa2NkdS0xNVpVb0FzQXBLa0gteFc3bWFjNUZEYXo5M3VYLUVValRDUkxnVlRac1J3TlEtRE91cE93ZjIzUlBaUlVHNmRSdEV3bDlfOEtMSzB3eWZPalAxTXhtZ1h6NF9FR2JCQmtWSU1UNFFlWldmTzVfUQ?oc=5",
+        "link": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxPckVjbzJXMDloOUZOTkZQM2E0allGdlZoOE0tT1ZTeVFuSkN6MWg3VG1Na2dZTl9oaVctOGJNMW02ZTNBUlN2YnlYNFV4QzRSSlczX2NkcHJtZGxrajVxUl9jb1lYRXJtRTgyYVhpMHNmTHh2M1dWZ0RTcS0xVldBTVdJd1B1UE9QWG8tWUdYRVJrS205TU1vTFZhcmxPRDhrUV9TWHl5NVZmV1RXdkN1bU1COXdiUGhrbDNCX0g5al9meWdEdUdBZzVCNGJvcWMwSnpDMS1R?oc=5",
         "published": "2026-12-16T07:47:33+00:00"
       },
       {
@@ -574,7 +615,7 @@
     ],
     "sources_ok": {
       "Sectors": true,
-      "FII/DII flows": false,
+      "FII/DII flows": true,
       "Yahoo macro": true,
       "Company news": true,
       "Market-wrap news": true
@@ -583,10 +624,9 @@
       "nse_session": "blocked or unreachable",
       "nse_sectors": false,
       "nse_flows": false,
-      "moneycontrol_flows": false,
-      "flows_cache": false,
+      "moneycontrol_flows": true,
       "nse_archive_sectors": true
     },
-    "rich_at": "2026-12-16T14:40:48.169285+00:00"
+    "rich_at": "2026-12-16T14:56:25.072051+00:00"
   }
 }

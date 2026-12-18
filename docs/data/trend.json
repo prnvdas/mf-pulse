@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-18T15:30:06.628411+05:30",
+  "generated_at": "2026-12-18T23:09:41.712193+05:30",
   "as_of": "2026-12-18",
   "index": "Nifty 50",
-  "level": 25808.05,
+  "level": 25728.55,
   "score": 5,
   "of": 9,
   "regime": {
@@ -10,14 +10,14 @@
     "label": "Uptrend"
   },
   "stretched": false,
-  "drawdown_pct": -2.0,
-  "rsi": 59.0,
+  "drawdown_pct": -2.3,
+  "rsi": 57.0,
   "signals": [
     {
       "k": "above200",
       "label": "Price above its 200-day average",
       "state": "bull",
-      "value": "+7.5%"
+      "value": "+7.1%"
     },
     {
       "k": "cross",
@@ -35,19 +35,19 @@
       "k": "mom12",
       "label": "Higher than one year ago",
       "state": "bear",
-      "value": "-0.1%"
+      "value": "-0.4%"
     },
     {
       "k": "mom3",
       "label": "Higher than 3 months ago",
       "state": "bull",
-      "value": "+11.2%"
+      "value": "+10.8%"
     },
     {
       "k": "rsi",
       "label": "Recent buying strength (RSI) above 50",
       "state": "bull",
-      "value": "59"
+      "value": "57"
     },
     {
       "k": "macd",
@@ -59,7 +59,7 @@
       "k": "high",
       "label": "Within 10% of the highest price in 1 year",
       "state": "bull",
-      "value": "-2.0%"
+      "value": "-2.3%"
     },
     {
       "k": "n500",
@@ -84,7 +84,7 @@
         "start": "2020-03-23",
         "end": "2026-01-02",
         "gain_pct": 246,
-        "now_pct": 239,
+        "now_pct": 238,
         "ongoing": true
       }
     },
@@ -111,9 +111,9 @@
     "p90": 34.0,
     "worst": -57.0,
     "best": 104.4,
-    "level_p10": 23321,
-    "level_p50": 28387,
-    "level_p90": 34581
+    "level_p10": 23249,
+    "level_p50": 28300,
+    "level_p90": 34474
   },
   "edge": {
     "since": "2008-09-22",
@@ -136,7 +136,7 @@
   "pace": {
     "years": 3,
     "annual_pct": 2.8,
-    "level_12m": 26530
+    "level_12m": 26448
   },
   "earnings": {
     "as_of": "2026-11-30",
@@ -871,7 +871,7 @@
     ],
     [
       "2026-12-18",
-      25808
+      25729
     ]
   ]
 }

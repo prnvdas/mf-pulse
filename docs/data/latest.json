@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-18T15:55:27.235114+05:30",
-  "generated_label": "18 Dec 2026, 15:55 IST",
+  "generated_at": "2026-12-18T16:55:46.327540+05:30",
+  "generated_label": "18 Dec 2026, 16:55 IST",
   "stale": false,
   "phase": "final",
   "market_open": false,
@@ -9,9 +9,9 @@
     "invested": 8621990.62,
     "total_returns": 2891749.43,
     "total_returns_pct": 33.54,
-    "today_impact": 51505.74,
-    "today_pct": 0.447,
-    "band_rupees": 8401.0
+    "today_impact": 51969.74,
+    "today_pct": 0.451,
+    "band_rupees": 8439.0
   },
   "funds": [
     {
@@ -19,18 +19,18 @@
       "name": "Axis Small Cap Fund Direct Growth",
       "current_value": 5690472.49,
       "invested": 4224788.88,
-      "nav_move_pct": 0.528,
-      "rupee_impact": 30032.7,
+      "nav_move_pct": 0.536,
+      "rupee_impact": 30496.7,
       "last_nav": 139.35,
-      "projected_nav": 140.0854,
-      "band_rupees": 6237.0,
-      "coverage_pct": 91.9,
+      "projected_nav": 140.0968,
+      "band_rupees": 6289.0,
+      "coverage_pct": 91.7,
       "cash_pct": 6.62,
-      "tail_pct": 1.5,
+      "tail_pct": 1.6,
       "tail_move_pct": 0.66,
       "holdings_as_of": "2026-12-12",
       "holdings_count": 127,
-      "priced_count": 127,
+      "priced_count": 126,
       "top_contributors": [
         {
           "name": "City Union Bank Ltd",
@@ -466,7 +466,7 @@
         "level": 83654.4,
         "change": 67.85,
         "move_pct": 0.08,
-        "as_of": "2026-12-18T15:40:37+05:30",
+        "as_of": "2026-12-18T15:42:21+05:30",
         "prev_close": 83586.55
       },
       {
@@ -486,30 +486,21 @@
         "move_pct": 0.66,
         "as_of": "2026-12-18T15:41:20+05:30",
         "prev_close": 18045.75
-      },
-      {
-        "name": "Nifty LargeMidcap 250",
-        "ticker": "NIFTY_LARGEMID250.NS",
-        "level": 17064.25,
-        "change": 73.4,
-        "move_pct": 0.43,
-        "as_of": "2026-12-18T15:41:20+05:30",
-        "prev_close": 16990.85
       }
     ],
     "breadth": {
       "up": 152,
-      "down": 126,
-      "total": 278
+      "down": 125,
+      "total": 277
     },
-    "portfolio_pct": 0.447,
-    "portfolio_impact": 51506,
+    "portfolio_pct": 0.451,
+    "portfolio_impact": 51970,
     "funds": [
       {
         "id": "axis-small-cap",
         "name": "Axis Small Cap Fund Direct Growth",
-        "nav_move_pct": 0.528,
-        "impact": 30033
+        "nav_move_pct": 0.536,
+        "impact": 30497
       },
       {
         "id": "mirae-large-midcap",
@@ -532,7 +523,7 @@
       "level": 83654.4,
       "change": 67.85,
       "move_pct": 0.08,
-      "as_of": "2026-12-18T15:40:37+05:30",
+      "as_of": "2026-12-18T15:42:21+05:30",
       "prev_close": 83586.55
     },
     {
@@ -552,15 +543,6 @@
       "move_pct": 0.66,
       "as_of": "2026-12-18T15:41:20+05:30",
       "prev_close": 18045.75
-    },
-    {
-      "name": "Nifty LargeMidcap 250",
-      "ticker": "NIFTY_LARGEMID250.NS",
-      "level": 17064.25,
-      "change": 73.4,
-      "move_pct": 0.43,
-      "as_of": "2026-12-18T15:41:20+05:30",
-      "prev_close": 16990.85
     }
   ],
   "commodities": [
@@ -568,23 +550,23 @@
       "name": "Brent crude",
       "ticker": "BZ=F",
       "unit": "$",
-      "level": 87.13,
-      "change": -0.32,
-      "move_pct": -0.37,
-      "as_of": "2026-12-18T15:45:13+05:30"
+      "level": 86.9,
+      "change": -0.55,
+      "move_pct": -0.63,
+      "as_of": "2026-12-18T16:44:50+05:30"
     }
   ],
   "breadth": {
     "up": 152,
-    "down": 126,
-    "total": 278
+    "down": 125,
+    "total": 277
   },
   "health": {
     "status": "ok",
     "issues": [],
-    "checked_at": "2026-12-18T15:55:38.727073+05:30",
+    "checked_at": "2026-12-18T16:55:54.536956+05:30",
     "repaired": 0,
-    "gap": 0,
+    "gap": 1,
     "ignored": 0
   },
   "accuracy": {
@@ -613,7 +595,7 @@
       }
     }
   },
-  "tickers_resolved": 281,
+  "tickers_resolved": 280,
   "tickers_total": 281,
   "tickers_held": 278
 }

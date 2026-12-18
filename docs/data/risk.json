@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-19T03:31:03.782112+05:30",
-  "as_of": "2026-12-17",
+  "generated_at": "2026-12-19T04:21:01.322472+05:30",
+  "as_of": "2026-12-18",
   "value": 11565511,
   "risk_free_pct": 6.5,
   "fd_rate_pct": 7.000000000000001,
-  "basis": "today's mix applied to each fund's real NAV history (3,442 sessions, since 2013-01-03)",
+  "basis": "today's mix applied to each fund's real NAV history (3,443 sessions, since 2013-01-03)",
   "reward": {
-    "cagr_1y": 9.4,
+    "cagr_1y": 9.9,
     "cagr_3y": 12.7,
-    "cagr_5y": 13.1,
+    "cagr_5y": 13.6,
     "cagr_all": 21.2,
     "nifty_cagr": {
       "1y": -1.2,
@@ -18,7 +18,7 @@
     "rolling": [
       {
         "years": 1,
-        "windows": 3190,
+        "windows": 3191,
         "worst": -20.2,
         "p5": -2.8,
         "p25": 6.1,
@@ -30,7 +30,7 @@
       },
       {
         "years": 3,
-        "windows": 2686,
+        "windows": 2687,
         "worst": 0.1,
         "p5": 9.5,
         "p25": 16.3,
@@ -42,10 +42,10 @@
       },
       {
         "years": 5,
-        "windows": 2182,
+        "windows": 2183,
         "worst": 5.9,
         "p5": 12.6,
-        "p25": 17.4,
+        "p25": 17.3,
         "median": 22.1,
         "p75": 25.9,
         "best": 33.3,
@@ -58,7 +58,7 @@
     "vol_1y_pct": 14.8,
     "vol_3y_pct": 14.4,
     "max_drawdown_pct": -35.4,
-    "current_drawdown_pct": -0.6,
+    "current_drawdown_pct": -0.1,
     "sharpe": 0.43,
     "sortino": 0.58,
     "calmar": 0.36,
@@ -79,17 +79,17 @@
     {
       "nifty_pct": -10,
       "portfolio_pct": -11.6,
-      "rupees": -1343368,
+      "rupees": -1345630,
       "funds": [
         {
           "id": "axis-small-cap",
           "pct": -11.2,
-          "rupees": -639289
+          "rupees": -640649
         },
         {
           "id": "mirae-large-midcap",
           "pct": -12.1,
-          "rupees": -676742
+          "rupees": -677600
         },
         {
           "id": "jioblackrock-flexicap",
@@ -100,18 +100,18 @@
     },
     {
       "nifty_pct": -20,
-      "portfolio_pct": -23.2,
-      "rupees": -2686737,
+      "portfolio_pct": -23.3,
+      "rupees": -2691261,
       "funds": [
         {
           "id": "axis-small-cap",
-          "pct": -22.3,
-          "rupees": -1278577
+          "pct": -22.4,
+          "rupees": -1281298
         },
         {
           "id": "mirae-large-midcap",
           "pct": -24.1,
-          "rupees": -1353484
+          "rupees": -1355200
         },
         {
           "id": "jioblackrock-flexicap",
@@ -122,18 +122,18 @@
     },
     {
       "nifty_pct": -30,
-      "portfolio_pct": -34.8,
-      "rupees": -4030105,
+      "portfolio_pct": -34.9,
+      "rupees": -4036891,
       "funds": [
         {
           "id": "axis-small-cap",
-          "pct": -33.5,
-          "rupees": -1917866
+          "pct": -33.6,
+          "rupees": -1921947
         },
         {
           "id": "mirae-large-midcap",
           "pct": -36.2,
-          "rupees": -2030226
+          "rupees": -2032800
         },
         {
           "id": "jioblackrock-flexicap",

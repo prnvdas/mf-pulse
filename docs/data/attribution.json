@@ -2567,12 +2567,12 @@
     {
       "date": "2026-12-18",
       "phase": "final",
-      "generated_at": "2026-12-18T22:11:43.156033+05:30",
+      "generated_at": "2026-12-18T22:21:04.319034+05:30",
       "portfolio": {
         "value": 11513740,
-        "impact": 51460,
+        "impact": 51496,
         "market_rs": 63505,
-        "selection_rs": -12045,
+        "selection_rs": -12009,
         "sectors": [
           {
             "sector": "Financials",
@@ -2584,7 +2584,7 @@
           },
           {
             "sector": "Healthcare",
-            "impact": 12820
+            "impact": 12800
           },
           {
             "sector": "Real Estate",
@@ -2616,7 +2616,7 @@
           },
           {
             "sector": "Utilities",
-            "impact": -155
+            "impact": -92
           }
         ]
       },
@@ -2775,16 +2775,16 @@
           "id": "jioblackrock-flexicap",
           "name": "JioBlackRock Flexi Cap Fund Direct Growth",
           "value": 229234,
-          "impact": 863,
-          "nav_move_pct": 0.376,
+          "impact": 898,
+          "nav_move_pct": 0.392,
           "benchmark": {
             "ticker": "^CRSLDX",
             "name": null,
             "move_pct": 0.38
           },
-          "vs_benchmark_pp": -0.01,
+          "vs_benchmark_pp": 0.01,
           "market_rs": 882,
-          "selection_rs": -19,
+          "selection_rs": 16,
           "sectors": [
             {
               "sector": "Financials",
@@ -2797,14 +2797,14 @@
               "pp": 0.136
             },
             {
-              "sector": "Healthcare",
-              "impact": 219,
-              "pp": 0.096
-            },
-            {
               "sector": "Telecom & media",
               "impact": -215,
               "pp": -0.094
+            },
+            {
+              "sector": "Healthcare",
+              "impact": 199,
+              "pp": 0.087
             },
             {
               "sector": "Energy",
@@ -2812,13 +2812,13 @@
               "pp": 0.052
             },
             {
-              "sector": "Consumer (discretionary)",
-              "impact": 51,
-              "pp": 0.022
+              "sector": "Utilities",
+              "impact": 66,
+              "pp": 0.029
             }
           ],
-          "other_sectors_rs": 21,
-          "unpriced_rs": 17,
+          "other_sectors_rs": 69,
+          "unpriced_rs": 10,
           "cost_rs": -7,
           "cash_pct": 0.99,
           "helped": [

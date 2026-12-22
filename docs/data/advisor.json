@@ -13,12 +13,12 @@
     },
     {
       "label": "Small companies",
-      "value": "above average",
-      "effect": "-"
+      "value": "fair",
+      "effect": "="
     },
     {
       "label": "Big + medium companies",
-      "value": "below average",
+      "value": "cheap",
       "effect": "+"
     },
     {
@@ -32,16 +32,16 @@
       "effect": "+"
     }
   ],
-  "generated_at": "2026-12-22T16:13:02.224843+05:30",
+  "generated_at": "2026-12-22T20:11:17.167650+05:30",
   "mood_as_of": "2026-12-22",
   "stance": "Do not sell. Keep your SIPs going",
   "stance_key": "hold",
   "headline": "You do not need to do anything today. Keep your SIPs going and do not sell.",
   "score": {
     "mood": 0.0,
-    "valuation": 0.4,
+    "valuation": 0.5,
     "trend": 0.3,
-    "total": 0.7
+    "total": 0.8
   },
   "reasons": [
     {
@@ -54,23 +54,23 @@
     {
       "key": "val_axis-small-cap",
       "title": "Small companies \u00b7 your Axis Small Cap",
-      "value": "P/E 32.5 \u00b7 above average",
-      "effect": "-",
-      "text": "The group of shares this fund is compared with has a P/E of 32.5 now. In the last 10 years it was usually 32.2. So it is 1% costlier than usual. It was cheaper than today only 51% of the time in the last 10 years, and 82% of the time in the last 5 years. Result: above average."
+      "value": "P/E 32.2 \u00b7 fair",
+      "effect": "=",
+      "text": "The group of shares this fund is compared with has a P/E of 32.2 now. In the last 10 years it was usually 32.2. So it is 0% costlier than usual. It was cheaper than today only 49% of the time in the last 10 years, and 78% of the time in the last 5 years. Result: fair."
     },
     {
       "key": "val_mirae-large-midcap",
       "title": "Big + medium companies \u00b7 your Mirae Asset Large & Midcap",
-      "value": "P/E 23.3 \u00b7 below average",
+      "value": "P/E 23.2 \u00b7 cheap",
       "effect": "+",
-      "text": "The group of shares this fund is compared with has a P/E of 23.3 now. In the last 10 years it was usually 27.5. So it is 15% cheaper than usual. It was cheaper than today only 13% of the time in the last 10 years, and 20% of the time in the last 5 years. Result: below average."
+      "text": "The group of shares this fund is compared with has a P/E of 23.2 now. In the last 10 years it was usually 27.5. So it is 16% cheaper than usual. It was cheaper than today only 10% of the time in the last 10 years, and 17% of the time in the last 5 years. Result: cheap."
     },
     {
       "key": "val_jioblackrock-flexicap",
       "title": "Whole market \u00b7 your JioBlackRock Flexi Cap",
-      "value": "P/E 22.3 \u00b7 below average",
+      "value": "P/E 22.2 \u00b7 below average",
       "effect": "+",
-      "text": "The group of shares this fund is compared with has a P/E of 22.3 now. In the last 10 years it was usually 25.9. So it is 14% cheaper than usual. It was cheaper than today only 13% of the time in the last 10 years, and 25% of the time in the last 5 years. Result: below average."
+      "text": "The group of shares this fund is compared with has a P/E of 22.2 now. In the last 10 years it was usually 25.9. So it is 14% cheaper than usual. It was cheaper than today only 12% of the time in the last 10 years, and 23% of the time in the last 5 years. Result: below average."
     },
     {
       "key": "trend",
@@ -89,7 +89,7 @@
     {
       "key": "tomorrow",
       "title": "Next market day",
-      "value": "RED \u00b7 50% chance",
+      "value": "GREEN \u00b7 52% chance",
       "effect": "=",
       "text": "The guess for the next market day is only a chance, not much better than a coin toss. It may help a person who trades daily. It does not matter if you invest for many years. Do not buy or sell because of it."
     }
@@ -97,7 +97,7 @@
   "do_today": [
     "Keep your \u20b91.11 lakh monthly SIP going. When prices are low, the same money buys more units. That is why SIPs work.",
     "If you have extra money, there is no hurry. It is fine to invest it slowly.",
-    "Of the share groups your funds invest in, big + medium companies look cheapest (below average) and small companies look costliest (above average). So if you add extra money, put it more into Mirae Asset Large & Midcap than into Axis Small Cap. You can keep your regular SIPs as they are.",
+    "Of the share groups your funds invest in, big + medium companies look cheapest (cheap) and small companies look costliest (fair). So if you add extra money, put it more into Mirae Asset Large & Midcap than into Axis Small Cap. You can keep your regular SIPs as they are.",
     "Do not sell because of today's fall or because of the red or green guess for the next day."
   ],
   "where_to_add": [
@@ -106,41 +106,41 @@
       "fund": [
         "Mirae Asset Large & Midcap"
       ],
-      "pe": 23.3,
-      "verdict": "Below average",
-      "score_pct": 16
+      "pe": 23.2,
+      "verdict": "Cheap",
+      "score_pct": 13
     },
     {
       "label": "Whole market (Nifty 500)",
       "fund": [
         "JioBlackRock Flexi Cap"
       ],
-      "pe": 22.3,
+      "pe": 22.2,
       "verdict": "Below average",
-      "score_pct": 19
+      "score_pct": 18
     },
     {
       "label": "Big companies (Nifty 50)",
       "fund": [],
-      "pe": 20.8,
+      "pe": 20.7,
       "verdict": "Below average",
-      "score_pct": 20
+      "score_pct": 19
     },
     {
       "label": "Medium companies (Nifty Midcap 150)",
       "fund": [],
-      "pe": 28.0,
+      "pe": 27.8,
       "verdict": "Fair",
-      "score_pct": 36
+      "score_pct": 35
     },
     {
       "label": "Small companies (Nifty Smallcap 250)",
       "fund": [
         "Axis Small Cap"
       ],
-      "pe": 32.5,
-      "verdict": "Above average",
-      "score_pct": 66
+      "pe": 32.2,
+      "verdict": "Fair",
+      "score_pct": 64
     }
   ],
   "if_you_sell": [

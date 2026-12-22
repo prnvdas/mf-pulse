@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-22T07:15:48.797921+05:30",
-  "as_of": "2026-12-18",
+  "generated_at": "2026-12-22T09:16:14.658435+05:30",
+  "as_of": "2026-12-22",
   "index": "Nifty 50",
-  "level": 25728.55,
+  "level": 25574.0,
   "score": 5,
   "of": 9,
   "regime": {
@@ -10,14 +10,14 @@
     "label": "Uptrend"
   },
   "stretched": false,
-  "drawdown_pct": -2.3,
-  "rsi": 57.0,
+  "drawdown_pct": -2.9,
+  "rsi": 53.0,
   "signals": [
     {
       "k": "above200",
       "label": "Price above its 200-day average",
       "state": "bull",
-      "value": "+7.1%"
+      "value": "+6.5%"
     },
     {
       "k": "cross",
@@ -35,19 +35,19 @@
       "k": "mom12",
       "label": "Higher than one year ago",
       "state": "bear",
-      "value": "-0.4%"
+      "value": "-1.3%"
     },
     {
       "k": "mom3",
       "label": "Higher than 3 months ago",
       "state": "bull",
-      "value": "+10.8%"
+      "value": "+9.5%"
     },
     {
       "k": "rsi",
       "label": "Recent buying strength (RSI) above 50",
       "state": "bull",
-      "value": "57"
+      "value": "53"
     },
     {
       "k": "macd",
@@ -59,7 +59,7 @@
       "k": "high",
       "label": "Within 10% of the highest price in 1 year",
       "state": "bull",
-      "value": "-2.3%"
+      "value": "-2.9%"
     },
     {
       "k": "n500",
@@ -84,7 +84,7 @@
         "start": "2020-03-23",
         "end": "2026-01-02",
         "gain_pct": 246,
-        "now_pct": 238,
+        "now_pct": 236,
         "ongoing": true
       }
     },
@@ -103,22 +103,22 @@
   },
   "year": {
     "since": "2007-09-17",
-    "days": 4472,
-    "years": 17.7,
+    "days": 4474,
+    "years": 17.8,
     "up_pct": 77,
     "p10": -9.6,
     "p50": 10.0,
     "p90": 34.0,
     "worst": -57.0,
     "best": 104.4,
-    "level_p10": 23249,
-    "level_p50": 28300,
-    "level_p90": 34474
+    "level_p10": 23110,
+    "level_p50": 28129,
+    "level_p90": 34261
   },
   "edge": {
     "since": "2008-09-22",
     "up": {
-      "days": 2719,
+      "days": 2721,
       "median": 8.7,
       "up_pct": 76
     },
@@ -135,8 +135,8 @@
   },
   "pace": {
     "years": 3,
-    "annual_pct": 2.8,
-    "level_12m": 26448
+    "annual_pct": 2.7,
+    "level_12m": 26268
   },
   "earnings": {
     "as_of": "2026-11-30",
@@ -235,7 +235,7 @@
     },
     {
       "text": "Higher than one year ago",
-      "level": 25840,
+      "level": 25899,
       "done": false
     },
     {
@@ -245,10 +245,6 @@
     }
   ],
   "series": [
-    [
-      "2023-12-22",
-      21349
-    ],
     [
       "2023-12-29",
       21731
@@ -872,6 +868,14 @@
     [
       "2026-12-18",
       25729
+    ],
+    [
+      "2026-12-25",
+      25574
+    ],
+    [
+      "2026-12-22",
+      25574
     ]
   ]
 }

@@ -1,26 +1,26 @@
 {
   "samples": 30,
-  "mae_pct": 0.047,
-  "direction_accuracy_pct": 96.7,
-  "worst_error_pct": 0.245,
+  "mae_pct": 0.093,
+  "direction_accuracy_pct": 93.3,
+  "worst_error_pct": 0.752,
   "per_fund": {
     "axis-small-cap": {
       "samples": 30,
-      "mae_pct": 0.049,
+      "mae_pct": 0.072,
       "direction_accuracy_pct": 100.0,
-      "worst_error_pct": 0.245
+      "worst_error_pct": 0.752
     },
     "mirae-large-midcap": {
       "samples": 30,
-      "mae_pct": 0.047,
-      "direction_accuracy_pct": 96.7,
-      "worst_error_pct": 0.21
+      "mae_pct": 0.057,
+      "direction_accuracy_pct": 93.3,
+      "worst_error_pct": 0.291
     },
     "jioblackrock-flexicap": {
       "samples": 30,
-      "mae_pct": 0.086,
-      "direction_accuracy_pct": 96.7,
-      "worst_error_pct": 0.253
+      "mae_pct": 0.093,
+      "direction_accuracy_pct": 93.3,
+      "worst_error_pct": 0.476
     }
   }
 }

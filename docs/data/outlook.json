@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T16:55:53.185469+05:30",
+  "generated_at": "2026-12-24T18:05:42.584143+05:30",
   "base_close_date": "2026-12-24",
   "base_close": 25280.4,
   "sigma_pct": 0.85,
@@ -23,16 +23,16 @@
     "centre_pct": 0.0,
     "gift_adjusted": {
       "gap_pct": -0.01,
-      "last": 25278.0,
-      "quote_time": "24-Dec-2026 16:48:25",
+      "last": 25279.0,
+      "quote_time": "24-Dec-2026 18:05:29",
       "centre_pct": -0.01,
       "typical": [
-        25123.2,
-        25431.6
+        25124.2,
+        25432.5
       ],
       "wide": [
-        25006.5,
-        25594.2
+        25007.5,
+        25595.2
       ],
       "typical_pct": [
         -0.62,
@@ -40,7 +40,7 @@
       ],
       "wide_pct": [
         -1.08,
-        1.24
+        1.25
       ],
       "validated": false,
       "assumptions": "gap passes through x0.94; intraday vol 0.81x; GIFT-to-open noise 0.15%"
@@ -58,8 +58,8 @@
   },
   "call": {
     "colour": "red",
-    "p_up": 48.6,
-    "p_call": 51.4,
+    "p_up": 48.8,
+    "p_call": 51.2,
     "basis": "gift",
     "tier": "weak",
     "hit_pct": 54.8,

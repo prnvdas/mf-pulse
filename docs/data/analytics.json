@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T03:43:18.878911+05:30",
+  "generated_at": "2026-12-25T04:59:58.882013+05:30",
   "risk_free_pct": 6.5,
   "portfolio_xirr_pct": 13.5,
   "portfolio_returns": {
@@ -1028,68 +1028,20 @@
         "value": 225302,
         "gain_pct": 1.33
       },
-      "returns": {
-        "1M": {
-          "fund": -0.38,
-          "bench": 0.55,
-          "diff": -0.93
-        },
-        "3M": {
-          "fund": 1.57,
-          "bench": 4.11,
-          "diff": -2.54
-        },
-        "6M": {
-          "fund": 1.81,
-          "bench": 3.25,
-          "diff": -1.44
-        },
-        "1Y": {
-          "fund": -1.91,
-          "bench": -0.07,
-          "diff": -1.84
-        }
-      },
-      "risk": {
-        "window_days": 364,
-        "beta": 0.99,
-        "alpha_pct": -1.88,
-        "vol_pct": 15.2,
-        "bench_vol_pct": 15.2,
-        "sharpe": -0.45,
-        "max_drawdown_pct": -14.3,
-        "bench_max_drawdown_pct": -14.8
-      },
+      "returns": null,
+      "risk": null,
       "valuation": {
         "fund_pe": 16.8,
         "fund_pe_cover_pct": 100.0,
         "fund_pb": 2.6,
         "bench_pe": 22.3
       },
-      "history_days": 432,
-      "as_of": "2026-12-23",
-      "scenarios": {
-        "basis": "benchmark",
-        "since": "2005-09-27",
-        "years": 21.3,
-        "worst": -60.3,
-        "p25": 0.5,
-        "median": 9.4,
-        "p75": 26.5,
-        "best": 116.3,
-        "share_positive": 77
-      },
-      "recovery": {
-        "nav_last": 10.0742,
-        "nav_peak_6m": 10.3368,
-        "gap_pct": 2.6,
-        "peak_date": "2026-12-09"
-      },
+      "history_days": null,
       "xirr": {
         "pct": 1.9,
         "source": "transactions",
         "since": "2025-10-13",
-        "bench_pct": 5.6
+        "bench_pct": null
       },
       "folios": [
         {

@@ -1,69 +1,50 @@
 {
-  "generated_at": "2026-12-24T23:05:54.439259+05:30",
+  "generated_at": "2026-12-25T09:15:41.746671+05:30",
   "base_close_date": "2026-12-24",
   "base_close": 25280.4,
   "sigma_pct": 0.85,
   "nifty": {
     "typical": [
-      25093.5,
-      25465.5
+      25146.4,
+      25518.3
     ],
     "wide": [
-      24952.7,
-      25661.7
+      25005.6,
+      25714.6
     ],
     "typical_pct": [
-      -0.74,
-      0.73
+      -0.53,
+      0.94
     ],
     "wide_pct": [
-      -1.3,
-      1.51
+      -1.09,
+      1.72
     ],
-    "centre_pct": 0.0,
-    "gift_adjusted": {
-      "gap_pct": 0.34,
-      "last": 25367.5,
-      "quote_time": "24-Dec-2026 23:05:32",
-      "centre_pct": 0.32,
-      "typical": [
-        25207.3,
-        25515.7
-      ],
-      "wide": [
-        25090.7,
-        25678.4
-      ],
-      "typical_pct": [
-        -0.29,
-        0.93
-      ],
-      "wide_pct": [
-        -0.75,
-        1.57
-      ],
-      "validated": false,
-      "assumptions": "gap passes through x0.94; intraday vol 0.81x; GIFT-to-open noise 0.15%"
-    }
+    "centre_pct": 0.21
   },
   "portfolio": {
-    "value": 11445042,
-    "sigma_pct": 0.66,
-    "typical_rupees": 66808,
-    "wide_rupees": 127342
+    "value": 11389806,
+    "sigma_pct": 0.65,
+    "typical_rupees": 65552,
+    "wide_rupees": 124948
   },
   "lean": {
-    "status": "pending",
-    "reason": "The US market hasn't closed since the last Nifty close yet; this updates around 07:15 IST."
+    "status": "ok",
+    "label": "slight tilt up",
+    "p_up": 58.7,
+    "mu_pct": 0.21,
+    "sp_date": "2026-12-24",
+    "sp_move_pct": 0.71,
+    "us_sessions": 1
   },
   "call": {
     "colour": "green",
-    "p_up": 63.3,
-    "p_call": 63.3,
-    "basis": "gift",
-    "tier": "good",
-    "hit_pct": 72.0,
-    "why": "GIFT Nifty is +0.34% from the Nifty's last close",
+    "p_up": 58.7,
+    "p_call": 58.7,
+    "basis": "us",
+    "tier": "moderate",
+    "hit_pct": 61.3,
+    "why": "the US market (S&P 500) moved +0.71% last night",
     "provisional": true,
     "note": "This may change. It becomes final when GIFT Nifty's early price comes in (about 08:45 IST)."
   },

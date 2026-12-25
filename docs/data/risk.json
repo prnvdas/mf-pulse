@@ -1,24 +1,24 @@
 {
-  "generated_at": "2026-12-25T05:00:11.535953+05:30",
-  "as_of": "2026-12-23",
+  "generated_at": "2026-12-25T23:31:01.835933+05:30",
+  "as_of": "2026-12-24",
   "value": 11389806,
   "risk_free_pct": 6.5,
   "fd_rate_pct": 7.000000000000001,
-  "basis": "today's mix applied to each fund's real NAV history (3,446 sessions, since 2013-01-03)",
+  "basis": "today's mix applied to each fund's real NAV history (3,447 sessions, since 2013-01-03)",
   "reward": {
-    "cagr_1y": 10.2,
-    "cagr_3y": 12.4,
-    "cagr_5y": 13.6,
+    "cagr_1y": 8.6,
+    "cagr_3y": 12.2,
+    "cagr_5y": 13.4,
     "cagr_all": 21.1,
     "nifty_cagr": {
-      "1y": -2.0,
-      "3y": 8.3,
+      "1y": -2.9,
+      "3y": 7.9,
       "5y": 7.2
     },
     "rolling": [
       {
         "years": 1,
-        "windows": 3194,
+        "windows": 3195,
         "worst": -20.2,
         "p5": -2.8,
         "p25": 6.1,
@@ -30,7 +30,7 @@
       },
       {
         "years": 3,
-        "windows": 2690,
+        "windows": 2691,
         "worst": 0.1,
         "p5": 9.5,
         "p25": 16.3,
@@ -42,7 +42,7 @@
       },
       {
         "years": 5,
-        "windows": 2186,
+        "windows": 2187,
         "worst": 5.9,
         "p5": 12.6,
         "p25": 17.3,
@@ -58,10 +58,10 @@
     "vol_1y_pct": 14.8,
     "vol_3y_pct": 14.5,
     "max_drawdown_pct": -35.4,
-    "current_drawdown_pct": -1.1,
-    "sharpe": 0.41,
-    "sortino": 0.55,
-    "calmar": 0.35,
+    "current_drawdown_pct": -1.6,
+    "sharpe": 0.4,
+    "sortino": 0.53,
+    "calmar": 0.34,
     "beta": 0.97,
     "downside_beta": 1.16,
     "correlation": 0.85,
@@ -79,66 +79,66 @@
     {
       "nifty_pct": -10,
       "portfolio_pct": -11.6,
-      "rupees": -1322540,
+      "rupees": -1325449,
       "funds": [
         {
           "id": "axis-small-cap",
           "pct": -11.2,
-          "rupees": -633406
+          "rupees": -633819
         },
         {
           "id": "mirae-large-midcap",
-          "pct": -12.0,
-          "rupees": -662482
+          "pct": -12.1,
+          "rupees": -664816
         },
         {
           "id": "jioblackrock-flexicap",
-          "pct": -11.3,
-          "rupees": -25501
+          "pct": -11.5,
+          "rupees": -25858
         }
       ]
     },
     {
       "nifty_pct": -20,
-      "portfolio_pct": -23.2,
-      "rupees": -2645079,
+      "portfolio_pct": -23.3,
+      "rupees": -2650897,
       "funds": [
         {
           "id": "axis-small-cap",
           "pct": -22.4,
-          "rupees": -1266812
+          "rupees": -1267639
         },
         {
           "id": "mirae-large-midcap",
-          "pct": -24.1,
-          "rupees": -1324964
+          "pct": -24.2,
+          "rupees": -1329633
         },
         {
           "id": "jioblackrock-flexicap",
-          "pct": -22.6,
-          "rupees": -51002
+          "pct": -23.0,
+          "rupees": -51716
         }
       ]
     },
     {
       "nifty_pct": -30,
-      "portfolio_pct": -34.8,
-      "rupees": -3967619,
+      "portfolio_pct": -34.9,
+      "rupees": -3976346,
       "funds": [
         {
           "id": "axis-small-cap",
           "pct": -33.6,
-          "rupees": -1900218
+          "rupees": -1901458
         },
         {
           "id": "mirae-large-midcap",
-          "pct": -36.1,
-          "rupees": -1987446
+          "pct": -36.2,
+          "rupees": -1994449
         },
         {
           "id": "jioblackrock-flexicap",
-          "pct": -34.0,
-          "rupees": -76503
+          "pct": -34.4,
+          "rupees": -77573
         }
       ]
     }
@@ -198,7 +198,7 @@
       "value": 5659029,
       "vol_pct": 15.1,
       "max_drawdown_pct": -34.6,
-      "beta": 0.91,
+      "beta": 0.9,
       "downside_beta": 1.12,
       "risk_share_pct": 50.0,
       "history_years": 12.8
@@ -211,7 +211,7 @@
       "vol_pct": 14.7,
       "max_drawdown_pct": -36.9,
       "beta": 1.04,
-      "downside_beta": 1.2,
+      "downside_beta": 1.21,
       "risk_share_pct": 48.0,
       "history_years": 13.6
     },
@@ -223,7 +223,7 @@
       "vol_pct": 14.3,
       "max_drawdown_pct": -14.3,
       "beta": 0.94,
-      "downside_beta": 1.13,
+      "downside_beta": 1.15,
       "risk_share_pct": null,
       "history_years": 1.2
     }

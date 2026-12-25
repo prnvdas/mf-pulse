@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T12:05:59.065029+05:30",
+  "generated_at": "2026-12-25T12:20:54.155044+05:30",
   "market": [
     {
       "title": "Up to 72% gains in 1 month! Cyberattack wave puts these 7 cybersecurity stocks on a tear. Own any?",
@@ -187,7 +187,7 @@
     "date": "2026-12-24",
     "direction": "down",
     "title": "Why the market went down today",
-    "summary": "The Nifty went down \u22120.96%. These went down the most: IT (\u22122.4%), Pharma (\u22120.6%). Foreign investors sold \u20b91,855 cr and Big Indian investors bought \u20b92,211 cr (early numbers from Moneycontrol).",
+    "summary": "The Nifty went down \u22120.96%. These went down the most: IT (\u22122.4%), FMCG (\u22122.1%). Foreign investors sold \u20b91,855 cr and Big Indian investors bought \u20b92,211 cr (early numbers from Moneycontrol).",
     "points": [
       {
         "kind": "fact",
@@ -229,14 +229,98 @@
       {
         "name": "Banks",
         "pct": -0.02,
-        "last": 62977.1015625,
+        "last": 62977.1,
+        "up": null,
+        "down": null
+      },
+      {
+        "name": "Private banks",
+        "pct": -0.09,
+        "last": 31260.45,
+        "up": null,
+        "down": null
+      },
+      {
+        "name": "Metals",
+        "pct": -0.2,
+        "last": 11410.95,
+        "up": null,
+        "down": null
+      },
+      {
+        "name": "PSU banks",
+        "pct": -0.22,
+        "last": 9227.85,
+        "up": null,
+        "down": null
+      },
+      {
+        "name": "Financial services",
+        "pct": -0.37,
+        "last": 28273.35,
+        "up": null,
+        "down": null
+      },
+      {
+        "name": "Oil & gas",
+        "pct": -0.37,
+        "last": 10952.85,
+        "up": null,
+        "down": null
+      },
+      {
+        "name": "Energy",
+        "pct": -0.42,
+        "last": 36057.3,
+        "up": null,
+        "down": null
+      },
+      {
+        "name": "Media",
+        "pct": -0.46,
+        "last": 1588.5,
         "up": null,
         "down": null
       },
       {
         "name": "Pharma",
         "pct": -0.55,
-        "last": 31476.69921875,
+        "last": 31476.7,
+        "up": null,
+        "down": null
+      },
+      {
+        "name": "Infrastructure",
+        "pct": -1.11,
+        "last": 9126.8,
+        "up": null,
+        "down": null
+      },
+      {
+        "name": "Consumer durables",
+        "pct": -1.17,
+        "last": 37282.8,
+        "up": null,
+        "down": null
+      },
+      {
+        "name": "Auto",
+        "pct": -1.63,
+        "last": 27921.15,
+        "up": null,
+        "down": null
+      },
+      {
+        "name": "Realty",
+        "pct": -1.94,
+        "last": 915.75,
+        "up": null,
+        "down": null
+      },
+      {
+        "name": "FMCG",
+        "pct": -2.09,
+        "last": 47574.65,
         "up": null,
         "down": null
       },
@@ -248,7 +332,36 @@
         "down": null
       }
     ],
-    "broad": [],
+    "broad": [
+      {
+        "name": "Nifty 50",
+        "pct": -0.96,
+        "last": 25280.4,
+        "up": null,
+        "down": null
+      },
+      {
+        "name": "Nifty Next 50",
+        "pct": -0.88,
+        "last": 71616.1,
+        "up": null,
+        "down": null
+      },
+      {
+        "name": "Midcap 100",
+        "pct": -0.94,
+        "last": 60868.7,
+        "up": null,
+        "down": null
+      },
+      {
+        "name": "Smallcap 100",
+        "pct": -0.45,
+        "last": 19742.8,
+        "up": null,
+        "down": null
+      }
+    ],
     "breadth": null,
     "flows": {
       "date": "2026-12-24",
@@ -481,10 +594,9 @@
       }
     ],
     "sources_ok": {
-      "Sectors": false,
+      "Sectors": true,
       "FII/DII flows": true,
       "Yahoo macro": true,
-      "Yahoo sectors (fallback)": true,
       "Company news": true,
       "Market-wrap news": true
     },
@@ -493,9 +605,8 @@
       "nse_sectors": false,
       "nse_flows": false,
       "moneycontrol_flows": true,
-      "nse_archive_sectors": false,
-      "yahoo_sectors_fallback": true
+      "nse_archive_sectors": true
     },
-    "rich_at": "2026-12-25T06:35:38.611405+00:00"
+    "rich_at": "2026-12-25T06:50:32.376430+00:00"
   }
 }

@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-28T15:55:30.604566+05:30",
-  "generated_label": "28 Dec 2026, 15:55 IST",
+  "generated_at": "2026-12-28T16:55:31.666954+05:30",
+  "generated_label": "28 Dec 2026, 16:55 IST",
   "stale": false,
   "phase": "final",
   "market_open": false,
@@ -9,9 +9,9 @@
     "invested": 8621990.62,
     "total_returns": 2767815.49,
     "total_returns_pct": 32.1,
-    "today_impact": -418.19,
-    "today_pct": -0.004,
-    "band_rupees": 8316.0
+    "today_impact": -652.8,
+    "today_pct": -0.006,
+    "band_rupees": 8354.0
   },
   "funds": [
     {
@@ -19,18 +19,18 @@
       "name": "Axis Small Cap Fund Direct Growth",
       "current_value": 5659028.91,
       "invested": 4224788.88,
-      "nav_move_pct": -0.121,
-      "rupee_impact": -6823.04,
+      "nav_move_pct": -0.125,
+      "rupee_impact": -7057.65,
       "last_nav": 138.58,
-      "projected_nav": 138.4129,
-      "band_rupees": 6203.0,
-      "coverage_pct": 91.9,
+      "projected_nav": 138.4072,
+      "band_rupees": 6254.0,
+      "coverage_pct": 91.7,
       "cash_pct": 6.62,
-      "tail_pct": 1.5,
+      "tail_pct": 1.6,
       "tail_move_pct": -0.29,
       "holdings_as_of": "2026-12-12",
       "holdings_count": 127,
-      "priced_count": 127,
+      "priced_count": 126,
       "top_contributors": [
         {
           "name": "Avalon Technologies Ltd.",
@@ -462,10 +462,10 @@
       {
         "name": "Sensex",
         "ticker": "^BSESN",
-        "level": 82519.08,
-        "change": 339.88,
-        "move_pct": 0.41,
-        "as_of": "2026-12-28T15:40:39+05:30",
+        "level": 82479.22,
+        "change": 300.02,
+        "move_pct": 0.37,
+        "as_of": "2026-12-28T15:42:26+05:30",
         "prev_close": 82179.2
       },
       {
@@ -497,18 +497,18 @@
       }
     ],
     "breadth": {
-      "up": 139,
+      "up": 138,
       "down": 137,
-      "total": 278
+      "total": 277
     },
-    "portfolio_pct": -0.004,
-    "portfolio_impact": -418,
+    "portfolio_pct": -0.006,
+    "portfolio_impact": -653,
     "funds": [
       {
         "id": "axis-small-cap",
         "name": "Axis Small Cap Fund Direct Growth",
-        "nav_move_pct": -0.121,
-        "impact": -6823
+        "nav_move_pct": -0.125,
+        "impact": -7058
       },
       {
         "id": "mirae-large-midcap",
@@ -528,10 +528,10 @@
     {
       "name": "Sensex",
       "ticker": "^BSESN",
-      "level": 82519.08,
-      "change": 339.88,
-      "move_pct": 0.41,
-      "as_of": "2026-12-28T15:40:39+05:30",
+      "level": 82479.22,
+      "change": 300.02,
+      "move_pct": 0.37,
+      "as_of": "2026-12-28T15:42:26+05:30",
       "prev_close": 82179.2
     },
     {
@@ -567,23 +567,23 @@
       "name": "Brent crude",
       "ticker": "BZ=F",
       "unit": "$",
-      "level": 88.57,
-      "change": 0.36,
-      "move_pct": 0.41,
-      "as_of": "2026-12-28T15:45:25+05:30"
+      "level": 88.5,
+      "change": 0.29,
+      "move_pct": 0.33,
+      "as_of": "2026-12-28T16:44:30+05:30"
     }
   ],
   "breadth": {
-    "up": 139,
+    "up": 138,
     "down": 137,
-    "total": 278
+    "total": 277
   },
   "health": {
     "status": "ok",
     "issues": [],
-    "checked_at": "2026-12-28T15:55:42.128508+05:30",
+    "checked_at": "2026-12-28T16:55:40.940334+05:30",
     "repaired": 0,
-    "gap": 0,
+    "gap": 1,
     "ignored": 0
   },
   "accuracy": {
@@ -612,7 +612,7 @@
       }
     }
   },
-  "tickers_resolved": 281,
+  "tickers_resolved": 280,
   "tickers_total": 281,
   "tickers_held": 278
 }

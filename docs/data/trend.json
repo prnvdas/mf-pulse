@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-29T14:55:06.021924+05:30",
+  "generated_at": "2026-12-29T15:32:23.892921+05:30",
   "as_of": "2026-12-29",
   "index": "Nifty 50",
-  "level": 25184.0,
+  "level": 25223.45,
   "score": 3,
   "of": 9,
   "regime": {
@@ -10,14 +10,14 @@
     "label": "Mixed"
   },
   "stretched": false,
-  "drawdown_pct": -4.3,
-  "rsi": 44.0,
+  "drawdown_pct": -4.2,
+  "rsi": 45.0,
   "signals": [
     {
       "k": "above200",
       "label": "Price above its 200-day average",
       "state": "bull",
-      "value": "+4.8%"
+      "value": "+5.0%"
     },
     {
       "k": "cross",
@@ -35,19 +35,19 @@
       "k": "mom12",
       "label": "Higher than one year ago",
       "state": "bear",
-      "value": "-2.5%"
+      "value": "-2.3%"
     },
     {
       "k": "mom3",
       "label": "Higher than 3 months ago",
       "state": "bull",
-      "value": "+9.2%"
+      "value": "+9.4%"
     },
     {
       "k": "rsi",
       "label": "Recent buying strength (RSI) above 50",
       "state": "bear",
-      "value": "44"
+      "value": "45"
     },
     {
       "k": "macd",
@@ -59,7 +59,7 @@
       "k": "high",
       "label": "Within 10% of the highest price in 1 year",
       "state": "bull",
-      "value": "-4.3%"
+      "value": "-4.2%"
     },
     {
       "k": "n500",
@@ -69,7 +69,7 @@
     }
   ],
   "levels": {
-    "ma200": 24023,
+    "ma200": 24024,
     "high52": 26329,
     "bear_line": 21063
   },
@@ -111,9 +111,9 @@
     "p90": 33.9,
     "worst": -57.0,
     "best": 104.4,
-    "level_p10": 22758,
-    "level_p50": 27697,
-    "level_p90": 33726
+    "level_p10": 22794,
+    "level_p50": 27741,
+    "level_p90": 33779
   },
   "edge": {
     "since": "2008-09-22",
@@ -136,7 +136,7 @@
   "pace": {
     "years": 3,
     "annual_pct": 2.7,
-    "level_12m": 25852
+    "level_12m": 25892
   },
   "earnings": {
     "as_of": "2026-11-30",
@@ -225,7 +225,7 @@
   "signposts": [
     {
       "text": "Price goes back above its 200-day average",
-      "level": 24023,
+      "level": 24024,
       "done": true
     },
     {
@@ -871,11 +871,11 @@
     ],
     [
       "2027-01-01",
-      25184
+      25223
     ],
     [
       "2026-12-29",
-      25184
+      25223
     ]
   ]
 }

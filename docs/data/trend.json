@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-29T15:32:23.892921+05:30",
+  "generated_at": "2026-12-29T17:03:49.162746+05:30",
   "as_of": "2026-12-29",
   "index": "Nifty 50",
-  "level": 25223.45,
+  "level": 25274.85,
   "score": 3,
   "of": 9,
   "regime": {
@@ -10,14 +10,14 @@
     "label": "Mixed"
   },
   "stretched": false,
-  "drawdown_pct": -4.2,
-  "rsi": 45.0,
+  "drawdown_pct": -4.0,
+  "rsi": 46.0,
   "signals": [
     {
       "k": "above200",
       "label": "Price above its 200-day average",
       "state": "bull",
-      "value": "+5.0%"
+      "value": "+5.2%"
     },
     {
       "k": "cross",
@@ -35,19 +35,19 @@
       "k": "mom12",
       "label": "Higher than one year ago",
       "state": "bear",
-      "value": "-2.3%"
+      "value": "-2.1%"
     },
     {
       "k": "mom3",
       "label": "Higher than 3 months ago",
       "state": "bull",
-      "value": "+9.4%"
+      "value": "+9.6%"
     },
     {
       "k": "rsi",
       "label": "Recent buying strength (RSI) above 50",
       "state": "bear",
-      "value": "45"
+      "value": "46"
     },
     {
       "k": "macd",
@@ -59,7 +59,7 @@
       "k": "high",
       "label": "Within 10% of the highest price in 1 year",
       "state": "bull",
-      "value": "-4.2%"
+      "value": "-4.0%"
     },
     {
       "k": "n500",
@@ -84,7 +84,7 @@
         "start": "2020-03-23",
         "end": "2026-01-02",
         "gain_pct": 246,
-        "now_pct": 231,
+        "now_pct": 232,
         "ongoing": true
       }
     },
@@ -111,9 +111,9 @@
     "p90": 33.9,
     "worst": -57.0,
     "best": 104.4,
-    "level_p10": 22794,
-    "level_p50": 27741,
-    "level_p90": 33779
+    "level_p10": 22840,
+    "level_p50": 27797,
+    "level_p90": 33848
   },
   "edge": {
     "since": "2008-09-22",
@@ -136,7 +136,7 @@
   "pace": {
     "years": 3,
     "annual_pct": 2.7,
-    "level_12m": 25892
+    "level_12m": 25945
   },
   "earnings": {
     "as_of": "2026-11-30",
@@ -871,11 +871,11 @@
     ],
     [
       "2027-01-01",
-      25223
+      25275
     ],
     [
       "2026-12-29",
-      25223
+      25275
     ]
   ]
 }

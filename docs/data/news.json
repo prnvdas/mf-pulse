@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T23:31:00.793394+05:30",
+  "generated_at": "2026-12-30T23:52:40.085545+05:30",
   "market": [
     {
       "title": "Infosys stock to be in focus as company may announce 4-6% salary hikes in January 2027: Report. Stock down 33% in 2026",
@@ -187,7 +187,7 @@
     "date": "2026-12-30",
     "direction": "down",
     "title": "Why the market went down today",
-    "summary": "The Nifty went down \u22120.78%. These went down the most: Metals (\u22122.2%), Consumer durables (\u22121.8%). Oil & gas (+0.3%) did well. Big changes elsewhere in the world: Brent crude \u22125.0%.",
+    "summary": "The Nifty went down \u22120.78%. These went down the most: Metals (\u22122.2%), Consumer durables (\u22121.8%). Oil & gas (+0.3%) did well. Foreign investors sold \u20b9369 cr and Big Indian investors bought \u20b92,479 cr (early numbers from Moneycontrol). Big changes elsewhere in the world: Brent crude \u22124.9%.",
     "points": [
       {
         "kind": "fact",
@@ -361,7 +361,13 @@
       }
     ],
     "breadth": null,
-    "flows": null,
+    "flows": {
+      "date": "2026-12-30",
+      "source": "Moneycontrol",
+      "fii": -369.0,
+      "dii": 2479.0,
+      "fii_index_futures": -891.0
+    },
     "macro": [
       {
         "name": "S&P 500 (overnight)",
@@ -374,8 +380,8 @@
       },
       {
         "name": "Brent crude",
-        "level": 84.94,
-        "pct": -4.96,
+        "level": 84.98,
+        "pct": -4.91,
         "unit": "$",
         "notable": true,
         "z": -1.9,
@@ -589,11 +595,18 @@
     ],
     "sources_ok": {
       "Sectors": true,
-      "FII/DII flows": false,
+      "FII/DII flows": true,
       "Yahoo macro": true,
       "Company news": true,
       "Market-wrap news": true
     },
-    "rich_at": "2026-12-30T17:59:37.997791+00:00"
+    "trace": {
+      "nse_session": "blocked or unreachable",
+      "nse_sectors": false,
+      "nse_flows": false,
+      "moneycontrol_flows": true,
+      "nse_archive_sectors": true
+    },
+    "rich_at": "2026-12-30T18:22:17.036709+00:00"
   }
 }

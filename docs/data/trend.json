@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-30T09:15:58.421484+05:30",
+  "generated_at": "2026-12-30T14:43:58.619372+05:30",
   "as_of": "2026-12-30",
   "index": "Nifty 50",
-  "level": 25355.45,
+  "level": 25106.8,
   "score": 3,
   "of": 9,
   "regime": {
@@ -10,14 +10,14 @@
     "label": "Mixed"
   },
   "stretched": false,
-  "drawdown_pct": -3.7,
-  "rsi": 48.0,
+  "drawdown_pct": -4.6,
+  "rsi": 42.0,
   "signals": [
     {
       "k": "above200",
       "label": "Price above its 200-day average",
       "state": "bull",
-      "value": "+5.5%"
+      "value": "+4.5%"
     },
     {
       "k": "cross",
@@ -35,19 +35,19 @@
       "k": "mom12",
       "label": "Higher than one year ago",
       "state": "bear",
-      "value": "-1.8%"
+      "value": "-2.7%"
     },
     {
       "k": "mom3",
       "label": "Higher than 3 months ago",
       "state": "bull",
-      "value": "+9.6%"
+      "value": "+8.5%"
     },
     {
       "k": "rsi",
       "label": "Recent buying strength (RSI) above 50",
       "state": "bear",
-      "value": "48"
+      "value": "42"
     },
     {
       "k": "macd",
@@ -59,7 +59,7 @@
       "k": "high",
       "label": "Within 10% of the highest price in 1 year",
       "state": "bull",
-      "value": "-3.7%"
+      "value": "-4.6%"
     },
     {
       "k": "n500",
@@ -69,7 +69,7 @@
     }
   ],
   "levels": {
-    "ma200": 24028,
+    "ma200": 24027,
     "high52": 26329,
     "bear_line": 21063
   },
@@ -84,7 +84,7 @@
         "start": "2020-03-23",
         "end": "2026-01-02",
         "gain_pct": 246,
-        "now_pct": 233,
+        "now_pct": 230,
         "ongoing": true
       }
     },
@@ -111,9 +111,9 @@
     "p90": 33.9,
     "worst": -57.0,
     "best": 104.4,
-    "level_p10": 22913,
-    "level_p50": 27885,
-    "level_p90": 33952
+    "level_p10": 22689,
+    "level_p50": 27611,
+    "level_p90": 33619
   },
   "edge": {
     "since": "2008-09-22",
@@ -136,7 +136,7 @@
   "pace": {
     "years": 3,
     "annual_pct": 2.7,
-    "level_12m": 26029
+    "level_12m": 25773
   },
   "earnings": {
     "as_of": "2026-11-30",
@@ -225,7 +225,7 @@
   "signposts": [
     {
       "text": "Price goes back above its 200-day average",
-      "level": 24028,
+      "level": 24027,
       "done": true
     },
     {
@@ -871,11 +871,11 @@
     ],
     [
       "2027-01-01",
-      25355
+      25107
     ],
     [
       "2026-12-30",
-      25355
+      25107
     ]
   ]
 }

@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-31T23:31:00.495213+05:30",
+  "generated_at": "2027-01-01T03:30:39.493715+05:30",
   "risk_free_pct": 6.5,
-  "portfolio_xirr_pct": 13.2,
+  "portfolio_xirr_pct": 13.1,
   "portfolio_returns": {
     "as_on": "2026-12-05",
     "invested": 8621990.62,
@@ -909,7 +909,7 @@
         "pct": 14.1,
         "source": "transactions",
         "since": "2021-01-08",
-        "bench_pct": 10.7
+        "bench_pct": 10.5
       },
       "folios": [
         {
@@ -938,68 +938,20 @@
         "value": 5478136,
         "gain_pct": 31.22
       },
-      "returns": {
-        "1M": {
-          "fund": 1.01,
-          "bench": -0.66,
-          "diff": 1.67
-        },
-        "3M": {
-          "fund": 5.39,
-          "bench": 5.02,
-          "diff": 0.37
-        },
-        "6M": {
-          "fund": 4.12,
-          "bench": 2.45,
-          "diff": 1.67
-        },
-        "1Y": {
-          "fund": 2.77,
-          "bench": -0.75,
-          "diff": 3.52
-        }
-      },
-      "risk": {
-        "window_days": 363,
-        "beta": 0.85,
-        "alpha_pct": 2.66,
-        "vol_pct": 15.5,
-        "bench_vol_pct": 15.3,
-        "sharpe": -0.13,
-        "max_drawdown_pct": -14.4,
-        "bench_max_drawdown_pct": -14.5
-      },
+      "returns": null,
+      "risk": null,
       "valuation": {
         "fund_pe": 26.9,
         "fund_pe_cover_pct": 100.0,
         "fund_pb": 3.1,
         "bench_pe": 22.3
       },
-      "history_days": 660,
-      "as_of": "2026-12-24",
-      "scenarios": {
-        "basis": "fund",
-        "since": "2013-01-02",
-        "years": 14.0,
-        "worst": -27.4,
-        "p25": 5.7,
-        "median": 16.5,
-        "p75": 38.0,
-        "best": 111.0,
-        "share_positive": 88
-      },
-      "recovery": {
-        "nav_last": 182.649,
-        "nav_peak_6m": 187.042,
-        "gap_pct": 2.4,
-        "peak_date": "2026-12-15"
-      },
+      "history_days": null,
       "xirr": {
-        "pct": 12.5,
+        "pct": 12.4,
         "source": "transactions",
         "since": "2019-04-30",
-        "bench_pct": 10.0
+        "bench_pct": 9.5
       },
       "folios": [
         {
@@ -1075,7 +1027,7 @@
         "worst": -60.3,
         "p25": 0.5,
         "median": 9.4,
-        "p75": 26.4,
+        "p75": 26.5,
         "best": 116.3,
         "share_positive": 77
       },
@@ -1089,7 +1041,7 @@
         "pct": 1.6,
         "source": "transactions",
         "since": "2025-10-13",
-        "bench_pct": 4.1
+        "bench_pct": 2.9
       },
       "folios": [
         {

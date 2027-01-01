@@ -1,8 +1,8 @@
 {
-  "generated_at": "2027-01-01T15:09:03.459591+05:30",
+  "generated_at": "2027-01-01T15:44:59.479841+05:30",
   "as_of": "2027-01-01",
   "index": "Nifty 50",
-  "level": 25293.6,
+  "level": 25275.5,
   "score": 3,
   "of": 9,
   "regime": {
@@ -10,14 +10,14 @@
     "label": "Mixed"
   },
   "stretched": false,
-  "drawdown_pct": -3.9,
-  "rsi": 48.0,
+  "drawdown_pct": -4.0,
+  "rsi": 47.0,
   "signals": [
     {
       "k": "above200",
       "label": "Price above its 200-day average",
       "state": "bull",
-      "value": "+5.2%"
+      "value": "+5.1%"
     },
     {
       "k": "cross",
@@ -47,7 +47,7 @@
       "k": "rsi",
       "label": "Recent buying strength (RSI) above 50",
       "state": "bear",
-      "value": "48"
+      "value": "47"
     },
     {
       "k": "macd",
@@ -59,7 +59,7 @@
       "k": "high",
       "label": "Within 10% of the highest price in 1 year",
       "state": "bull",
-      "value": "-3.9%"
+      "value": "-4.0%"
     },
     {
       "k": "n500",
@@ -69,7 +69,7 @@
     }
   ],
   "levels": {
-    "ma200": 24039,
+    "ma200": 24038,
     "high52": 26329,
     "bear_line": 21063
   },
@@ -111,9 +111,9 @@
     "p90": 33.9,
     "worst": -57.0,
     "best": 104.4,
-    "level_p10": 22858,
-    "level_p50": 27816,
-    "level_p90": 33863
+    "level_p10": 22841,
+    "level_p50": 27796,
+    "level_p90": 33839
   },
   "edge": {
     "since": "2008-09-22",
@@ -136,7 +136,7 @@
   "pace": {
     "years": 3,
     "annual_pct": 2.6,
-    "level_12m": 25961
+    "level_12m": 25943
   },
   "earnings": {
     "as_of": "2026-12-31",
@@ -225,7 +225,7 @@
   "signposts": [
     {
       "text": "Price goes back above its 200-day average",
-      "level": 24039,
+      "level": 24038,
       "done": true
     },
     {
@@ -871,7 +871,7 @@
     ],
     [
       "2027-01-01",
-      25294
+      25276
     ]
   ]
 }

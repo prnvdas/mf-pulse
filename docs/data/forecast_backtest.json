@@ -1,54 +1,54 @@
 {
-  "generated_at": "2026-12-03T07:39:35.292331+05:30",
+  "generated_at": "2027-01-02T15:48:13.012142+05:30",
   "method": "walk-forward: fitted on years before each test year, tested on that year",
   "test_period": [
     "2015-01-02",
-    "2026-12-01"
+    "2027-01-01"
   ],
-  "n_sessions": 2932,
+  "n_sessions": 2954,
   "calls": {
     "us": {
       "strong": {
-        "hit_pct": 67.6,
+        "hit_pct": 67.2,
         "share_pct": 19.7,
-        "n": 578
+        "n": 583
       },
       "moderate": {
         "hit_pct": 61.3,
-        "share_pct": 26.3,
-        "n": 770
+        "share_pct": 26.4,
+        "n": 780
       },
       "weak": {
-        "hit_pct": 55.7,
-        "share_pct": 54.0,
-        "n": 1584
+        "hit_pct": 55.6,
+        "share_pct": 53.9,
+        "n": 1591
       },
       "all": {
-        "hit_pct": 59.5,
+        "hit_pct": 59.4,
         "share_pct": 100.0,
-        "n": 2932
+        "n": 2954
       }
     },
     "gift": {
       "very high": {
-        "hit_pct": 84.9,
-        "share_pct": 15.2,
-        "n": 445
+        "hit_pct": 85.0,
+        "share_pct": 15.1,
+        "n": 446
       },
       "good": {
-        "hit_pct": 72.0,
-        "share_pct": 39.0,
-        "n": 1143
+        "hit_pct": 71.8,
+        "share_pct": 39.1,
+        "n": 1154
       },
       "weak": {
         "hit_pct": 54.8,
         "share_pct": 45.8,
-        "n": 1344
+        "n": 1354
       },
       "all": {
-        "hit_pct": 66.1,
+        "hit_pct": 66.0,
         "share_pct": 100.0,
-        "n": 2932
+        "n": 2954
       }
     },
     "gift_noise_assumed_pct": 0.15,
@@ -56,20 +56,20 @@
   },
   "range": {
     "old_ewma_normal": {
-      "pinball_bp": 23.099,
-      "coverage70_pct": 69.5,
+      "pinball_bp": 23.05,
+      "coverage70_pct": 69.6,
       "width70_pct": 1.79,
-      "coverage95_pct": 94.4,
+      "coverage95_pct": 94.5,
       "width95_pct": 3.63
     },
     "new_gjr_sp500": {
-      "pinball_bp": 21.516,
-      "coverage70_pct": 69.8,
+      "pinball_bp": 21.497,
+      "coverage70_pct": 69.7,
       "width70_pct": 1.7,
-      "coverage95_pct": 94.7,
-      "width95_pct": 3.18
+      "coverage95_pct": 94.8,
+      "width95_pct": 3.17
     },
-    "pinball_improvement_pct": 6.9
+    "pinball_improvement_pct": 6.7
   },
   "direction": {
     "always_up_pct": 53.4,
@@ -77,71 +77,71 @@
       {
         "tier": "leans up / leans down",
         "rule": "P(up) \u2265 60% or \u2264 40%",
-        "hit_pct": 67.6,
+        "hit_pct": 67.2,
         "share_pct": 19.7,
-        "n": 578
+        "n": 583
       },
       {
         "tier": "slight tilt or stronger",
         "rule": "P(up) \u2265 55% or \u2264 45%",
-        "hit_pct": 64.0,
-        "share_pct": 46.0,
-        "n": 1348
+        "hit_pct": 63.8,
+        "share_pct": 46.1,
+        "n": 1363
       },
       {
         "tier": "every session",
         "rule": "any",
-        "hit_pct": 59.5,
+        "hit_pct": 59.4,
         "share_pct": 100.0,
-        "n": 2932
+        "n": 2954
       }
     ],
     "reliability": [
       {
         "bin": "0%\u201340%",
-        "n": 177,
-        "predicted_pct": 33.5,
-        "actual_pct": 33.3
-      },
-      {
-        "bin": "40%\u201345%",
         "n": 179,
-        "predicted_pct": 42.7,
+        "predicted_pct": 33.5,
         "actual_pct": 34.1
       },
       {
+        "bin": "40%\u201345%",
+        "n": 183,
+        "predicted_pct": 42.7,
+        "actual_pct": 33.9
+      },
+      {
         "bin": "45%\u201350%",
-        "n": 537,
+        "n": 540,
         "predicted_pct": 47.9,
-        "actual_pct": 44.1
+        "actual_pct": 44.3
       },
       {
         "bin": "50%\u201355%",
-        "n": 1047,
+        "n": 1051,
         "predicted_pct": 52.4,
-        "actual_pct": 55.7
+        "actual_pct": 55.6
       },
       {
         "bin": "55%\u201360%",
-        "n": 591,
+        "n": 597,
         "predicted_pct": 57.3,
-        "actual_pct": 59.9
+        "actual_pct": 59.8
       },
       {
         "bin": "60%\u201365%",
-        "n": 277,
+        "n": 278,
         "predicted_pct": 62.1,
-        "actual_pct": 66.8
+        "actual_pct": 66.5
       },
       {
         "bin": "65%\u2013100%",
-        "n": 124,
+        "n": 126,
         "predicted_pct": 70.5,
-        "actual_pct": 71.0
+        "actual_pct": 70.6
       }
     ],
-    "brier": 0.239,
-    "brier_base_rate": 0.2488
+    "brier": 0.2392,
+    "brier_base_rate": 0.2489
   },
   "gap": {
     "slope": 0.94,
